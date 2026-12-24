@@ -1,107 +1,124 @@
 # POWER: sample size, decision rules and multiplicity for PROTOCOL.md sections 4-5 (minigrid-shield-2)
 
-Signed: **statistician**, 2026-12-24 (P1, task T10). Planning document; nothing here is a result.
-Code: `analysis/power.py` (numpy + scipy only). Run from the repo root: `python3 -I analysis/power.py` (57 s on this 2-vCPU
-workspace; deterministic, Monte Carlo seed 20261224 / 20261225). The full output is pasted in the Appendix; every number in this file
-is printed there. Labels: **MEASURED** = printed by the script from repo files; **BORROWED** = predecessor (synthetic plant) value used
-as a planning assumption; **ASSUMED** = planning assumption with a stated range; **DERIVED** = algebra shown here.
+Signed: **statistician**, 2026-12-24 (P1, task T10), **version 2**. This is a planning document; nothing in it is a result.
+Code: `analysis/power.py` (numpy and scipy only). Run it from the repo root with `python3 -I analysis/power.py` (about 58 s on 2 vCPU;
+deterministic). The full output is in the Appendix, and every number in this file is printed there. Labels: **MEASURED** = printed by
+the script from repo files; **ASSUMED** = a planning assumption with a stated range; **DERIVED** = algebra shown here.
 
-Data boundary kept: held-out days were only COUNTED from `results/datacheck/site_summary.csv` first/last dates. No statistic of any
-row >= 2024-09-01 was computed. Development-only inputs: `results/pilot/site_ranking.csv` (usable days), `peak_net_load.csv`.
+## Changelog
+- **v2, 2026-12-24** (Director request; inputs: `results/pilot/fuel_variance.csv`/`.md`, `results/pilot/feasibility.md` C1-C3,
+  C5, C10):
+  - (1) The predecessor's borrowed variances and the 20.55 L/day scale are **removed**. Q2/Q3 now use the MEASURED calibration-day
+    fuel scale, cv_d and lag-1 for two sizing scenarios. The primary scenario is the **recommended** one (p99.9 basis, 2 h battery,
+    κ_low = 0.4); the **drafted** one (max basis, 4 h, κ_low default 0.5) is also shown.
+  - (2) n per cell is re-projected with the C5 operating-day rule (factor 846/893 = 0.9474): primary **303 → 287**,
+    primary+secondary **592 → 561**.
+  - (3) Q1 is recomputed. Only n changed, plus the planning φ: φ was 0.3 (ASSUMED) and is now **0.371**, the largest measured lag-1
+    under the recommended sizing. DEFF goes from 1.84 to 2.15.
+  - (4) The κ family grows from 3 to **4 cells** (1.2, 1.0, 0.8, κ_low), so Bonferroni for Q3 is 0.05/4 and Holm for Q2 runs over 8.
+  - (5) Q2/Q3 are given at margin M = 5% of LF fuel, together with M_min at power 0.8.
+  - (6) The answerability verdict is updated.
+  - Unchanged: the decision rules, the ACI section (γ, α₁) and the seed recommendation.
+- v1, 2026-12-24: first version (borrowed variances).
 
-Binding text (copied verbatim from `.lab/QUESTION.md`, "Approved question"): "it is refuted if the one-sided 95% Clopper-Pearson lower
-bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α, if any held-out day whose realised errors stay
-inside the issued bounds shows an avoidable shortfall, if neither certified inner policy's held-out fuel is below load-following's, or if
-at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed
-at G1; the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more
-fuel beyond the same margin."
+Data boundary: held-out days were only COUNTED from first/last dates in `results/datacheck/site_summary.csv`. All fuel inputs come
+from calibration operating days (ending ≤ 2024-06-01 12:00). No statistic of any row ≥ 2024-09-01 was computed.
+
+Binding text, copied verbatim from `.lab/QUESTION.md` ("Approved question"): "it is refuted if the one-sided 95% Clopper-Pearson
+lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α, if any held-out day whose realised
+errors stay inside the issued bounds shows an avoidable shortfall, if neither certified inner policy's held-out fuel is below
+load-following's, or if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the
+certificate beyond a margin fixed at G1; the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall
+days than the rollout shield at no more fuel beyond the same margin."
 
 ## 0. Units, pairing, blocking
-- **Unit of analysis: the site-day** (one local calendar day at one site, scored as a whole day). Every controller, shield, κ and d cell
-  runs on the same site-days with the same re-issued forecasts (common random numbers). κ (0.8, 1.0, 1.2; `G0_novelty.md:63`) re-sizes
-  the simulated generator only, so **every κ cell has the same n**.
-- **Sites are fixed, not sampled.** With 4 primary sites, no claim is made about a population of sites; inference is conditional on
-  these sites (stratified by site). Between-site heterogeneity is then not a variance component, and only within-site serial
-  dependence enters (section 2.3). A site-block (cluster) bootstrap with 4 clusters is not usable and is not proposed.
-- **SAC seeds** are the replication unit for anything learned; days are repeated measures crossed with seeds (each seed sees every
-  day). No day is counted as an independent replicate of a learned-policy claim.
-- d levels: pooled within κ (site-day outcome averaged over d) for the confirmatory tests, so families stay at 3 κ cells.
+- **The unit is the site-day** (one operating day at one site; operating day as in PROTOCOL 2.1). Every controller, shield, κ cell
+  and d cell is run on the same site-days, so **all κ cells have the same n**.
+- **Sites are fixed.** Inference is conditional on these sites and stratified by site. Only within-site serial dependence enters
+  the variance. A cluster bootstrap with 4 clusters is not used.
+- **SAC seeds** are the replication unit for learned-policy claims. Days are crossed with seeds. Results are pooled over d within
+  each κ cell.
 
-## 1. Held-out site-days available (MEASURED counts, ASSUMED usable share)
-Held-out = local dates >= 2024-09-01 to each site's last date (inclusive).
+## 1. Held-out site-days available (MEASURED counts; ASSUMED usable share)
+Projected usable held-out days = held-out calendar days × the development usable share × the C5 factor 0.9474 (ASSUMED to carry over
+to the secondary sites and to Sep-Dec).
 
-| site | set | last date | held-out calendar days | dev usable share | projected usable held-out days |
-|---|---|---|---|---|---|
-| S06 | primary | 2024-12-05 | 96 | 0.911 | 87.4 |
-| S08 | primary | 2024-12-05 | 96 | 0.778 | 74.7 |
-| S12 | primary | 2024-12-04 | 95 | 0.718 | 68.2 |
-| S15 | primary | 2024-12-04 | 95 | 0.764 | 72.6 |
-| S09, S10, S07, S13 | secondary | 12-05, 12-05, 12-05, 12-04 | 96, 96, 96, 95 | 0.905, 0.718, 0.694, 0.705 | 86.9, 68.9, 66.6, 66.9 |
-| S11 | secondary | **2024-06-30** | **0** | 0.655 | 0 |
+| site | set | last date | held-out calendar days | projected usable (v1, calendar-day rule) |
+|---|---|---|---|---|
+| S06, S08, S12, S15 | primary | 12-05, 12-05, 12-04, 12-04 | 96, 96, 95, 95 | 87.4, 74.7, 68.2, 72.6 |
+| S09, S10, S07, S13 | secondary | 12-05, 12-05, 12-05, 12-04 | 96, 96, 96, 95 | 86.9, 68.9, 66.6, 66.9 |
+| S11 | secondary | **2024-06-30** | **0** | 0 |
 
-- **Per κ cell: primary n = 382 calendar, about 303 usable (projected); primary+secondary n = 765 calendar, about 592 usable, from 8
-  sites** (S11 ends before the held-out date; "up to 9 sites" in the brief is at most 8). Projection = held-out calendar days x the
-  development usable share (ASSUMED transfer: completeness and the censoring rule may behave differently in Sep-Dec). Per-site block
-  length m is about 76 usable days.
+**n per κ cell, under C5:**
+- **primary: 382 calendar days, 287.0 usable** (v1: 302.9);
+- **primary+secondary (8 sites): 765 calendar days, 561.1 usable** (v1: 592.3);
+- per-site block m ≈ 72 days.
 
-## 2. Q1: day-level avoidable-shortfall rate <= α (Clopper-Pearson three-way rule)
-Rule (G0 charter condition 2): one-sided 95% CP; **supported** if the CP upper bound <= α, **refuted** if the CP lower bound > α,
-otherwise **inconclusive** (the paper then does not claim "<= α"). Exact binomial operating characteristics (independent days):
+## 2. Q1: day-level avoidable-shortfall rate ≤ α (three-way Clopper-Pearson rule)
+The rule (G0 charter condition 2), one-sided 95%:
+- **supported** if the CP upper bound ≤ α;
+- **refuted** if the CP lower bound > α;
+- inconclusive otherwise.
 
-### 2.1 Sample size
+The n requirements do not depend on the data:
+
 | | α = 0.05 | α = 0.10 |
 |---|---|---|
-| (a) n at which support is still possible with k = 0 / 1 / 2 / 3 / 5 / 10 failures | 59 / 93 / 124 / 153 / 208 / 336 | 29 / 46 / 61 / 76 / 103 / 167 |
-| (b) n for P(refute) >= 0.8 / 0.9 at true rate 2α | 191 / 256 | 89 / 121 |
-| (b) n for P(refute) >= 0.8 / 0.9 at true rate 3α | 59 / 85 | 29 / 37 |
-| n for P(support) >= 0.8 at true rate α/4 / α/2 | 153 / 434 | 76 / 203 |
-| at n = 303: support iff k <= / refute iff k >= | 8 / 23 | 21 / 40 |
+| n for support with k = 0 / 1 / 2 / 3 / 5 / 10 failures | 59 / 93 / 124 / 153 / 208 / 336 | 29 / 46 / 61 / 76 / 103 / 167 |
+| n for P(refute) ≥ 0.8 / 0.9 at 2α | 191 / 256 | 89 / 121 |
+| n for P(refute) ≥ 0.8 / 0.9 at 3α | 59 / 85 | 29 / 37 |
+| n for P(support) ≥ 0.8 at α/4 / α/2 | 153 / 434 | 76 / 203 |
+| at n = 287: support iff k ≤ / refute iff k ≥ (raw) | 8 / 22 | 20 / 38 |
 
-### 2.2 Operating characteristic at the available n (independent days) - P(support) / P(inconclusive) / P(refute)
-| n | true p = α/4 | α/2 | α | 2α | 3α |
-|---|---|---|---|---|---|
-| α = 0.05, n = 303 | 0.985/0.015/0 | 0.652/0.348/0 | 0.031/0.936/0.032 | 0/0.063/0.937 | 0/0/1 |
-| α = 0.05, n = 592 | 1/0/0 | 0.928/0.072/0 | 0.037/0.927/0.035 | 0/0.002/0.998 | 0/0/1 |
-| α = 0.10, n = 303 | 1/0/0 | 0.947/0.053/0 | 0.041/0.916/0.043 | 0/0.001/0.999 | 0/0/1 |
-| α = 0.10, n = 592 | 1/0/0 | 0.999/0.001/0 | 0.037/0.914/0.049 | 0/0/1 | 0/0/1 |
+Exact P(support) / P(inconclusive) / P(refute), assuming independent days:
 
-(c) At p = α the rule is inconclusive 0.91-0.94 of the time by construction (the boundary cannot be resolved); at p = α/2 the
-inconclusive probability is 0.348 (α 0.05, n 303), 0.072 (α 0.05, n 592), 0.053 (α 0.10, n 303). Full grid in the Appendix.
+| | p = α/4 | α/2 | α | 2α |
+|---|---|---|---|---|
+| α 0.05, n 287 | 0.989/0.011/0 | 0.707/0.293/0 | 0.048/0.920/0.032 | 0/0.074/0.926 |
+| α 0.05, n 561 | 1/0/0 | 0.925/0.075/0 | 0.043/0.919/0.038 | 0/0.003/0.997 |
+| α 0.10, n 287 | 1/0/0 | 0.946/0.054/0 | 0.048/0.906/0.046 | 0/0.001/0.999 |
+| α 0.10, n 561 | 1/0/0 | 0.999/0.001/0 | 0.048/0.909/0.044 | 0/0/1 |
 
-### 2.3 Day dependence
-Shortfall days cluster in time (weather runs; SoC carried across days in continuous operation), so CP's independence assumption is
-optimistic. Proposed handling, DERIVED: for corr(day i, day j at one site) = ρ + (1-ρ)φ^|i-j|, the exact design effect over an m-day
-site block is DEFF = 1 + (m-1)ρ + (1-ρ)·2Σ_{k<m}(1-k/m)φ^k. With sites fixed, ρ = 0 and only φ (lag-1 autocorrelation of the daily
-shortfall indicator) enters. ASSUMED range φ in [0, 0.5], planning value φ = 0.3. At m = 76: DEFF = 1.22 / 1.49 / **1.84** / 2.95
-for φ = 0.1 / 0.2 / 0.3 / 0.5. (If sites were treated as sampled, ρ = 0.01 alone already gives 1.75; table in Appendix.)
-Effective-n CP: apply the CP rule to (k/DEFF, n/DEFF). At φ = 0.3, n_eff = 164.5 (primary), 321.7 (primary+secondary).
+### 2.3 Day dependence (method)
+**Method.** For a site block of m days with corr(i, j) = ρ + (1 − ρ)φ^|i−j|, the exact design effect is
+DEFF = 1 + (m − 1)ρ + (1 − ρ)·2Σ_{k<m}(1 − k/m)φ^k (DERIVED). With sites fixed, ρ = 0, so this is an AR(1) design effect. The
+lag-1 of the shortfall indicator itself cannot be measured, because the pilot had 1-3 AS days. The planning φ therefore uses a
+stand-in: the **largest measured lag-1 of the paired daily fuel difference under the recommended sizing, φ = 0.371**, which gives
+**DEFF(72) = 2.154**. Effective-n CP applies the CP rule to (k/DEFF, n/DEFF).
 
-Monte Carlo check (20,000 reps, 4 sites x 76 days, Markov-dependent days), size at the boundary p = α = 0.05:
-- φ = 0.3: raw CP P(support) = 0.087 (nominal <= 0.05: **raw CP is anti-conservative under dependence**), adjusted 0.029.
-- φ = 0.5: raw 0.143, adjusted 0.068 (the adjustment at φ = 0.3 does not cover φ = 0.5).
+**Monte Carlo** (Markov days, 4 sites × 72 days, p = α = 0.05, 20,000 replicates). At φ = 0.371:
+- P(support) is 0.133 with the raw CP and 0.031 with the adjusted CP;
+- at φ = 0.5 the adjusted CP still gives 0.059.
 
-**Recommendation for PROTOCOL section 5.** (i) The refutation decision uses the raw 95% CP lower bound, exactly as approved (dependence
-only makes refutation easier, the conservative direction for the claim). (ii) "Supported" (the "<= α" claim) requires the effective-n
-CP upper bound <= α with DEFF = DEFF(m, 0, max(0.3, φ̂_dev)), where φ̂_dev is the pooled within-site lag-1 autocorrelation of the ACI
-miss indicator err_δ on development days (computed before G2, rule fixed at G1). The raw CP is reported beside it. (iii) Per-site counts
-k_s/n_s and a leave-one-site-out decision are reported; a decision that flips when one site is dropped is flagged.
+**Rule for PROTOCOL** (change: the floor rises from 0.3 to 0.371).
+- **Refutation** uses the raw 95% CP lower bound, as approved.
+- **"Supported"** also requires the effective-n CP upper bound ≤ α, with DEFF = DEFF(m, 0, max(0.371, φ̂_dev)). Here φ̂_dev is the
+  pooled within-site lag-1 of err_δ on development days, computed before G2.
+- Per-site counts and a leave-one-site-out check are reported.
 
-### 2.4 Answerability per α (primary set, adjusted, φ = 0.3)
-- **α = 0.10: answerable on the primary set.** Support iff raw k <= 18 of 303; refute iff k >= 44 (raw rule: 40). P(refute | 2α) = 0.972;
-  P(support | α/4) = 0.991, | α/2) = 0.688.
-- **α = 0.05: weak on the primary set.** Support iff raw k <= 6 of 303; P(refute | 2α) = **0.778** (< 0.8); P(support | α/4) = 0.847,
-  | α/2) = 0.407. On primary+secondary (n = 592): P(refute | 2α) = 0.952, P(support | α/2) = 0.712, support iff k <= 17.
-  Recommendation: α = 0.10 confirmatory on the primary set; α = 0.05 confirmatory only if the 8-site pool is adopted, otherwise
-  reported with this power statement. (The theory sketch's simulated shortfall-day rate 0.003, `theory/P1_P2_sketch.md:122`, is a
-  synthetic-plant value and is not used as a planning input; at p = 0.003 both α are supported with probability >= 0.998.)
+### 2.4 Which α is still answerable (adjusted, φ = 0.371)
+- **α = 0.10, primary set (n 287, n_eff 133.2): answerable.**
+  - support iff raw k ≤ 15; refute iff raw k ≥ 43 (raw rule: 38);
+  - P(refute | 2α) = 0.942;
+  - P(support | α/4) = 0.981, P(support | α/2) = 0.652.
+- **α = 0.05, primary set: not adequately powered.**
+  - support iff raw k ≤ 5;
+  - P(refute | 2α) = **0.688** (v1: 0.778);
+  - P(support | α/4) = 0.768, P(support | α/2) = 0.351.
+- **α = 0.05, 8-site pool (n 561, n_eff 260.4): answerable.**
+  - support iff raw k ≤ 15;
+  - P(refute | 2α) = 0.915;
+  - P(support | α/4) = 0.982, P(support | α/2) = 0.674.
+- **Recommendation (unchanged in direction):** run α = 0.10 as confirmatory on the primary set. Run α = 0.05 as confirmatory only on
+  the 8-site pool; otherwise report it with this power statement.
 
 ### 2.5 Multiplicity for Q1
-Support in every κ cell is an intersection-union claim: each cell at 95%, no correction. Refutation in any of 3 κ cells is a union:
-at the boundary the per-cell false-refutation probability is 0.0322 (α 0.05, n 303) and 0.0431 (α 0.10, n 303), so familywise
-<= 0.0965 and <= 0.1294 (union bound). The approved text fixes 95% per cell; PROTOCOL must disclose these familywise rates (they make
-refutation easier, not support). The deterministic clause (any in-bound day with a shortfall) needs no correction.
+- Support in every κ cell is an intersection-union claim, so each cell is tested at 95% with no correction.
+- Refutation in any of the 4 κ cells is a union. The familywise false-refutation rate at the boundary, n = 287, is ≤ **0.1294**
+  (α 0.05) and ≤ **0.1834** (α 0.10) by the union bound (v1, 3 cells: 0.0965 and 0.1294). The approved text fixes 95% per cell, so
+  PROTOCOL must disclose these rates.
 
-## 3. ACI parameters γ and α₁
+## 3. ACI parameters γ and α₁ (unchanged in v2; the script output for this section is identical)
 **Q1 rests on the CP test of section 2, not on the ACI bound.** The ACI bound concerns err_δ (coverage misses, a superset of shortfall
 days), is deterministic, and is reported as design rationale beside the CP result.
 
@@ -132,80 +149,100 @@ The reset-to-0 variant is a possible secondary arm (slack 1/n, cost: 50 / 20 war
 observed-α_{d1} form of the block bound (it is the sketch's own identity with Lemma 4.1 applied only to α_{d2+1}).
 
 ## 4. Q2: certified fuel below load-following
-- Estimator per (κ, inner policy): mean over site-days of D = F_cert(inner) − F_LF (fuel-adjusted L/day as PROTOCOL defines it), also
-  as % of mean LF fuel. SAC: site-day value averaged over seeds.
-- Test: one-sided, H1: mean D < 0. **Decision interval: two-way bootstrap** (seeds resampled with replacement x circular moving-block
-  bootstrap of days within each site, block 7 days, sites as strata), 10,000 resamples, seed recorded; one-sided p = (1 + #{D* >= 0})/
-  (B + 1). Beside it: paired t on site-day differences (MPC; df = n − 1) and a t on per-seed means (SAC; df = S − 1). A disagreement is
-  reported; the bootstrap decision stands.
-- Multiplicity: **Holm** over 6 tests (2 inner policies x 3 κ cells), familywise 0.05. "Neither below LF" (the refutation) is evaluated
-  per κ cell from these Holm decisions.
-- Variance: **no fuel data exist yet for these sites; all SDs are BORROWED** from the predecessor synthetic plant
-  (`/home/claude/minigrid-shield/analysis/design_calibration.json`, `analysis/out/q5_p3.csv`), as a share of LF fuel: paired
-  shield-contrast day SD 0.032; R*C − forecast-free day SD 0.089-0.104; LF level SD 0.165; R*C − unshielded day SD up to 0.428 where
-  the bound binds hardest. Seed SD cv_seed ASSUMED 0.02 / 0.05 / 0.10 (predecessor policy SD of the certified contrast reached
-  0.075-0.198 at binding bounds). L/day scale ASSUMED: predecessor LF fuel 254.79 L/day x site peak net load / 100 kW, giving 15.33
-  (S06), 28.97 (S08), 26.72 (S12), 12.36 (S15), weighted mean **20.55 L/day**. The real sites are heavily PV-curtailed (data_prep.md
-  section 3), so true diesel use may be far lower; read the % columns first.
-- **MDD** (power 0.8, one-sided, Holm first step a = 0.05/6, primary n = 303, φ_fuel = 0.3), % of LF fuel (L/day at 20.55):
+- **Estimator.** The mean over site-days of D = F_cert(inner) − F_LF (adjusted day fuel, PROTOCOL 2.1), also expressed as % of
+  mean LF fuel. For SAC, each site-day is the mean over seeds. *Unchanged.*
+- **Test.** One-sided. The decision uses a two-way bootstrap: seeds × a circular moving-block bootstrap of days within each site
+  (block 7, sites as strata), 10,000 resamples. A paired t-test is reported beside it. *Unchanged.*
+- **Multiplicity.** **Holm over 8 tests** (2 inner policies × 4 κ cells; v1: 6), so the first step is at a = 0.00625.
+- **Variance (MEASURED, v2).**
+  - Source: the pooled rows of `results/pilot/fuel_variance.csv`, 846 calibration site-days on the 4 primary sites.
+  - cv_d = within-site SD of the daily paired difference / pooled LF mean, averaged over d.
+  - Lag-1 = the maximum over d.
+  - DEFF uses the AR(1) formula of §2.3 at the measured lag-1 (floored at 0), with m = 72.
+  - **CERT−LF** (LF inside a constant-ε certificate, minus LF) is the proxy for both certified inner policies. CC−LF is shown as the
+    low alternative.
+  - The seed term cv_seed is still **ASSUMED** (0.02 / 0.05 / 0.10): the pilot had no SAC.
+- **What the pilot arms are.** LF, CC and the certificate arm read persistence or an in-sample profile, not the protocol forecaster
+  (`fuel_variance.md` line 11).
 
-| arm | cv_d 0.032 | cv_d 0.10 | cv_d 0.165 | cv_d 0.428 |
-|---|---|---|---|---|
-| CE-MPC (no seed term) | 0.81% | 2.52% (0.52 L) | 4.16% | 10.80% |
-| SAC 5 seeds, cv_seed 0.05 | 7.28% | 7.66% (1.57 L) | 8.35% | 13.00% |
-| SAC 10 seeds, cv_seed 0.05 | 5.18% | 5.70% (1.17 L) | 6.60% | 11.95% |
-| SAC 10 seeds, cv_seed 0.10 | 10.26% | 10.54% (2.17 L) | 11.05% | 14.87% |
+MDD (power 0.8, a = 0.00625), primary n = 287, as % of LF fuel (L/day):
 
-  Primary+secondary (n = 592) at the central row: MPC 1.80%, SAC 10 seeds 5.42%. Full tables (a = 0.05 / 0.025 / 0.0083; φ 0 / 0.3 /
-  0.5; both pools) in the Appendix. SAC's MDD is set by seeds, not days (seed share of variance at S = 5: 0.57-0.997).
-- **Re-estimate before G1 (planned, if the Renewvia plant exists in time):** run LF and LF + certificate (a G1-candidate bound) on
-  development days of the 4 primary sites at each κ; record LF mean per site, SD and lag-1 autocorrelation of the daily paired
-  difference; if a development SAC run exists, 3 seeds give a rough cv_seed. Replace the borrowed values and re-run this script before
-  the protocol commit. If that is not possible before G1, the borrowed values stand and PROTOCOL says so.
+| scenario | κ | LF L/day | cv_d (CERT−LF) | lag-1 | DEFF | MPC | SAC 5 seeds, cv_seed 0.05 | SAC 10 seeds, cv_seed 0.05 | P(detect a 5% saving): MPC / SAC 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| **recommended** | 1.2 | 7.482 | 0.133 | 0.371 | 2.154 | 3.86% (0.289) | 8.40% | 6.54% | 0.967 / 0.522 |
+| recommended | 1.0 | 7.042 | 0.133 | 0.353 | 2.070 | 3.78% (0.266) | 8.37% | 6.49% | 0.973 / 0.529 |
+| recommended | 0.8 | 6.545 | 0.134 | 0.342 | 2.016 | 3.74% (0.245) | 8.35% | 6.47% | 0.975 / 0.533 |
+| recommended | 0.4 | 4.695 | 0.136 | 0.162 | 1.380 | 3.15% (0.148) | 8.10% | 6.15% | 0.998 / 0.587 |
+| drafted | 1.2 | 2.711 | 0.602 | 0.039 | 1.080 | 12.34% (0.334) | 14.42% | 13.42% | 0.126 / 0.105 |
+| drafted | 1.0 | 2.588 | 0.618 | 0.068 | 1.144 | 13.04% (0.337) | 15.03% | 14.07% | 0.112 / 0.095 |
+| drafted | 0.8 | 2.410 | 0.679 | 0.046 | 1.095 | 14.01% (0.338) | 15.87% | 14.97% | 0.096 / 0.083 |
+| drafted | 0.5 | 1.938 | 0.825 | −0.030 | 1.000 | 16.27% (0.315) | 17.90% | 17.11% | 0.071 / 0.064 |
 
-## 5. Q3: certificate vs rollout shield (κ 0.8 < 1; κ 1.0, 1.2 >= 1)
-Paired within inner policy (same SAC weights, same days): only the policy-by-shield interaction (cv_c) remains from seeds.
-- **AS days:** per site-day, Y = share of seeds with an avoidable shortfall under each shield; contrast Y_roll − Y_cert with the same
-  two-way bootstrap; exact one-sided McNemar per seed reported beside it. Power below is for one policy (exact conditional McNemar), a
-  lower bound when seeds' AS days are not perfectly correlated. One-sided a = 0.05/3. MDD in AS-day rate (power 0.8), primary n = 303:
-  **0.026** if the certificate never fails where the rollout shield does not (p01 = 0), 0.038 (p01 0.005), 0.044 (p01 0.01);
-  n = 592: 0.014 / 0.023 / 0.028. With p01 = 0 at least 6 discordant days are needed.
-- **Fuel margin M** (author fixes at G1, as % of mean LF fuel in that κ cell). Smallest M establishable with power 0.8 when the true
-  difference is 0 (one-sided 0.05/3), primary n = 303, φ 0.3, cv_d 0.10: S = 10: **2.36% / 2.98% / 7.86%** for cv_c = 0.005 / 0.02 /
-  0.08; S = 5: 2.41% / 3.52% / 10.87%. Power at M = 1 / 2 / 5 / 10% (S 10, cv_c 0.02, cv_d 0.10): 0.129 / 0.446 / 0.998 / 1.000.
-  Suggested M = 5% of LF fuel: power >= 0.856 in every cv_c <= 0.02 row, 0.36-0.44 if cv_c = 0.08 (S = 10).
-- **Decision table** (one-sided bounds at 1 − 0.05/3; "AS better" = cert has fewer AS days, McNemar/bootstrap significant):
+8-site pool (n = 561), recommended scenario: MPC 2.25-2.76%, SAC 10 seeds (cv_seed 0.05) 5.74-5.96%; P(5% saving) for SAC 10 is
+0.620-0.660. With cv_seed 0.10, SAC 10 seeds rises to 11.0-11.2% (primary). CC−LF rows and all the cv_seed values are in the
+Appendix.
+
+**What the table says:**
+- Under the recommended sizing, Q2 for MPC is well powered.
+- Q2 for SAC is limited by seed variance: a 5% saving is detected with power of only about 0.5-0.6.
+- Under the drafted sizing, Q2 is unanswerable at any realistic effect: the MDD is 12-17% of a 2-3 L/day LF fuel, because S06
+  burns no LF fuel on 99% of days.
+
+## 5. Q3: certificate vs rollout shield (κ 1.2, 1.0 ≥ 1; κ 0.8, κ_low < 1)
+- **Pilot AS-day counts** (calibration days, d = 3; the certificate arm wraps LF, the rollout arm wraps a never-on policy; these are
+  not the protocol arms):
+  - recommended sizing: CERT 1/846 at every κ; ROLL **294/846 at κ 0.4**, and 0/846 at κ 0.8, 1.0, 1.2;
+  - drafted sizing: 0/846 for both arms at every κ.
+  - So an AS-day difference is plausible **only in the κ_low cell of the recommended sizing**. At κ 0.8 the κ < 1 prediction may
+    not show on AS days. Under the drafted sizing, the AS half of Q3 cannot discriminate in any cell.
+- **AS days.** Exact one-sided McNemar at **a = 0.05/4 = 0.0125** (v1: 0.05/3). MDD at power 0.8, primary n 287:
+  - **0.032** (p01 = 0), 0.041 (p01 = 0.005), 0.048 (p01 = 0.01);
+  - pool n 561: 0.017 / 0.025 / 0.030.
+  - The pilot's κ_low gap (294 vs 1 of 846, a never-on stress policy) is far above these MDDs.
+- **Fuel, M = 5% of LF fuel.**
+  - No paired certificate-minus-rollout difference was measured, so **the measured CERT−LF cv_d and lag-1 are the proxy**.
+  - cv_c (the SAC policy-by-shield SD) is ASSUMED 0.005 / 0.02 / 0.08.
+  - Primary n, recommended sizing, 10 seeds:
+
+| cv_c | M_min (power 0.8), κ 1.2 / 1.0 / 0.8 / 0.4 | power at M = 5% |
+|---|---|---|
+| 0.005 | 3.59 / 3.52 / 3.49 / 2.95% | 0.980-0.999 |
+| 0.02 | 4.06 / 4.00 / 3.97 / 3.50% (0.304 / 0.281 / 0.260 / 0.164 L) | 0.940-0.985 |
+| 0.08 | 8.57 / 8.54 / 8.53 / 8.32% | 0.329-0.349 |
+
+  - With 5 seeds and cv_c = 0.02: M_min 4.01-4.50%, power at 5% 0.881-0.946.
+  - **Drafted sizing:** M_min 11.40-18.64%, power at 5% ≤ 0.187.
+  - **M = 5% is establishable under the recommended sizing unless cv_c ≈ 0.08.** Under the drafted sizing it is not.
+- **Decision table, readings and multiplicity.** As in v1, but with Bonferroni over **4** κ cells (one-sided 0.05/4). The κ < 1 rows
+  of the table now apply to both κ 0.8 and κ_low.
 
 | cell | outcome | condition |
 |---|---|---|
-| κ = 0.8 | **supported** (certificate beats rollout) | AS better AND UB(F_cert − F_roll) < M |
-| κ = 0.8 | **refuted** | rollout's observed AS count <= certificate's AND UB(F_roll − F_cert) < −M |
-| κ = 0.8 | inconclusive / trade-off | anything else (incl. AS better but fuel cost >= M; reported as a price) |
-| κ = 1.0, 1.2 | **"only where" refuted** | AS better AND UB(F_cert − F_roll) < M |
-| κ = 1.0, 1.2 | "only where" stands | otherwise; reported as "no advantage detected" with the MDD, never as equivalence |
-
-  "Reaches the certificate's rate" is read on observed counts (a statistical-equivalence requirement would make the clause almost
-  unrefutable); this is the lenient direction for refutation. The author confirms or edits this reading at G1.
-- **Multiplicity: Bonferroni over the 3 κ cells** (one-sided 0.05/3 bounds) for SAC, the primary inner policy. Decisions are
-  interval-with-margin based, and Holm has no compatible intervals. The AS and fuel conditions inside one decision are an intersection
-  (no further correction). CE-MPC Q3 contrasts: secondary, 95%. κ cells share days, so Bonferroni is conservative.
+| κ < 1 | supported | AS better AND UB(F_cert − F_roll) < M |
+| κ < 1 | refuted | rollout's observed AS count ≤ certificate's AND UB(F_roll − F_cert) < −M |
+| κ < 1 | inconclusive / trade-off | anything else |
+| κ ≥ 1 | "only where" refuted | AS better AND UB(F_cert − F_roll) < M |
+| κ ≥ 1 | "only where" stands | otherwise; reported as "no advantage detected" with the MDD |
 
 ## 6. SAC seeds: 5 vs 10
-SE(10)/SE(5): Q2 (SAC vs LF, seeds do not cancel) 0.708-0.846; Q3 (paired within seed) 0.709-0.872. Compute (sac_timing.md, design
-B, train_freq 4, N = 5e5): 6.4 h vs 12.8 h training; with CE-MPC (15.5 h): **21.9 h vs 28.3 h** (+/- 50%). **Recommendation: 10
-seeds.** It cuts the Q2 SAC MDD from 7.66% to 5.70% of LF (central row) for 6.4 h; Q2 is otherwise seed-limited and no number of
-days fixes that. If the budget is cut, follow the charter order (d levels 3 → 2 first, then seeds 10 → 5) and accept the 5-seed rows.
+- With the measured cv_d, SE(10)/SE(5) for Q2 is 0.721-0.904. The seed share of the variance at S = 5 is 0.366-0.959.
+- Training costs 6.4 h for 5 seeds and 12.8 h for 10. `feasibility.md` re-projects the whole budget to 25.2 h with 10 seeds.
+- **Recommendation unchanged: 10 seeds.**
 
-## 7. Risks
-Borrowed variances from a synthetic 100 kW plant; L/day scale by linear scaling; projected usable share; φ unknown before data; the CP
-adjustment at φ = 0.3 under-covers if φ = 0.5 (MC above); only 4 primary sites (no site-level generalisation); seed variance can
-dominate Q2; AS events may be too rare at κ >= 1 for any McNemar power (then "no advantage detected", with MDD). No optional stopping:
-if precision falls short, the result is reported as inconclusive, not re-run with more days or seeds.
+## 7. Risks (v2)
+- The variances come from pilot arms (a persistence forecaster and a constant-ε certificate), not from the protocol forecaster or
+  SAC. cv_seed and cv_c are unmeasured.
+- The Q3 fuel variance is a proxy.
+- φ for Q1 is a fuel-difference stand-in.
+- The C5 factor is assumed to carry over to the secondary sites and to Sep-Dec.
+- In the pilot, the constant-ε certificate arm burned much more fuel than LF (`fuel_variance.md` §5, mean CERT−LF +6.6 to +23 L/day).
+  Q2's "below LF" therefore depends on the protocol forecaster being much tighter. That is a substantive risk, not a power issue.
+- No optional stopping.
 
-Sign-off for PROTOCOL sections 4-5: statistician, 2026-12-24, conditional on the author's G1 choices of α set, pool (primary vs
-8-site), M, γ, and on the pre-G1 variance re-estimate or its documented absence.
+Sign-off for PROTOCOL sections 4-5: statistician, 2026-12-24 (v2). It is conditional on the author's G1 choices: the sizing (C1-C3;
+this document assumes the recommended one), the α set and pool, M, and γ.
 
-## Appendix: full output of `python3 -I analysis/power.py`
+## Appendix: full output of `python3 -I analysis/power.py` (v2)
 ```
 analysis/power.py - minigrid-shield-2 POWER arithmetic (planning only; no result)
 numpy 2.5.3, scipy 1.18.1, python 3.13.18
@@ -224,10 +261,13 @@ S07   secondary  2023-08-29  2024-12-05           369         256             0.
 S13   secondary  2023-08-29  2024-12-04           369         260             0.705                95              66.9
 S11   secondary  2023-08-29  2024-06-30           307         201             0.655                 0               0.0
 
-Primary (4 sites): calendar 382, projected usable 302.9
-Primary+secondary (8 sites with any held-out day of 9): calendar 765, projected usable 592.3
+C5 operating-day rule (feasibility.md: keeps 846 of 893 usable calendar days on primary calibration days): factor 0.9474, applied to every site (ASSUMED transfer to secondary sites and to Sep-Dec)
+v1 projection (calendar-day usability): primary 302.9, primary+secondary 592.3
+
+Primary (4 sites): calendar 382, projected usable operating days (C5) 287.0
+Primary+secondary (8 sites with any held-out day of 9): calendar 765, projected usable (C5) 561.1
 Per kappa cell: every kappa (and d) cell is evaluated on the SAME site-days, so n per cell = the totals above.
-projected usable = held-out calendar days x development usable share (ASSUMED transfer; no held-out row read).
+projected usable = held-out calendar days x development usable share x C5 factor (ASSUMED transfer; no held-out row read).
 
 ====================================================================================================
 2. Q1: THREE-WAY CLOPPER-PEARSON RULE (one-sided 95%; support if upper <= alpha, refute if lower > alpha)
@@ -249,14 +289,14 @@ projected usable = held-out calendar days x development usable share (ASSUMED tr
     150     1.000/0.000/0.000     0.989/0.011/0.000     0.711/0.289/0.000     0.273/0.726/0.000     0.018/0.943/0.039     0.000/0.254/0.746     0.000/0.007/0.993  
     200     1.000/0.000/0.000     1.000/0.000/0.000     0.892/0.108/0.000     0.438/0.562/0.000     0.026/0.929/0.044     0.000/0.143/0.857     0.000/0.001/0.999  
     300     1.000/0.000/0.000     1.000/0.000/0.000     0.986/0.014/0.000     0.663/0.337/0.000     0.034/0.917/0.049     0.000/0.046/0.954     0.000/0.000/1.000  
-    303     1.000/0.000/0.000     1.000/0.000/0.000     0.985/0.015/0.000     0.652/0.348/0.000     0.031/0.936/0.032     0.000/0.063/0.937     0.000/0.000/1.000  
+    287     1.000/0.000/0.000     1.000/0.000/0.000     0.989/0.011/0.000     0.707/0.293/0.000     0.048/0.920/0.032     0.000/0.074/0.926     0.000/0.000/1.000  
     382     1.000/0.000/0.000     1.000/0.000/0.000     0.996/0.004/0.000     0.749/0.251/0.000     0.030/0.923/0.047     0.000/0.019/0.981     0.000/0.000/1.000  
-    592     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.928/0.072/0.000     0.037/0.927/0.035     0.000/0.002/0.998     0.000/0.000/1.000  
+    561     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.925/0.075/0.000     0.043/0.919/0.038     0.000/0.003/0.997     0.000/0.000/1.000  
     765     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.980/0.020/0.000     0.048/0.903/0.049     0.000/0.000/1.000     0.000/0.000/1.000  
-    false refutation at the boundary p = a, n = 303: per kappa cell 0.0322; across 3 kappa cells <= 0.0965 (union bound), 0.0934 if cells were independent
-    false refutation at the boundary p = a, n = 592: per kappa cell 0.0354; across 3 kappa cells <= 0.1062 (union bound), 0.1024 if cells were independent
+    false refutation at the boundary p = a, n = 287: per kappa cell 0.0324; across 4 kappa cells (1.2, 1.0, 0.8, kappa_low) <= 0.1294 (union bound), 0.1233 if independent
+    false refutation at the boundary p = a, n = 561: per kappa cell 0.0382; across 4 kappa cells (1.2, 1.0, 0.8, kappa_low) <= 0.1526 (union bound), 0.1441 if independent
     k thresholds:  n: k_support_max / k_refute_min
-    60: 0/7; 100: 1/10; 150: 2/13; 200: 4/16; 300: 8/22; 303: 8/23; 382: 11/27; 592: 20/40; 765: 28/49
+    60: 0/7; 100: 1/10; 150: 2/13; 200: 4/16; 300: 8/22; 287: 8/22; 382: 11/27; 561: 19/38; 765: 28/49
 
 -- alpha = 0.1 --
 (a) smallest n at which k failures still allow SUPPORT:
@@ -274,62 +314,63 @@ projected usable = held-out calendar days x development usable share (ASSUMED tr
     150     1.000/0.000/0.000     1.000/0.000/0.000     0.986/0.014/0.000     0.664/0.336/0.000     0.031/0.925/0.044     0.000/0.037/0.963     0.000/0.000/1.000  
     200     1.000/0.000/0.000     1.000/0.000/0.000     0.998/0.002/0.000     0.796/0.204/0.000     0.032/0.925/0.043     0.000/0.011/0.989     0.000/0.000/1.000  
     300     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.951/0.049/0.000     0.046/0.916/0.038     0.000/0.001/0.999     0.000/0.000/1.000  
-    303     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.947/0.053/0.000     0.041/0.916/0.043     0.000/0.001/0.999     0.000/0.000/1.000  
+    287     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.946/0.054/0.000     0.048/0.906/0.046     0.000/0.001/0.999     0.000/0.000/1.000  
     382     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.982/0.018/0.000     0.045/0.912/0.043     0.000/0.000/1.000     0.000/0.000/1.000  
-    592     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.999/0.001/0.000     0.037/0.914/0.049     0.000/0.000/1.000     0.000/0.000/1.000  
+    561     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.999/0.001/0.000     0.048/0.909/0.044     0.000/0.000/1.000     0.000/0.000/1.000  
     765     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     1.000/0.000/0.000     0.043/0.909/0.048     0.000/0.000/1.000     0.000/0.000/1.000  
-    false refutation at the boundary p = a, n = 303: per kappa cell 0.0431; across 3 kappa cells <= 0.1294 (union bound), 0.1239 if cells were independent
-    false refutation at the boundary p = a, n = 592: per kappa cell 0.0490; across 3 kappa cells <= 0.1469 (union bound), 0.1398 if cells were independent
+    false refutation at the boundary p = a, n = 287: per kappa cell 0.0458; across 4 kappa cells (1.2, 1.0, 0.8, kappa_low) <= 0.1834 (union bound), 0.1711 if independent
+    false refutation at the boundary p = a, n = 561: per kappa cell 0.0436; across 4 kappa cells (1.2, 1.0, 0.8, kappa_low) <= 0.1742 (union bound), 0.1632 if independent
     k thresholds:  n: k_support_max / k_refute_min
-    60: 1/11; 100: 4/16; 150: 8/22; 200: 12/28; 300: 21/40; 303: 21/40; 382: 28/49; 592: 46/72; 765: 62/91
+    60: 1/11; 100: 4/16; 150: 8/22; 200: 12/28; 300: 21/40; 287: 20/38; 382: 28/49; 561: 44/69; 765: 62/91
 
 ====================================================================================================
 3. DAY DEPENDENCE: DESIGN EFFECT AND EFFECTIVE n (Q1)
 ====================================================================================================
-per-site block length m: projected 75.7 days, calendar 95.5 days (primary mean)
+planning phi for Q1 = max measured lag-1 of the paired daily fuel difference, recommended sizing, all kappa, d, contrasts (fuel_variance.csv pooled rows): 0.3711  [stand-in: the lag-1 of the shortfall indicator itself is not measurable on 1-3 AS days]
+per-site block length m: projected 71.7 days, calendar 95.5 days (primary mean)
 DEFF(m, rho, phi) = 1 + (m-1) rho + (1-rho) 2 sum_k (1-k/m) phi^k; rho = between-day ICC within site,
 phi = lag-1 autocorrelation of the daily shortfall indicator (AR(1)-type).
 
    rho \ phi       0.00    0.10    0.20    0.30    0.50
-      0.000        1.00    1.22    1.49    1.84    2.95
-      0.005        1.37    1.59    1.86    2.21    3.31
-      0.010        1.75    1.96    2.23    2.58    3.67
-      0.020        2.49    2.71    2.98    3.32    4.40
-      0.050        4.74    4.94    5.20    5.54    6.59
+      0.000        1.00    1.22    1.49    1.84    2.94
+      0.005        1.35    1.57    1.84    2.19    3.29
+      0.010        1.71    1.92    2.19    2.54    3.63
+      0.020        2.41    2.63    2.90    3.24    4.32
+      0.050        4.54    4.74    5.00    5.34    6.38
 
 Effective n = n / DEFF (sites fixed -> rho = 0; serial phi only), primary projected / primary+secondary projected:
-   phi=0.0: DEFF 1.000  n_eff primary  302.9  primary+secondary  592.3
-   phi=0.1: DEFF 1.219  n_eff primary  248.5  primary+secondary  485.9
-   phi=0.2: DEFF 1.492  n_eff primary  203.1  primary+secondary  397.0
-   phi=0.3: DEFF 1.841  n_eff primary  164.5  primary+secondary  321.7
-   phi=0.5: DEFF 2.947  n_eff primary  102.8  primary+secondary  201.0
+   phi=0.0: DEFF 1.000  n_eff primary  287.0  primary+secondary  561.1
+   phi=0.1: DEFF 1.219  n_eff primary  235.5  primary+secondary  460.4
+   phi=0.2: DEFF 1.491  n_eff primary  192.4  primary+secondary  376.3
+   phi=0.3: DEFF 1.840  n_eff primary  156.0  primary+secondary  304.9
+   phi=0.5: DEFF 2.944  n_eff primary   97.5  primary+secondary  190.6
 
-Answerability at the recommended planning DEFF (rho = 0, phi = 0.3), effective-n CP on (k/DEFF, n/DEFF):
-   primary projected            n=303 alpha=0.05: n_eff= 164.6; support iff raw k <= 6; refute iff raw k >= 25; P(refute|2a)=0.778 P(refute|3a)=0.996 P(support|p=0.003, a/4, a/2)=0.998/0.847/0.407 (eff. scale)
-   primary projected            n=303 alpha=0.1: n_eff= 164.6; support iff raw k <= 18; refute iff raw k >= 44; P(refute|2a)=0.972 P(refute|3a)=1.000 P(support|p=0.003, a/4, a/2)=1.000/0.991/0.688 (eff. scale)
-   primary+secondary projected  n=592 alpha=0.05: n_eff= 321.6; support iff raw k <= 17; refute iff raw k >= 43; P(refute|2a)=0.952 P(refute|3a)=1.000 P(support|p=0.003, a/4, a/2)=1.000/0.992/0.712 (eff. scale)
-   primary+secondary projected  n=592 alpha=0.1: n_eff= 321.6; support iff raw k <= 42; refute iff raw k >= 77; P(refute|2a)=1.000 P(refute|3a)=1.000 P(support|p=0.003, a/4, a/2)=1.000/1.000/0.965 (eff. scale)
+Answerability at the planning DEFF (rho = 0, phi = 0.371): DEFF(m_p) = 2.154; effective-n CP on (k/DEFF, n/DEFF):
+   primary projected            n=287 alpha=0.05: n_eff= 133.2; support iff raw k <= 5; refute iff raw k >= 25; P(refute|2a)=0.688 P(refute|3a)=0.985 P(support|p=0.003, a/4, a/2)=0.992/0.768/0.351 (eff. scale)
+   primary projected            n=287 alpha=0.1: n_eff= 133.2; support iff raw k <= 15; refute iff raw k >= 43; P(refute|2a)=0.942 P(refute|3a)=1.000 P(support|p=0.003, a/4, a/2)=1.000/0.981/0.652 (eff. scale)
+   primary+secondary projected  n=561 alpha=0.05: n_eff= 260.4; support iff raw k <= 15; refute iff raw k >= 43; P(refute|2a)=0.915 P(refute|3a)=1.000 P(support|p=0.003, a/4, a/2)=1.000/0.982/0.674 (eff. scale)
+   primary+secondary projected  n=561 alpha=0.1: n_eff= 260.4; support iff raw k <= 38; refute iff raw k >= 75; P(refute|2a)=0.998 P(refute|3a)=1.000 P(support|p=0.003, a/4, a/2)=1.000/1.000/0.896 (eff. scale)
 
-Monte Carlo (20,000 reps; 4 sites x 76 days, two-state Markov days with lag-1 corr phi):
-   size of the rule at the boundary p = alpha, raw CP vs effective-n CP with DEFF(76, 0, 0.3)
-   alpha=0.05 phi=0.0 p=0.050: raw P(sup)=0.0319 P(ref)=0.0341 | adj P(sup)=0.0060 P(ref)=0.0063
-   alpha=0.05 phi=0.0 p=0.025: raw P(sup)=0.6482 P(ref)=0.0000 | adj P(sup)=0.3651 P(ref)=0.0000
-   alpha=0.05 phi=0.0 p=0.100: raw P(sup)=0.0000 P(ref)=0.9395 | adj P(sup)=0.0000 P(ref)=0.8260
-   alpha=0.05 phi=0.3 p=0.050: raw P(sup)=0.0872 P(ref)=0.0873 | adj P(sup)=0.0291 P(ref)=0.0347
-   alpha=0.05 phi=0.3 p=0.025: raw P(sup)=0.6350 P(ref)=0.0015 | adj P(sup)=0.4220 P(ref)=0.0003
-   alpha=0.05 phi=0.3 p=0.100: raw P(sup)=0.0001 P(ref)=0.8691 | adj P(sup)=0.0000 P(ref)=0.7476
-   alpha=0.05 phi=0.5 p=0.050: raw P(sup)=0.1429 P(ref)=0.1328 | adj P(sup)=0.0682 P(ref)=0.0703
-   alpha=0.05 phi=0.5 p=0.025: raw P(sup)=0.6274 P(ref)=0.0063 | adj P(sup)=0.4655 P(ref)=0.0022
-   alpha=0.05 phi=0.5 p=0.100: raw P(sup)=0.0016 P(ref)=0.8048 | adj P(sup)=0.0003 P(ref)=0.6851
-   alpha=0.1 phi=0.0 p=0.100: raw P(sup)=0.0404 P(ref)=0.0430 | adj P(sup)=0.0083 P(ref)=0.0074
-   alpha=0.1 phi=0.0 p=0.050: raw P(sup)=0.9439 P(ref)=0.0000 | adj P(sup)=0.8093 P(ref)=0.0000
-   alpha=0.1 phi=0.0 p=0.200: raw P(sup)=0.0000 P(ref)=0.9997 | adj P(sup)=0.0000 P(ref)=0.9954
-   alpha=0.1 phi=0.3 p=0.100: raw P(sup)=0.0962 P(ref)=0.1033 | adj P(sup)=0.0372 P(ref)=0.0389
-   alpha=0.1 phi=0.3 p=0.050: raw P(sup)=0.8808 P(ref)=0.0002 | adj P(sup)=0.7499 P(ref)=0.0000
-   alpha=0.1 phi=0.3 p=0.200: raw P(sup)=0.0000 P(ref)=0.9903 | adj P(sup)=0.0000 P(ref)=0.9718
-   alpha=0.1 phi=0.5 p=0.100: raw P(sup)=0.1625 P(ref)=0.1544 | adj P(sup)=0.0836 P(ref)=0.0804
-   alpha=0.1 phi=0.5 p=0.050: raw P(sup)=0.8372 P(ref)=0.0014 | adj P(sup)=0.7206 P(ref)=0.0004
-   alpha=0.1 phi=0.5 p=0.200: raw P(sup)=0.0001 P(ref)=0.9694 | adj P(sup)=0.0000 P(ref)=0.9331
+Monte Carlo (20,000 reps; two-state Markov days with lag-1 corr phi):
+   (288 days = 4 sites x 72); size of the rule, raw CP vs effective-n CP with DEFF(72, 0, 0.371)
+   alpha=0.05 phi=0.000 p=0.050: raw P(sup)=0.0485 P(ref)=0.0339 | adj P(sup)=0.0036 P(ref)=0.0060
+   alpha=0.05 phi=0.000 p=0.025: raw P(sup)=0.7038 P(ref)=0.0000 | adj P(sup)=0.2725 P(ref)=0.0000
+   alpha=0.05 phi=0.000 p=0.100: raw P(sup)=0.0000 P(ref)=0.9311 | adj P(sup)=0.0000 P(ref)=0.7976
+   alpha=0.05 phi=0.371 p=0.050: raw P(sup)=0.1331 P(ref)=0.1029 | adj P(sup)=0.0314 P(ref)=0.0444
+   alpha=0.05 phi=0.371 p=0.025: raw P(sup)=0.6700 P(ref)=0.0024 | adj P(sup)=0.3750 P(ref)=0.0007
+   alpha=0.05 phi=0.371 p=0.100: raw P(sup)=0.0004 P(ref)=0.8351 | adj P(sup)=0.0000 P(ref)=0.7013
+   alpha=0.05 phi=0.500 p=0.050: raw P(sup)=0.1747 P(ref)=0.1356 | adj P(sup)=0.0592 P(ref)=0.0689
+   alpha=0.05 phi=0.500 p=0.025: raw P(sup)=0.6592 P(ref)=0.0065 | adj P(sup)=0.4091 P(ref)=0.0020
+   alpha=0.05 phi=0.500 p=0.100: raw P(sup)=0.0029 P(ref)=0.7912 | adj P(sup)=0.0004 P(ref)=0.6697
+   alpha=0.1 phi=0.000 p=0.100: raw P(sup)=0.0466 P(ref)=0.0447 | adj P(sup)=0.0032 P(ref)=0.0056
+   alpha=0.1 phi=0.000 p=0.050: raw P(sup)=0.9432 P(ref)=0.0000 | adj P(sup)=0.6325 P(ref)=0.0000
+   alpha=0.1 phi=0.000 p=0.200: raw P(sup)=0.0000 P(ref)=0.9991 | adj P(sup)=0.0000 P(ref)=0.9889
+   alpha=0.1 phi=0.371 p=0.100: raw P(sup)=0.1293 P(ref)=0.1241 | adj P(sup)=0.0253 P(ref)=0.0404
+   alpha=0.1 phi=0.371 p=0.050: raw P(sup)=0.8623 P(ref)=0.0001 | adj P(sup)=0.6075 P(ref)=0.0001
+   alpha=0.1 phi=0.371 p=0.200: raw P(sup)=0.0000 P(ref)=0.9829 | adj P(sup)=0.0000 P(ref)=0.9405
+   alpha=0.1 phi=0.500 p=0.100: raw P(sup)=0.1672 P(ref)=0.1613 | adj P(sup)=0.0498 P(ref)=0.0704
+   alpha=0.1 phi=0.500 p=0.050: raw P(sup)=0.8396 P(ref)=0.0019 | adj P(sup)=0.6072 P(ref)=0.0004
+   alpha=0.1 phi=0.500 p=0.200: raw P(sup)=0.0001 P(ref)=0.9666 | adj P(sup)=0.0000 P(ref)=0.9093
 
 ====================================================================================================
 4. ACI PARAMETERS gamma AND alpha_1
@@ -409,208 +450,96 @@ pooling does not tighten the deterministic bound.
    (max_viol_of_bound <= 0 in every row = the deterministic block bound held in every replicate.)
 
 ====================================================================================================
-5. Q2: CERTIFIED FUEL BELOW LOAD-FOLLOWING (paired by site-day)
+5. Q2: CERTIFIED FUEL BELOW LOAD-FOLLOWING (paired by site-day) - MEASURED calibration-day variances
 ====================================================================================================
-BORROWED (predecessor synthetic plant, 100 kW nominal peak net load; NOT Renewvia data):
-   LF kappa1.2 daily fuel mean 254.79 L/day, SD 42.02 -> cv_level 0.1649
-   LF kappa1.0 daily fuel mean 240.63, SD 40.22 -> cv 0.1671
-   paired shield-contrast day SD proxy 8.07 L -> cv 0.0317
-   q5_p3 kappa 1.2 eps 0.0 d 2 a_RstarC_minus_unshielded: day SD 7.57 L (0.0312 of LF 242.5); policy SD 0.31 L (0.0013)
-   q5_p3 kappa 1.2 eps 0.0 d 2 b_RstarC_minus_ff: day SD 22.69 L (0.0936 of LF 242.5); policy SD 85.13 L (0.3511)
-   q5_p3 kappa 1.2 eps 0.0 d 6 a_RstarC_minus_unshielded: day SD 7.32 L (0.0293 of LF 250.3); policy SD 0.73 L (0.0029)
-   q5_p3 kappa 1.2 eps 0.0 d 6 b_RstarC_minus_ff: day SD 25.95 L (0.1037 of LF 250.3); policy SD 72.48 L (0.2895)
-   q5_p3 kappa 1.2 eps 13.0 d 2 a_RstarC_minus_unshielded: day SD 8.78 L (0.0362 of LF 242.6); policy SD 0.85 L (0.0035)
-   q5_p3 kappa 1.2 eps 13.0 d 2 b_RstarC_minus_ff: day SD 21.63 L (0.0892 of LF 242.6); policy SD 122.81 L (0.5063)
-   q5_p3 kappa 1.2 eps 13.0 d 6 a_RstarC_minus_unshielded: day SD 7.43 L (0.0296 of LF 250.9); policy SD 0.83 L (0.0033)
-   q5_p3 kappa 1.2 eps 13.0 d 6 b_RstarC_minus_ff: day SD 23.18 L (0.0924 of LF 250.9); policy SD 97.18 L (0.3874)
-   q5_p3 kappa 1.2 eps 53.0 d 2 a_RstarC_minus_unshielded: day SD 37.65 L (0.1612 of LF 233.5); policy SD 21.37 L (0.0915)
-   q5_p3 kappa 1.2 eps 53.0 d 2 b_RstarC_minus_ff: day SD 37.20 L (0.1593 of LF 233.5); policy SD 138.03 L (0.5912)
-   q5_p3 kappa 1.2 eps 53.0 d 6 a_RstarC_minus_unshielded: day SD 37.95 L (0.1576 of LF 240.9); policy SD 18.12 L (0.0752)
-   q5_p3 kappa 1.2 eps 53.0 d 6 b_RstarC_minus_ff: day SD 41.29 L (0.1714 of LF 240.9); policy SD 73.64 L (0.3057)
-   q5_p3 kappa 1.2 eps 92.0 d 2 a_RstarC_minus_unshielded: day SD 95.62 L (0.4283 of LF 223.3); policy SD 44.14 L (0.1977)
-   q5_p3 kappa 1.2 eps 92.0 d 2 b_RstarC_minus_ff: day SD 94.20 L (0.4219 of LF 223.3); policy SD 110.16 L (0.4934)
-   q5_p3 kappa 1.2 eps 92.0 d 6 a_RstarC_minus_unshielded: day SD 91.93 L (0.3980 of LF 231.0); policy SD 18.49 L (0.0801)
-   q5_p3 kappa 1.2 eps 92.0 d 6 b_RstarC_minus_ff: day SD 95.73 L (0.4145 of LF 231.0); policy SD 40.59 L (0.1757)
-   day-SD of the paired difference, as a share of LF fuel, used below: cv_d in [0.032, 0.1, 0.165, 0.428]
-   (low = shield-contrast proxy; mid ~ R*C - ff day SD 0.094-0.104; high = LF level SD (unpaired-ish);
-    extreme = largest predecessor day SD of (R*-certified RL - unshielded RL), where the certificate binds hardest)
-   ASSUMED L/day scale: LF fuel_site = predecessor LF mean x (site peak net load / 100 kW):
-   S06 15.33, S08 28.97, S12 26.72, S15 12.36; held-out-weighted primary mean 20.55 L/day
+Inputs per kappa (fuel_variance.csv pooled rows; d = 3, 6 averaged for LF mean and cv_d, max over d for lag-1).
+cv_d = within-site SD of the daily paired difference / pooled LF mean. CERT-LF (certified LF vs LF) is the Q2 proxy for
+both certified inner policies; CC-LF shown as the low alternative. DEFF = AR(1) exact over m days per site at phi =
+max(0, measured lag-1). cv_seed (SAC) is still ASSUMED. One-sided a = 0.05/(2 x n_kappa) (Holm first step) and 0.05.
 
-   MDD (one-sided, power 0.8) = (z_{1-a} + z_0.8) * LF * sqrt(DEFF cv_d^2 / n + cv_seed^2 / S)
-   a = 0.05 (single), 0.025 (Holm, 2 policies), 0.05/6 (Holm first step, 2 policies x 3 kappa)
+-- RECOMMENDED: p99.9 basis, 2 h battery (kappa_low 0.4) [robust_p999_2h]; kappa cells [1.2, 1.0, 0.8, 0.4]; Holm family 8, a = 0.00625 --
+   primary n = 287.0 (m = 71.7/site)
+   kappa  LF_L/day  contrast  cv_d   lag1   DEFF  | MDD %LF (L/day) MPC  | SAC S5 cv_seed .02/.05/.10   | SAC S10 cv_seed .02/.05/.10  | power(5% saving): MPC, SAC10@.05
+    1.2     7.482  CERT-LF  0.133   0.371  2.154 |  3.86% (0.289 L) |  4.88/ 8.40/15.42%   |  4.40/ 6.54/11.24%  | 0.967, 0.522
+    1.2     7.482  CC-LF    0.080   0.299  1.836 |  2.15% (0.161 L) |  3.68/ 7.77/15.09%   |  3.01/ 5.70/10.78%  | 1.000, 0.667
+    1.0     7.042  CERT-LF  0.133   0.353  2.070 |  3.78% (0.266 L) |  4.82/ 8.37/15.40%   |  4.33/ 6.49/11.22%  | 0.973, 0.529
+    1.0     7.042  CC-LF    0.088   0.277  1.753 |  2.30% (0.162 L) |  3.77/ 7.81/15.11%   |  3.12/ 5.76/10.81%  | 1.000, 0.656
+    0.8     6.545  CERT-LF  0.134   0.342  2.016 |  3.74% (0.245 L) |  4.79/ 8.35/15.40%   |  4.30/ 6.47/11.20%  | 0.975, 0.533
+    0.8     6.545  CC-LF    0.074   0.120  1.267 |  1.64% (0.108 L) |  3.41/ 7.65/15.02%   |  2.68/ 5.53/10.69%  | 1.000, 0.699
+    0.4     4.695  CERT-LF  0.136   0.162  1.380 |  3.15% (0.148 L) |  4.34/ 8.10/15.26%   |  3.79/ 6.15/11.02%  | 0.998, 0.587
+    0.4     4.695  CC-LF    0.103   0.161  1.377 |  2.39% (0.112 L) |  3.82/ 7.84/15.12%   |  3.19/ 5.79/10.83%  | 1.000, 0.649
+   primary+secondary n = 561.1 (m = 70.1/site)
+   kappa  LF_L/day  contrast  cv_d   lag1   DEFF  | MDD %LF (L/day) MPC  | SAC S5 cv_seed .02/.05/.10   | SAC S10 cv_seed .02/.05/.10  | power(5% saving): MPC, SAC10@.05
+    1.2     7.482  CERT-LF  0.133   0.371  2.153 |  2.76% (0.206 L) |  4.06/ 7.96/15.19%   |  3.47/ 5.96/10.91%  | 1.000, 0.620
+    1.2     7.482  CC-LF    0.080   0.299  1.835 |  1.53% (0.115 L) |  3.36/ 7.62/15.01%   |  2.61/ 5.50/10.67%  | 1.000, 0.705
+    1.0     7.042  CERT-LF  0.133   0.353  2.069 |  2.70% (0.190 L) |  4.03/ 7.94/15.18%   |  3.43/ 5.93/10.90%  | 1.000, 0.625
+    1.0     7.042  CC-LF    0.088   0.277  1.753 |  1.64% (0.116 L) |  3.41/ 7.65/15.02%   |  2.68/ 5.53/10.69%  | 1.000, 0.699
+    0.8     6.545  CERT-LF  0.134   0.342  2.015 |  2.68% (0.175 L) |  4.01/ 7.93/15.17%   |  3.41/ 5.92/10.89%  | 1.000, 0.627
+    0.8     6.545  CC-LF    0.074   0.120  1.267 |  1.17% (0.077 L) |  3.21/ 7.56/14.98%   |  2.42/ 5.41/10.63%  | 1.000, 0.722
+    0.4     4.695  CERT-LF  0.136   0.162  1.380 |  2.25% (0.106 L) |  3.74/ 7.80/15.10%   |  3.09/ 5.74/10.80%  | 1.000, 0.660
+    0.4     4.695  CC-LF    0.103   0.161  1.377 |  1.71% (0.080 L) |  3.44/ 7.66/15.03%   |  2.72/ 5.55/10.70%  | 1.000, 0.695
 
-   primary: n = 302.9 projected site-days (m = 75.7 per site)
-   arm            S   cv_seed  phi               cv_d=0.032              cv_d=0.1            cv_d=0.165            cv_d=0.428
-   MPC (no seed)   1     0.00   0.0     0.46/ 0.52/ 0.59%   1.43/ 1.61/ 1.86%   2.36/ 2.66/ 3.07%   6.11/ 6.89/ 7.96%
-   MPC (no seed)   1     0.00   0.3     0.62/ 0.70/ 0.81%   1.94/ 2.18/ 2.52%   3.20/ 3.60/ 4.16%   8.30/ 9.35/10.80%
-   MPC (no seed)   1     0.00   0.5     0.78/ 0.88/ 1.02%   2.45/ 2.76/ 3.19%   4.05/ 4.56/ 5.27%  10.50/11.83/13.66%
-   SAC             5     0.02   0.0     2.27/ 2.56/ 2.95%   2.64/ 2.98/ 3.44%   3.24/ 3.65/ 4.22%   6.51/ 7.33/ 8.47%
-   SAC             5     0.02   0.3     2.31/ 2.60/ 3.00%   2.95/ 3.32/ 3.84%   3.90/ 4.39/ 5.07%   8.59/ 9.68/11.18%
-   SAC             5     0.02   0.5     2.36/ 2.66/ 3.07%   3.31/ 3.73/ 4.31%   4.62/ 5.20/ 6.01%  10.73/12.09/13.96%
-   SAC             5     0.05   0.0     5.58/ 6.29/ 7.26%   5.74/ 6.47/ 7.47%   6.04/ 6.80/ 7.86%   8.26/ 9.31/10.75%
-   SAC             5     0.05   0.3     5.59/ 6.30/ 7.28%   5.89/ 6.63/ 7.66%   6.41/ 7.23/ 8.35%   9.99/11.25/13.00%
-   SAC             5     0.05   0.5     5.62/ 6.33/ 7.31%   6.08/ 6.85/ 7.91%   6.88/ 7.75/ 8.95%  11.88/13.38/15.46%
-   SAC             5     0.10   0.0    11.13/12.54/14.48%  11.21/12.63/14.59%  11.37/12.81/14.79%  12.69/14.30/16.51%
-   SAC             5     0.10   0.3    11.14/12.55/14.49%  11.29/12.72/14.69%  11.57/13.04/15.06%  13.87/15.63/18.05%
-   SAC             5     0.10   0.5    11.15/12.56/14.51%  11.39/12.83/14.82%  11.83/13.33/15.40%  15.29/17.23/19.90%
-   SAC            10     0.02   0.0     1.64/ 1.85/ 2.13%   2.12/ 2.39/ 2.76%   2.83/ 3.19/ 3.69%   6.31/ 7.11/ 8.22%
-   SAC            10     0.02   0.3     1.69/ 1.90/ 2.20%   2.50/ 2.81/ 3.25%   3.56/ 4.02/ 4.64%   8.44/ 9.51/10.99%
-   SAC            10     0.02   0.5     1.76/ 1.98/ 2.29%   2.91/ 3.28/ 3.79%   4.34/ 4.89/ 5.65%  10.61/11.96/13.81%
-   SAC            10     0.05   0.0     3.96/ 4.46/ 5.15%   4.18/ 4.71/ 5.44%   4.58/ 5.16/ 5.97%   7.27/ 8.19/ 9.46%
-   SAC            10     0.05   0.3     3.98/ 4.48/ 5.18%   4.38/ 4.94/ 5.70%   5.07/ 5.71/ 6.60%   9.18/10.34/11.95%
-   SAC            10     0.05   0.5     4.01/ 4.52/ 5.22%   4.63/ 5.22/ 6.03%   5.64/ 6.36/ 7.34%  11.21/12.63/14.59%
-   SAC            10     0.10   0.0     7.88/ 8.87/10.25%   7.99/ 9.00/10.40%   8.21/ 9.25/10.68%   9.96/11.22/12.96%
-   SAC            10     0.10   0.3     7.89/ 8.89/10.26%   8.10/ 9.12/10.54%   8.49/ 9.56/11.05%  11.43/12.88/14.87%
-   SAC            10     0.10   0.5     7.90/ 8.90/10.28%   8.24/ 9.28/10.72%   8.84/ 9.96/11.51%  13.12/14.78/17.07%
-   (entries: MDD as % of LF fuel at a = 0.05 / 0.025 / 0.0083; multiply by the L/day scale for litres)
-   central (cv_d 0.10, phi 0.3, cv_seed 0.0, a 0.05/6) MPC: MDD 2.52% of LF = 0.52 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.05, a 0.05/6) SAC 5 seeds: MDD 7.66% of LF = 1.57 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.05, a 0.05/6) SAC 10 seeds: MDD 5.70% of LF = 1.17 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.1, a 0.05/6) SAC 5 seeds: MDD 14.69% of LF = 3.02 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.1, a 0.05/6) SAC 10 seeds: MDD 10.54% of LF = 2.17 L/day at the ASSUMED 20.55 L/day scale
-
-   primary+secondary: n = 592.3 projected site-days (m = 74.0 per site)
-   arm            S   cv_seed  phi               cv_d=0.032              cv_d=0.1            cv_d=0.165            cv_d=0.428
-   MPC (no seed)   1     0.00   0.0     0.33/ 0.37/ 0.43%   1.02/ 1.15/ 1.33%   1.69/ 1.90/ 2.19%   4.37/ 4.93/ 5.69%
-   MPC (no seed)   1     0.00   0.3     0.44/ 0.50/ 0.58%   1.39/ 1.56/ 1.80%   2.29/ 2.58/ 2.98%   5.93/ 6.68/ 7.72%
-   MPC (no seed)   1     0.00   0.5     0.56/ 0.63/ 0.73%   1.75/ 1.98/ 2.28%   2.89/ 3.26/ 3.77%   7.51/ 8.46/ 9.77%
-   SAC             5     0.02   0.0     2.25/ 2.53/ 2.93%   2.45/ 2.76/ 3.18%   2.79/ 3.14/ 3.63%   4.91/ 5.53/ 6.38%
-   SAC             5     0.02   0.3     2.27/ 2.56/ 2.95%   2.62/ 2.95/ 3.41%   3.19/ 3.59/ 4.15%   6.34/ 7.14/ 8.24%
-   SAC             5     0.02   0.5     2.29/ 2.58/ 2.98%   2.83/ 3.19/ 3.69%   3.65/ 4.11/ 4.75%   7.83/ 8.82/10.19%
-   SAC             5     0.05   0.0     5.57/ 6.28/ 7.25%   5.65/ 6.37/ 7.36%   5.81/ 6.55/ 7.56%   7.07/ 7.97/ 9.20%
-   SAC             5     0.05   0.3     5.58/ 6.28/ 7.26%   5.73/ 6.46/ 7.46%   6.01/ 6.77/ 7.82%   8.13/ 9.16/10.58%
-   SAC             5     0.05   0.5     5.59/ 6.30/ 7.27%   5.83/ 6.57/ 7.59%   6.27/ 7.06/ 8.16%   9.34/10.52/12.15%
-   SAC             5     0.10   0.0    11.12/12.53/14.48%  11.17/12.58/14.53%  11.25/12.67/14.64%  11.95/13.46/15.55%
-   SAC             5     0.10   0.3    11.13/12.54/14.48%  11.21/12.63/14.58%  11.35/12.79/14.77%  12.60/14.20/16.40%
-   SAC             5     0.10   0.5    11.13/12.55/14.49%  11.26/12.68/14.65%  11.49/12.95/14.95%  13.42/15.12/17.46%
-   SAC            10     0.02   0.0     1.61/ 1.81/ 2.09%   1.88/ 2.11/ 2.44%   2.31/ 2.60/ 3.00%   4.65/ 5.24/ 6.05%
-   SAC            10     0.02   0.3     1.63/ 1.84/ 2.13%   2.10/ 2.36/ 2.73%   2.78/ 3.13/ 3.61%   6.14/ 6.92/ 7.99%
-   SAC            10     0.02   0.5     1.67/ 1.88/ 2.17%   2.36/ 2.65/ 3.07%   3.29/ 3.71/ 4.29%   7.67/ 8.64/ 9.98%
-   SAC            10     0.05   0.0     3.95/ 4.44/ 5.13%   4.06/ 4.58/ 5.29%   4.28/ 4.82/ 5.57%   5.88/ 6.63/ 7.65%
-   SAC            10     0.05   0.3     3.96/ 4.46/ 5.15%   4.17/ 4.70/ 5.42%   4.55/ 5.12/ 5.92%   7.12/ 8.02/ 9.26%
-   SAC            10     0.05   0.5     3.97/ 4.47/ 5.17%   4.30/ 4.85/ 5.60%   4.88/ 5.50/ 6.35%   8.47/ 9.55/11.03%
-   SAC            10     0.10   0.0     7.87/ 8.87/10.24%   7.93/ 8.93/10.32%   8.04/ 9.06/10.46%   9.00/10.14/11.71%
-   SAC            10     0.10   0.3     7.88/ 8.87/10.25%   7.98/ 9.00/10.39%   8.19/ 9.23/10.66%   9.85/11.10/12.82%
-   SAC            10     0.10   0.5     7.88/ 8.88/10.26%   8.06/ 9.08/10.48%   8.38/ 9.44/10.90%  10.87/12.25/14.14%
-   (entries: MDD as % of LF fuel at a = 0.05 / 0.025 / 0.0083; multiply by the L/day scale for litres)
-   central (cv_d 0.10, phi 0.3, cv_seed 0.0, a 0.05/6) MPC: MDD 1.80% of LF = 0.37 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.05, a 0.05/6) SAC 5 seeds: MDD 7.46% of LF = 1.53 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.05, a 0.05/6) SAC 10 seeds: MDD 5.42% of LF = 1.11 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.1, a 0.05/6) SAC 5 seeds: MDD 14.58% of LF = 3.00 L/day at the ASSUMED 20.55 L/day scale
-   central (cv_d 0.10, phi 0.3, cv_seed 0.1, a 0.05/6) SAC 10 seeds: MDD 10.39% of LF = 2.13 L/day at the ASSUMED 20.55 L/day scale
+-- DRAFTED: max basis, 4 h battery (kappa_low default 0.5) [protocol_max]; kappa cells [1.2, 1.0, 0.8, 0.5]; Holm family 8, a = 0.00625 --
+   primary n = 287.0 (m = 71.7/site)
+   kappa  LF_L/day  contrast  cv_d   lag1   DEFF  | MDD %LF (L/day) MPC  | SAC S5 cv_seed .02/.05/.10   | SAC S10 cv_seed .02/.05/.10  | power(5% saving): MPC, SAC10@.05
+    1.2     2.711  CERT-LF  0.602   0.039  1.080 | 12.34% (0.334 L) | 12.69/14.42/19.37%   | 12.52/13.42/16.24%  | 0.126, 0.105
+    1.2     2.711  CC-LF    0.603   0.170  1.401 | 14.08% (0.382 L) | 14.39/15.94/20.52%   | 14.24/15.04/17.60%  | 0.095, 0.083
+    1.0     2.588  CERT-LF  0.618   0.068  1.144 | 13.04% (0.337 L) | 13.38/15.03/19.83%   | 13.21/14.07/16.78%  | 0.112, 0.095
+    1.0     2.588  CC-LF    0.598   0.174  1.415 | 14.02% (0.363 L) | 14.33/15.88/20.48%   | 14.17/14.98/17.55%  | 0.096, 0.083
+    0.8     2.410  CERT-LF  0.679   0.046  1.095 | 14.01% (0.338 L) | 14.32/15.87/20.48%   | 14.17/14.97/17.54%  | 0.096, 0.083
+    0.8     2.410  CC-LF    0.619   0.187  1.453 | 14.70% (0.354 L) | 15.00/16.49/20.95%   | 14.85/15.62/18.10%  | 0.087, 0.077
+    0.5     1.938  CERT-LF  0.825  -0.030  1.000 | 16.27% (0.315 L) | 16.54/17.90/22.08%   | 16.41/17.11/19.40%  | 0.071, 0.064
+    0.5     1.938  CC-LF    0.709   0.151  1.351 | 16.25% (0.315 L) | 16.52/17.88/22.07%   | 16.38/17.08/19.38%  | 0.071, 0.064
+   primary+secondary n = 561.1 (m = 70.1/site)
+   kappa  LF_L/day  contrast  cv_d   lag1   DEFF  | MDD %LF (L/day) MPC  | SAC S5 cv_seed .02/.05/.10   | SAC S10 cv_seed .02/.05/.10  | power(5% saving): MPC, SAC10@.05
+    1.2     2.711  CERT-LF  0.602   0.039  1.080 |  8.82% (0.239 L) |  9.31/11.56/17.35%   |  9.07/10.28/13.76%  | 0.272, 0.191
+    1.2     2.711  CC-LF    0.603   0.170  1.401 | 10.07% (0.273 L) | 10.50/12.53/18.01%   | 10.29/11.37/14.59%  | 0.201, 0.152
+    1.0     2.588  CERT-LF  0.618   0.068  1.144 |  9.33% (0.241 L) |  9.79/11.95/17.61%   |  9.56/10.72/14.09%  | 0.240, 0.174
+    1.0     2.588  CC-LF    0.598   0.174  1.415 | 10.02% (0.259 L) | 10.46/12.50/17.99%   | 10.24/11.33/14.56%  | 0.203, 0.153
+    0.8     2.410  CERT-LF  0.679   0.046  1.095 | 10.02% (0.241 L) | 10.45/12.49/17.98%   | 10.24/11.32/14.56%  | 0.203, 0.153
+    0.8     2.410  CC-LF    0.619   0.187  1.452 | 10.51% (0.253 L) | 10.93/12.89/18.26%   | 10.72/11.76/14.90%  | 0.182, 0.140
+    0.5     1.938  CERT-LF  0.825  -0.030  1.000 | 11.64% (0.226 L) | 12.01/13.83/18.93%   | 11.83/12.78/15.71%  | 0.144, 0.117
+    0.5     1.938  CC-LF    0.709   0.151  1.351 | 11.62% (0.225 L) | 12.00/13.81/18.92%   | 11.81/12.76/15.70%  | 0.144, 0.117
 
 ====================================================================================================
-6. Q3: CERTIFICATE vs ROLLOUT SHIELD (kappa 0.8 < 1; kappa 1.0, 1.2 >= 1)
+6. Q3: CERTIFICATE vs ROLLOUT SHIELD
 ====================================================================================================
-Avoidable-shortfall (AS) days: exact one-sided McNemar on site-day pairs (cert vs rollout, same inner policy).
-Power, a = 0.05/3 (Bonferroni over 3 kappa cells), p01 = P(cert AS, rollout not):
-   primary            n=303 p01=0.000: Delta=0.01: 0.086  Delta=0.02: 0.566  Delta=0.03: 0.893  Delta=0.05: 0.998  Delta=0.10: 1.000
-   primary            n=303 p01=0.005: Delta=0.01: 0.083  Delta=0.02: 0.328  Delta=0.03: 0.622  Delta=0.05: 0.943  Delta=0.10: 1.000
-   primary            n=303 p01=0.010: Delta=0.01: 0.063  Delta=0.02: 0.237  Delta=0.03: 0.496  Delta=0.05: 0.880  Delta=0.10: 1.000
-   primary+secondary  n=592 p01=0.000: Delta=0.01: 0.542  Delta=0.02: 0.978  Delta=0.03: 1.000  Delta=0.05: 1.000  Delta=0.10: 1.000
-   primary+secondary  n=592 p01=0.005: Delta=0.01: 0.229  Delta=0.02: 0.716  Delta=0.03: 0.948  Delta=0.05: 1.000  Delta=0.10: 1.000
-   primary+secondary  n=592 p01=0.010: Delta=0.01: 0.164  Delta=0.02: 0.557  Delta=0.03: 0.863  Delta=0.05: 0.996  Delta=0.10: 1.000
-   MDD Delta (power 0.8, a 0.05/3) primary n=303 p01=0.000: 0.026 AS-day rate difference
-   MDD Delta (power 0.8, a 0.05/3) primary n=303 p01=0.005: 0.038 AS-day rate difference
-   MDD Delta (power 0.8, a 0.05/3) primary n=303 p01=0.010: 0.044 AS-day rate difference
-   MDD Delta (power 0.8, a 0.05/3) primary+secondary n=592 p01=0.000: 0.014 AS-day rate difference
-   MDD Delta (power 0.8, a 0.05/3) primary+secondary n=592 p01=0.005: 0.023 AS-day rate difference
-   MDD Delta (power 0.8, a 0.05/3) primary+secondary n=592 p01=0.010: 0.028 AS-day rate difference
-   With p01 = 0 the test needs >= 6 discordant days at a = 0.05/3 (0.5^6 = 0.0156).
+Pilot AS-day counts on calibration days (4 primary sites, d = 3; inner policy never-on for ROLL, LF for CERT;
+NOT the protocol arms, NOT SAC) - which kappa cells can show an AS difference at all:
+   robust_p999_2h: kappa 1.2: CERT 1/846, ROLL_GENOFF 0/846; kappa 1.0: CERT 1/846, ROLL_GENOFF 0/846; kappa 0.8: CERT 1/846, ROLL_GENOFF 0/846; kappa 0.4: CERT 1/846, ROLL_GENOFF 294/846
+   protocol_max: kappa 1.2: CERT 0/846, ROLL_GENOFF 0/846; kappa 1.0: CERT 0/846, ROLL_GENOFF 0/846; kappa 0.8: CERT 0/846, ROLL_GENOFF 0/846; kappa 0.5: CERT 0/846, ROLL_GENOFF 0/846
 
-Fuel with margin M (share of LF fuel). Paired within seed: the seed term is the policy-by-shield SD cv_c.
-   Power to show UB_{1-a}(F_cert - F_roll) < M when the true difference is 0 (non-inferiority), a = 0.05/3;
-   M_min = margin reachable at power 0.8 = (z_{1-a} + z_0.8) * SE.
-   primary (n=302.9)
-     phi 0.0 S  5 cv_c 0.005 cv_d 0.032: M_min  0.86% ( 0.18 L/day) | power at M=1%:0.908 2%:1.000 5%:1.000 10%:1.000
-     phi 0.0 S  5 cv_c 0.005 cv_d 0.100: M_min  1.83% ( 0.38 L/day) | power at M=1%:0.306 2%:0.868 5%:1.000 10%:1.000
-     phi 0.0 S  5 cv_c 0.005 cv_d 0.165: M_min  2.89% ( 0.59 L/day) | power at M=1%:0.135 2%:0.470 5%:0.999 10%:1.000
-     phi 0.0 S  5 cv_c 0.020 cv_d 0.032: M_min  2.71% ( 0.56 L/day) | power at M=1%:0.151 2%:0.525 5%:1.000 10%:1.000
-     phi 0.0 S  5 cv_c 0.020 cv_d 0.100: M_min  3.16% ( 0.65 L/day) | power at M=1%:0.118 2%:0.403 5%:0.995 10%:1.000
-     phi 0.0 S  5 cv_c 0.020 cv_d 0.165: M_min  3.87% ( 0.80 L/day) | power at M=1%:0.087 2%:0.276 5%:0.956 10%:1.000
-     phi 0.0 S  5 cv_c 0.080 cv_d 0.032: M_min 10.64% ( 2.19 L/day) | power at M=1%:0.032 2%:0.058 5%:0.232 10%:0.746
-     phi 0.0 S  5 cv_c 0.080 cv_d 0.100: M_min 10.76% ( 2.21 L/day) | power at M=1%:0.032 2%:0.058 5%:0.227 10%:0.736
-     phi 0.0 S  5 cv_c 0.080 cv_d 0.165: M_min 10.99% ( 2.26 L/day) | power at M=1%:0.032 2%:0.056 5%:0.219 10%:0.717
-     phi 0.0 S 10 cv_c 0.005 cv_d 0.032: M_min  0.72% ( 0.15 L/day) | power at M=1%:0.977 2%:1.000 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.005 cv_d 0.100: M_min  1.77% ( 0.36 L/day) | power at M=1%:0.326 2%:0.890 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.005 cv_d 0.165: M_min  2.85% ( 0.59 L/day) | power at M=1%:0.138 2%:0.481 5%:0.999 10%:1.000
-     phi 0.0 S 10 cv_c 0.020 cv_d 0.032: M_min  1.96% ( 0.40 L/day) | power at M=1%:0.271 2%:0.818 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.020 cv_d 0.100: M_min  2.54% ( 0.52 L/day) | power at M=1%:0.169 2%:0.584 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.020 cv_d 0.165: M_min  3.38% ( 0.70 L/day) | power at M=1%:0.106 2%:0.355 5%:0.988 10%:1.000
-     phi 0.0 S 10 cv_c 0.080 cv_d 0.032: M_min  7.53% ( 1.55 L/day) | power at M=1%:0.041 2%:0.090 5%:0.438 10%:0.965
-     phi 0.0 S 10 cv_c 0.080 cv_d 0.100: M_min  7.70% ( 1.58 L/day) | power at M=1%:0.041 2%:0.087 5%:0.420 10%:0.958
-     phi 0.0 S 10 cv_c 0.080 cv_d 0.165: M_min  8.02% ( 1.65 L/day) | power at M=1%:0.039 2%:0.083 5%:0.391 10%:0.942
-     phi 0.3 S  5 cv_c 0.005 cv_d 0.032: M_min  0.99% ( 0.20 L/day) | power at M=1%:0.804 2%:1.000 5%:1.000 10%:1.000
-     phi 0.3 S  5 cv_c 0.005 cv_d 0.100: M_min  2.41% ( 0.49 L/day) | power at M=1%:0.185 2%:0.632 5%:1.000 10%:1.000
-     phi 0.3 S  5 cv_c 0.005 cv_d 0.165: M_min  3.88% ( 0.80 L/day) | power at M=1%:0.087 2%:0.276 5%:0.956 10%:1.000
-     phi 0.3 S  5 cv_c 0.020 cv_d 0.032: M_min  2.76% ( 0.57 L/day) | power at M=1%:0.147 2%:0.510 5%:0.999 10%:1.000
-     phi 0.3 S  5 cv_c 0.020 cv_d 0.100: M_min  3.52% ( 0.72 L/day) | power at M=1%:0.099 2%:0.329 5%:0.982 10%:1.000
-     phi 0.3 S  5 cv_c 0.020 cv_d 0.165: M_min  4.65% ( 0.96 L/day) | power at M=1%:0.068 2%:0.197 5%:0.856 10%:1.000
-     phi 0.3 S  5 cv_c 0.080 cv_d 0.032: M_min 10.65% ( 2.19 L/day) | power at M=1%:0.032 2%:0.058 5%:0.232 10%:0.745
-     phi 0.3 S  5 cv_c 0.080 cv_d 0.100: M_min 10.87% ( 2.23 L/day) | power at M=1%:0.032 2%:0.057 5%:0.223 10%:0.727
-     phi 0.3 S  5 cv_c 0.080 cv_d 0.165: M_min 11.29% ( 2.32 L/day) | power at M=1%:0.031 2%:0.055 5%:0.208 10%:0.692
-     phi 0.3 S 10 cv_c 0.005 cv_d 0.032: M_min  0.88% ( 0.18 L/day) | power at M=1%:0.896 2%:1.000 5%:1.000 10%:1.000
-     phi 0.3 S 10 cv_c 0.005 cv_d 0.100: M_min  2.36% ( 0.49 L/day) | power at M=1%:0.192 2%:0.650 5%:1.000 10%:1.000
-     phi 0.3 S 10 cv_c 0.005 cv_d 0.165: M_min  3.85% ( 0.79 L/day) | power at M=1%:0.087 2%:0.279 5%:0.958 10%:1.000
-     phi 0.3 S 10 cv_c 0.020 cv_d 0.032: M_min  2.02% ( 0.41 L/day) | power at M=1%:0.256 2%:0.792 5%:1.000 10%:1.000
-     phi 0.3 S 10 cv_c 0.020 cv_d 0.100: M_min  2.98% ( 0.61 L/day) | power at M=1%:0.129 2%:0.446 5%:0.998 10%:1.000
-     phi 0.3 S 10 cv_c 0.020 cv_d 0.165: M_min  4.26% ( 0.87 L/day) | power at M=1%:0.076 2%:0.232 5%:0.913 10%:1.000
-     phi 0.3 S 10 cv_c 0.080 cv_d 0.032: M_min  7.55% ( 1.55 L/day) | power at M=1%:0.041 2%:0.090 5%:0.436 10%:0.965
-     phi 0.3 S 10 cv_c 0.080 cv_d 0.100: M_min  7.86% ( 1.62 L/day) | power at M=1%:0.040 2%:0.085 5%:0.405 10%:0.950
-     phi 0.3 S 10 cv_c 0.080 cv_d 0.165: M_min  8.43% ( 1.73 L/day) | power at M=1%:0.038 2%:0.077 5%:0.357 10%:0.919
-   primary+secondary (n=592.3)
-     phi 0.0 S  5 cv_c 0.005 cv_d 0.032: M_min  0.77% ( 0.16 L/day) | power at M=1%:0.958 2%:1.000 5%:1.000 10%:1.000
-     phi 0.0 S  5 cv_c 0.005 cv_d 0.100: M_min  1.39% ( 0.29 L/day) | power at M=1%:0.504 2%:0.984 5%:1.000 10%:1.000
-     phi 0.0 S  5 cv_c 0.005 cv_d 0.165: M_min  2.12% ( 0.44 L/day) | power at M=1%:0.234 2%:0.750 5%:1.000 10%:1.000
-     phi 0.0 S  5 cv_c 0.020 cv_d 0.032: M_min  2.68% ( 0.55 L/day) | power at M=1%:0.153 2%:0.534 5%:1.000 10%:1.000
-     phi 0.0 S  5 cv_c 0.020 cv_d 0.100: M_min  2.92% ( 0.60 L/day) | power at M=1%:0.133 2%:0.462 5%:0.998 10%:1.000
-     phi 0.0 S  5 cv_c 0.020 cv_d 0.165: M_min  3.33% ( 0.68 L/day) | power at M=1%:0.108 2%:0.365 5%:0.990 10%:1.000
-     phi 0.0 S  5 cv_c 0.080 cv_d 0.032: M_min 10.63% ( 2.18 L/day) | power at M=1%:0.032 2%:0.058 5%:0.232 10%:0.747
-     phi 0.0 S  5 cv_c 0.080 cv_d 0.100: M_min 10.69% ( 2.20 L/day) | power at M=1%:0.032 2%:0.058 5%:0.230 10%:0.742
-     phi 0.0 S  5 cv_c 0.080 cv_d 0.165: M_min 10.81% ( 2.22 L/day) | power at M=1%:0.032 2%:0.057 5%:0.225 10%:0.732
-     phi 0.0 S 10 cv_c 0.005 cv_d 0.032: M_min  0.61% ( 0.13 L/day) | power at M=1%:0.997 2%:1.000 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.005 cv_d 0.100: M_min  1.31% ( 0.27 L/day) | power at M=1%:0.557 2%:0.992 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.005 cv_d 0.165: M_min  2.07% ( 0.42 L/day) | power at M=1%:0.245 2%:0.772 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.020 cv_d 0.032: M_min  1.92% ( 0.39 L/day) | power at M=1%:0.281 2%:0.833 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.020 cv_d 0.100: M_min  2.24% ( 0.46 L/day) | power at M=1%:0.211 2%:0.700 5%:1.000 10%:1.000
-     phi 0.0 S 10 cv_c 0.020 cv_d 0.165: M_min  2.75% ( 0.57 L/day) | power at M=1%:0.147 2%:0.512 5%:0.999 10%:1.000
-     phi 0.0 S 10 cv_c 0.080 cv_d 0.032: M_min  7.52% ( 1.55 L/day) | power at M=1%:0.042 2%:0.090 5%:0.439 10%:0.966
-     phi 0.0 S 10 cv_c 0.080 cv_d 0.100: M_min  7.61% ( 1.56 L/day) | power at M=1%:0.041 2%:0.089 5%:0.430 10%:0.962
-     phi 0.0 S 10 cv_c 0.080 cv_d 0.165: M_min  7.78% ( 1.60 L/day) | power at M=1%:0.040 2%:0.086 5%:0.413 10%:0.954
-     phi 0.3 S  5 cv_c 0.005 cv_d 0.032: M_min  0.85% ( 0.17 L/day) | power at M=1%:0.914 2%:1.000 5%:1.000 10%:1.000
-     phi 0.3 S  5 cv_c 0.005 cv_d 0.100: M_min  1.78% ( 0.37 L/day) | power at M=1%:0.322 2%:0.885 5%:1.000 10%:1.000
-     phi 0.3 S  5 cv_c 0.005 cv_d 0.165: M_min  2.81% ( 0.58 L/day) | power at M=1%:0.142 2%:0.494 5%:0.999 10%:1.000
-     phi 0.3 S  5 cv_c 0.020 cv_d 0.032: M_min  2.71% ( 0.56 L/day) | power at M=1%:0.151 2%:0.526 5%:1.000 10%:1.000
-     phi 0.3 S  5 cv_c 0.020 cv_d 0.100: M_min  3.13% ( 0.64 L/day) | power at M=1%:0.119 2%:0.409 5%:0.996 10%:1.000
-     phi 0.3 S  5 cv_c 0.020 cv_d 0.165: M_min  3.81% ( 0.78 L/day) | power at M=1%:0.089 2%:0.285 5%:0.962 10%:1.000
-     phi 0.3 S  5 cv_c 0.080 cv_d 0.032: M_min 10.64% ( 2.19 L/day) | power at M=1%:0.032 2%:0.058 5%:0.232 10%:0.747
-     phi 0.3 S  5 cv_c 0.080 cv_d 0.100: M_min 10.75% ( 2.21 L/day) | power at M=1%:0.032 2%:0.058 5%:0.227 10%:0.737
-     phi 0.3 S  5 cv_c 0.080 cv_d 0.165: M_min 10.97% ( 2.25 L/day) | power at M=1%:0.032 2%:0.056 5%:0.219 10%:0.719
-     phi 0.3 S 10 cv_c 0.005 cv_d 0.032: M_min  0.71% ( 0.15 L/day) | power at M=1%:0.981 2%:1.000 5%:1.000 10%:1.000
-     phi 0.3 S 10 cv_c 0.005 cv_d 0.100: M_min  1.72% ( 0.35 L/day) | power at M=1%:0.344 2%:0.907 5%:1.000 10%:1.000
-     phi 0.3 S 10 cv_c 0.005 cv_d 0.165: M_min  2.77% ( 0.57 L/day) | power at M=1%:0.145 2%:0.506 5%:0.999 10%:1.000
-     phi 0.3 S 10 cv_c 0.020 cv_d 0.032: M_min  1.95% ( 0.40 L/day) | power at M=1%:0.272 2%:0.820 5%:1.000 10%:1.000
-     phi 0.3 S 10 cv_c 0.020 cv_d 0.100: M_min  2.50% ( 0.51 L/day) | power at M=1%:0.173 2%:0.596 5%:1.000 10%:1.000
-     phi 0.3 S 10 cv_c 0.020 cv_d 0.165: M_min  3.31% ( 0.68 L/day) | power at M=1%:0.109 2%:0.368 5%:0.991 10%:1.000
-     phi 0.3 S 10 cv_c 0.080 cv_d 0.032: M_min  7.53% ( 1.55 L/day) | power at M=1%:0.041 2%:0.090 5%:0.438 10%:0.965
-     phi 0.3 S 10 cv_c 0.080 cv_d 0.100: M_min  7.69% ( 1.58 L/day) | power at M=1%:0.041 2%:0.088 5%:0.422 10%:0.958
-     phi 0.3 S 10 cv_c 0.080 cv_d 0.165: M_min  7.99% ( 1.64 L/day) | power at M=1%:0.039 2%:0.083 5%:0.393 10%:0.944
+AS days: exact one-sided McNemar, a = 0.05/4 = 0.0125 (Bonferroni over kappa cells), power 0.8:
+   MDD Delta primary n=287 p01=0.000: 0.032
+   MDD Delta primary n=287 p01=0.005: 0.041
+   MDD Delta primary n=287 p01=0.010: 0.048
+   MDD Delta primary+secondary n=561 p01=0.000: 0.017
+   MDD Delta primary+secondary n=561 p01=0.005: 0.025
+   MDD Delta primary+secondary n=561 p01=0.010: 0.030
+
+Fuel, margin M = 5% of LF fuel and M_min (power 0.8, true difference 0), one-sided a as above.
+cv_d proxy = measured CERT-LF (no certificate-vs-rollout paired difference was measured in the pilot); DEFF from its
+lag-1; cv_c (policy-by-shield SD, SAC) ASSUMED 0.005 / 0.02 / 0.08; S = 5 / 10. Primary n.
+   -- RECOMMENDED: p99.9 basis, 2 h battery (kappa_low 0.4) --
+   kappa 1.2 LF 7.482 L cv_d 0.133 DEFF 2.154: S5/0.005: Mmin  3.63% (0.271 L) P(M=5%) 0.978 | S5/0.02: Mmin  4.50% (0.337 L) P(M=5%) 0.881 | S5/0.08: Mmin 11.59% (0.867 L) P(M=5%) 0.181 | S10/0.005: Mmin  3.59% (0.269 L) P(M=5%) 0.980 | S10/0.02: Mmin  4.06% (0.304 L) P(M=5%) 0.940 | S10/0.08: Mmin  8.57% (0.641 L) P(M=5%) 0.329
+   kappa 1.0 LF 7.042 L cv_d 0.133 DEFF 2.070: S5/0.005: Mmin  3.56% (0.250 L) P(M=5%) 0.982 | S5/0.02: Mmin  4.45% (0.313 L) P(M=5%) 0.890 | S5/0.08: Mmin 11.57% (0.815 L) P(M=5%) 0.182 | S10/0.005: Mmin  3.52% (0.248 L) P(M=5%) 0.984 | S10/0.02: Mmin  4.00% (0.281 L) P(M=5%) 0.947 | S10/0.08: Mmin  8.54% (0.602 L) P(M=5%) 0.331
+   kappa 0.8 LF 6.545 L cv_d 0.134 DEFF 2.016: S5/0.005: Mmin  3.53% (0.231 L) P(M=5%) 0.983 | S5/0.02: Mmin  4.42% (0.289 L) P(M=5%) 0.893 | S5/0.08: Mmin 11.56% (0.757 L) P(M=5%) 0.182 | S10/0.005: Mmin  3.49% (0.229 L) P(M=5%) 0.985 | S10/0.02: Mmin  3.97% (0.260 L) P(M=5%) 0.950 | S10/0.08: Mmin  8.53% (0.558 L) P(M=5%) 0.332
+   kappa 0.4 LF 4.695 L cv_d 0.136 DEFF 1.380: S5/0.005: Mmin  2.99% (0.140 L) P(M=5%) 0.998 | S5/0.02: Mmin  4.01% (0.188 L) P(M=5%) 0.946 | S5/0.08: Mmin 11.41% (0.536 L) P(M=5%) 0.187 | S10/0.005: Mmin  2.95% (0.138 L) P(M=5%) 0.999 | S10/0.02: Mmin  3.50% (0.164 L) P(M=5%) 0.985 | S10/0.08: Mmin  8.32% (0.391 L) P(M=5%) 0.349
+   -- DRAFTED: max basis, 4 h battery (kappa_low default 0.5) --
+   kappa 1.2 LF 2.711 L cv_d 0.602 DEFF 1.080: S5/0.005: Mmin 11.41% (0.309 L) P(M=5%) 0.187 | S5/0.02: Mmin 11.72% (0.318 L) P(M=5%) 0.177 | S5/0.08: Mmin 15.86% (0.430 L) P(M=5%) 0.102 | S10/0.005: Mmin 11.40% (0.309 L) P(M=5%) 0.187 | S10/0.02: Mmin 11.56% (0.313 L) P(M=5%) 0.182 | S10/0.08: Mmin 13.80% (0.374 L) P(M=5%) 0.130
+   kappa 1.0 LF 2.588 L cv_d 0.618 DEFF 1.144: S5/0.005: Mmin 12.06% (0.312 L) P(M=5%) 0.168 | S5/0.02: Mmin 12.35% (0.320 L) P(M=5%) 0.160 | S5/0.08: Mmin 16.33% (0.423 L) P(M=5%) 0.097 | S10/0.005: Mmin 12.05% (0.312 L) P(M=5%) 0.168 | S10/0.02: Mmin 12.20% (0.316 L) P(M=5%) 0.164 | S10/0.08: Mmin 14.35% (0.371 L) P(M=5%) 0.122
+   kappa 0.8 LF 2.410 L cv_d 0.679 DEFF 1.095: S5/0.005: Mmin 12.95% (0.312 L) P(M=5%) 0.147 | S5/0.02: Mmin 13.22% (0.319 L) P(M=5%) 0.141 | S5/0.08: Mmin 17.00% (0.410 L) P(M=5%) 0.091 | S10/0.005: Mmin 12.94% (0.312 L) P(M=5%) 0.147 | S10/0.02: Mmin 13.08% (0.315 L) P(M=5%) 0.144 | S10/0.08: Mmin 15.10% (0.364 L) P(M=5%) 0.111
+   kappa 0.5 LF 1.938 L cv_d 0.825 DEFF 1.000: S5/0.005: Mmin 15.04% (0.291 L) P(M=5%) 0.112 | S5/0.02: Mmin 15.27% (0.296 L) P(M=5%) 0.109 | S5/0.08: Mmin 18.64% (0.361 L) P(M=5%) 0.079 | S10/0.005: Mmin 15.03% (0.291 L) P(M=5%) 0.112 | S10/0.02: Mmin 15.15% (0.294 L) P(M=5%) 0.111 | S10/0.08: Mmin 16.93% (0.328 L) P(M=5%) 0.092
 
 ====================================================================================================
-7. SAC SEEDS: 5 vs 10
+7. SAC SEEDS: 5 vs 10 (recommended sizing, measured cv_d)
 ====================================================================================================
-Var(mean contrast)/LF^2 = DEFF cv_d^2/n + cv_seed^2/S  (seed and day terms crossed; day term shared by all seeds)
-   Q2 (SAC vs LF) cv_seed 0.02 cv_d 0.03: SE5 0.924% SE10 0.674% ratio SE10/SE5 0.729; seed share of variance at S=5 0.936
-   Q2 (SAC vs LF) cv_seed 0.02 cv_d 0.10: SE5 1.186% SE10 1.004% ratio SE10/SE5 0.846; seed share of variance at S=5 0.568
-   Q2 (SAC vs LF) cv_seed 0.05 cv_d 0.03: SE5 2.248% SE10 1.598% ratio SE10/SE5 0.711; seed share of variance at S=5 0.989
-   Q2 (SAC vs LF) cv_seed 0.05 cv_d 0.10: SE5 2.368% SE10 1.763% ratio SE10/SE5 0.744; seed share of variance at S=5 0.892
-   Q2 (SAC vs LF) cv_seed 0.10 cv_d 0.03: SE5 4.478% SE10 3.171% ratio SE10/SE5 0.708; seed share of variance at S=5 0.997
-   Q2 (SAC vs LF) cv_seed 0.10 cv_d 0.10: SE5 4.540% SE10 3.257% ratio SE10/SE5 0.717; seed share of variance at S=5 0.971
-   Q3 (cert vs rollout, paired in seed) cv_c 0.005 cv_d 0.03: SE10/SE5 0.872
-   Q3 (cert vs rollout, paired in seed) cv_c 0.020 cv_d 0.03: SE10/SE5 0.729
-   Q3 (cert vs rollout, paired in seed) cv_c 0.080 cv_d 0.03: SE10/SE5 0.709
+   Q2 bracket cv_d 0.133 DEFF 1.380 cv_seed 0.02: SE5 1.286% SE10 1.120% ratio 0.871; seed share at S=5 0.484
+   Q2 bracket cv_d 0.133 DEFF 1.380 cv_seed 0.05: SE5 2.419% SE10 1.831% ratio 0.757; seed share at S=5 0.854
+   Q2 bracket cv_d 0.133 DEFF 1.380 cv_seed 0.10: SE5 4.567% SE10 3.294% ratio 0.721; seed share at S=5 0.959
+   Q2 bracket cv_d 0.136 DEFF 2.154 cv_seed 0.02: SE5 1.478% SE10 1.336% ratio 0.904; seed share at S=5 0.366
+   Q2 bracket cv_d 0.136 DEFF 2.154 cv_seed 0.05: SE5 2.527% SE10 1.971% ratio 0.780; seed share at S=5 0.783
+   Q2 bracket cv_d 0.136 DEFF 2.154 cv_seed 0.10: SE5 4.624% SE10 3.374% ratio 0.730; seed share at S=5 0.935
 
-   compute (results/pilot/sac_timing.md, design B, tf4, N=5e5): 5 seeds 6.4 h (30 runs), 10 seeds 12.8 h (60 runs); CE-MPC 6 arms 15.5 h
-   totals: 5 seeds 21.9 h, 10 seeds 28.3 h (training + MPC only; +/-50% timing noise per sac_timing.md)
+   compute (sac_timing.md, design B, tf4, N=5e5): 5 seeds 6.4 h, 10 seeds 12.8 h (feasibility.md re-projects the full budget to 25.2 h with 10 seeds)
 ```

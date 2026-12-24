@@ -8,9 +8,10 @@ Data use (boundary): reads only
   results/pilot/data_prep.md tables    -> development-only usable-day counts (via results/pilot/site_ranking.csv)
   results/pilot/peak_net_load.csv      -> development-only peak net load (scale for L/day conversion)
   results/pilot/sac_timing.md          -> compute-cost table (wall hours)
-  predecessor files (BORROWED variance assumptions, labelled as such):
-    /home/claude/minigrid-shield/analysis/design_calibration.json   (LF daily fuel mean/SD, paired shield-contrast SD)
-    /home/claude/minigrid-shield/analysis/out/q5_p3.csv             (day SD of paired shield contrasts, LF mean)
+  results/pilot/fuel_variance.csv      -> MEASURED calibration-day (<= 2024-06-01 12:00) fuel scale, cv_d, lag-1 (pooled rows)
+                                          and avoidable-shortfall counts (as_summary rows); pilot arms, not the protocol design
+  results/pilot/feasibility.md         -> operating-day usability rule C5 ("keeps 846 of 893 usable calendar days")
+(v2, 2026-12-24: the predecessor's borrowed variances are no longer used.)
 No statistic of any held-out (>= 2024-09-01) value is computed. Nothing here is a result.
 """
 import csv
@@ -24,7 +25,6 @@ import numpy as np
 from scipy import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PRED = "/home/claude/minigrid-shield"
 HELDOUT_START = dt.date(2024, 9, 1)
 DEV_START = dt.date(2023, 8, 29)
 PRIMARY = ["S06", "S08", "S12", "S15"]
@@ -151,17 +151,6 @@ def read_peak():
     return out
 
 
-def read_pred():
-    with open(os.path.join(PRED, "analysis/design_calibration.json")) as f:
-        pl = json.load(f)["planning"]
-    q5 = []
-    with open(os.path.join(PRED, "analysis/out/q5_p3.csv")) as f:
-        for r in csv.DictReader(f):
-            q5.append((r["kappa"] + " eps " + r["eps_kw"], r["d"], r["contrast"], float(r["sd_day"]),
-                       float(r["LF_mean"]), float(r["sd_policy"])))
-    return pl, q5
-
-
 def read_sac_cost():
     txt = open(os.path.join(ROOT, "results/pilot/sac_timing.md")).read()
     rows = {}
@@ -194,14 +183,21 @@ def section_counts():
         print(f"{s}   {'primary  ' if s in PRIMARY else 'secondary'}  {first}  {last}  {dcal:12d}  {usable[s]:10d}  "
               f"{share:16.3f}  {hcal:16d}  {hcal * share:16.1f}")
     P = sum(rows[s]["hcal"] for s in PRIMARY)
-    Pp = sum(rows[s]["proj"] for s in PRIMARY)
+    Pp0 = sum(rows[s]["proj"] for s in PRIMARY)
     A = sum(rows[s]["hcal"] for s in PRIMARY + SECONDARY)
-    Ap = sum(rows[s]["proj"] for s in PRIMARY + SECONDARY)
+    Ap0 = sum(rows[s]["proj"] for s in PRIMARY + SECONDARY)
+    txt = open(os.path.join(ROOT, "results/pilot/feasibility.md")).read()
+    mm = re.search(r"keeps (\d+) of (\d+) usable calendar days", txt)
+    c5 = int(mm.group(1)) / int(mm.group(2))
+    Pp, Ap = Pp0 * c5, Ap0 * c5
+    print(f"\nC5 operating-day rule (feasibility.md: keeps {mm.group(1)} of {mm.group(2)} usable calendar days on primary"
+          f" calibration days): factor {c5:.4f}, applied to every site (ASSUMED transfer to secondary sites and to Sep-Dec)")
+    print(f"v1 projection (calendar-day usability): primary {Pp0:.1f}, primary+secondary {Ap0:.1f}")
     nsite_ho = sum(1 for s in PRIMARY + SECONDARY if rows[s]["hcal"] > 0)
-    print(f"\nPrimary (4 sites): calendar {P}, projected usable {Pp:.1f}")
-    print(f"Primary+secondary ({nsite_ho} sites with any held-out day of 9): calendar {A}, projected usable {Ap:.1f}")
+    print(f"\nPrimary (4 sites): calendar {P}, projected usable operating days (C5) {Pp:.1f}")
+    print(f"Primary+secondary ({nsite_ho} sites with any held-out day of 9): calendar {A}, projected usable (C5) {Ap:.1f}")
     print("Per kappa cell: every kappa (and d) cell is evaluated on the SAME site-days, so n per cell = the totals above.")
-    print("projected usable = held-out calendar days x development usable share (ASSUMED transfer; no held-out row read).")
+    print("projected usable = held-out calendar days x development usable share x C5 factor (ASSUMED transfer; no held-out row read).")
     return rows, dict(P=P, Pp=Pp, A=A, Ap=Ap, nsite=nsite_ho)
 
 
@@ -232,8 +228,8 @@ def section_q1(N):
             print(line)
         for n in [int(round(N['Pp'])), int(round(N['Ap']))]:
             size = oc(n, a, a)[2]
-            print(f"    false refutation at the boundary p = a, n = {n}: per kappa cell {size:.4f}; across 3 kappa cells "
-                  f"<= {3 * size:.4f} (union bound), {1 - (1 - size) ** 3:.4f} if cells were independent")
+            print(f"    false refutation at the boundary p = a, n = {n}: per kappa cell {size:.4f}; across 4 kappa cells "
+                  f"(1.2, 1.0, 0.8, kappa_low) <= {4 * size:.4f} (union bound), {1 - (1 - size) ** 4:.4f} if independent")
         print("    k thresholds:  n: k_support_max / k_refute_min")
         print("    " + "; ".join(f"{n}: {k_support_max(n, a)}/{k_refute_min(n, a)}" for n in ns))
 
@@ -253,8 +249,36 @@ def markov_binary(rng, R, S, m, p, phi):
     return x
 
 
+def read_pilot():
+    pooled, asum = [], []
+    with open(os.path.join(ROOT, "results/pilot/fuel_variance.csv")) as f:
+        for r in csv.DictReader(f):
+            if r["section"] == "pooled":
+                pooled.append(dict(sizing=r["sizing"], kappa=float(r["kappa"]), d=int(r["d"]), contrast=r["arm"],
+                                   n=int(r["n_days"]), lf=float(r["LF_mean_L"]), cv_d=float(r["cv_d"]),
+                                   lag1=float(r["lag1_diff"]), sd=float(r["sd_diff_within_L"])))
+            elif r["section"] == "as_summary":
+                asum.append(dict(sizing=r["sizing"], kappa=float(r["kappa"]), d=int(r["d"]), arm=r["arm"],
+                                 site_days=int(float(r["site_days"] or r["n_days"])), as_days=int(float(r["AS_days"])),
+                                 fuel=float(r["mean_fuel_L"])))
+    return pooled, asum
+
+
+SIZINGS = [("robust_p999_2h", "RECOMMENDED: p99.9 basis, 2 h battery (kappa_low 0.4)"),
+           ("protocol_max", "DRAFTED: max basis, 4 h battery (kappa_low default 0.5)")]
+
+
+def phi_plan():
+    pooled, _ = read_pilot()
+    return max(r["lag1"] for r in pooled if r["sizing"] == SIZINGS[0][0])
+
+
 def section_dependence(rows, N):
     hdr("3. DAY DEPENDENCE: DESIGN EFFECT AND EFFECTIVE n (Q1)")
+    PHI = phi_plan()
+    print(f"planning phi for Q1 = max measured lag-1 of the paired daily fuel difference, recommended sizing, all kappa, d,"
+          f" contrasts (fuel_variance.csv pooled rows): {PHI:.4f}  [stand-in: the lag-1 of the shortfall indicator itself is"
+          f" not measurable on 1-3 AS days]")
     m_p = N["Pp"] / 4
     m_cal = N["P"] / 4
     print(f"per-site block length m: projected {m_p:.1f} days, calendar {m_cal:.1f} days (primary mean)")
@@ -267,8 +291,9 @@ def section_dependence(rows, N):
     for phi in [0, 0.1, 0.2, 0.3, 0.5]:
         d = deff(m_p, 0, phi)
         print(f"   phi={phi:.1f}: DEFF {d:.3f}  n_eff primary {N['Pp'] / d:6.1f}  primary+secondary {N['Ap'] / d:6.1f}")
-    print("\nAnswerability at the recommended planning DEFF (rho = 0, phi = 0.3), effective-n CP on (k/DEFF, n/DEFF):")
-    d = deff(m_p, 0, 0.3)
+    print(f"\nAnswerability at the planning DEFF (rho = 0, phi = {PHI:.3f}): DEFF(m_p) = {deff(m_p, 0, PHI):.3f};"
+          " effective-n CP on (k/DEFF, n/DEFF):")
+    d = deff(m_p, 0, PHI)
     for lab, n in [("primary projected", int(round(N["Pp"]))), ("primary+secondary projected", int(round(N["Ap"])))]:
         for a in ALPHAS:
             ks, kr = oc_eff(n, 0, a, d)
@@ -280,20 +305,20 @@ def section_dependence(rows, N):
                   f"P(refute|2a)={pw_ref[0]:.3f} P(refute|3a)={pw_ref[1]:.3f} P(support|p=0.003, a/4, a/2)="
                   + "/".join(f"{v:.3f}" for v in psup.values()) + " (eff. scale)")
     # Monte Carlo: Markov-dependent days, raw vs adjusted CP size
-    print("\nMonte Carlo (20,000 reps; 4 sites x 76 days, two-state Markov days with lag-1 corr phi):")
-    print("   size of the rule at the boundary p = alpha, raw CP vs effective-n CP with DEFF(76, 0, 0.3)")
+    print("\nMonte Carlo (20,000 reps; two-state Markov days with lag-1 corr phi):")
+    m = int(round(m_p))
+    print(f"   ({4 * m} days = 4 sites x {m}); size of the rule, raw CP vs effective-n CP with DEFF({m}, 0, {PHI:.3f})")
     rng = np.random.default_rng(SEED)
-    m = 76
     n = 4 * m
-    dd = deff(m, 0, 0.3)
+    dd = deff(m, 0, PHI)
     for a in ALPHAS:
         ks_raw, kr_raw = k_support_max(n, a), k_refute_min(n, a)
         ks_adj, kr_adj = oc_eff(n, 0, a, dd)
-        for phi in [0.0, 0.3, 0.5]:
+        for phi in [0.0, round(PHI, 3), 0.5]:
             for p in [a, a / 2, 2 * a]:
                 x = markov_binary(rng, 20000, 4, m, p, phi)
                 K = x.sum(axis=(1, 2))
-                print(f"   alpha={a} phi={phi:.1f} p={p:.3f}: raw P(sup)={np.mean(K <= ks_raw):.4f} P(ref)={np.mean(K >= kr_raw):.4f}"
+                print(f"   alpha={a} phi={phi:.3f} p={p:.3f}: raw P(sup)={np.mean(K <= ks_raw):.4f} P(ref)={np.mean(K >= kr_raw):.4f}"
                       f" | adj P(sup)={np.mean(K <= ks_adj):.4f} P(ref)={np.mean(K >= kr_adj):.4f}")
     return d
 
@@ -390,67 +415,56 @@ def section_aci(N):
 # ----------------------------------------------------------------------------------------------------------------------
 # 5. Q2 fuel vs load-following
 # ----------------------------------------------------------------------------------------------------------------------
-def borrowed_sd():
-    pl, q5 = read_pred()
-    lf_mean = pl["LF_kappa1.2"]["mean_l_per_day"]
-    lf_sd = pl["LF_kappa1.2"]["sd_l_per_day"]
-    proxy = pl["paired_day_sd_l_shield_contrast_proxy"]
-    print("BORROWED (predecessor synthetic plant, 100 kW nominal peak net load; NOT Renewvia data):")
-    print(f"   LF kappa1.2 daily fuel mean {lf_mean:.2f} L/day, SD {lf_sd:.2f} -> cv_level {lf_sd / lf_mean:.4f}")
-    print(f"   LF kappa1.0 daily fuel mean {pl['LF_kappa1.0']['mean_l_per_day']:.2f}, SD {pl['LF_kappa1.0']['sd_l_per_day']:.2f}"
-          f" -> cv {pl['LF_kappa1.0']['sd_l_per_day'] / pl['LF_kappa1.0']['mean_l_per_day']:.4f}")
-    print(f"   paired shield-contrast day SD proxy {proxy:.2f} L -> cv {proxy / lf_mean:.4f}")
-    for k, d, c, sdd, lfm, sdp in q5:
-        print(f"   q5_p3 kappa {k} d {d} {c}: day SD {sdd:.2f} L ({sdd / lfm:.4f} of LF {lfm:.1f}); policy SD {sdp:.2f} L "
-              f"({sdp / lfm:.4f})")
-    return lf_mean, lf_sd, proxy, q5
+def cell_table(sizing):
+    """per kappa: d-averaged LF mean and cv_d, max lag-1 over d, for CERT-LF and CC-LF."""
+    pooled, _ = read_pilot()
+    out = {}
+    for k in sorted({r["kappa"] for r in pooled if r["sizing"] == sizing}, reverse=True):
+        rr = [r for r in pooled if r["sizing"] == sizing and r["kappa"] == k]
+        cell = dict(lf=float(np.mean([r["lf"] for r in rr if r["contrast"] == "CERT-LF"])))
+        for c in ("CERT-LF", "CC-LF"):
+            cc = [r for r in rr if r["contrast"] == c]
+            cell[c] = (float(np.mean([r["cv_d"] for r in cc])), float(max(r["lag1"] for r in cc)))
+        out[k] = cell
+    return out
 
 
-def section_q2(rows, N, d_fuel_phis=(0.0, 0.3, 0.5)):
-    hdr("5. Q2: CERTIFIED FUEL BELOW LOAD-FOLLOWING (paired by site-day)")
-    lf_mean, lf_sd, proxy, q5 = borrowed_sd()
-    big = max(sdd / lfm for _, _, c, sdd, lfm, _ in q5 if c.startswith("a_"))
-    cvs = [round(proxy / lf_mean, 3), 0.10, round(lf_sd / lf_mean, 3), round(float(big), 3)]
-    print(f"   day-SD of the paired difference, as a share of LF fuel, used below: cv_d in {cvs}")
-    print("   (low = shield-contrast proxy; mid ~ R*C - ff day SD 0.094-0.104; high = LF level SD (unpaired-ish);")
-    print("    extreme = largest predecessor day SD of (R*-certified RL - unshielded RL), where the certificate binds hardest)")
-    scale = {s: lf_mean * rows[s]["peak"] / 100.0 for s in PRIMARY}
-    wts = np.array([rows[s]["proj"] for s in PRIMARY])
-    lf_site = float(np.sum(wts * np.array([scale[s] for s in PRIMARY])) / wts.sum())
-    print("   ASSUMED L/day scale: LF fuel_site = predecessor LF mean x (site peak net load / 100 kW):")
-    print("   " + ", ".join(f"{s} {scale[s]:.2f}" for s in PRIMARY) + f"; held-out-weighted primary mean {lf_site:.2f} L/day")
+def section_q2(rows, N):
+    hdr("5. Q2: CERTIFIED FUEL BELOW LOAD-FOLLOWING (paired by site-day) - MEASURED calibration-day variances")
+    print("Inputs per kappa (fuel_variance.csv pooled rows; d = 3, 6 averaged for LF mean and cv_d, max over d for lag-1).")
+    print("cv_d = within-site SD of the daily paired difference / pooled LF mean. CERT-LF (certified LF vs LF) is the Q2 proxy for")
+    print("both certified inner policies; CC-LF shown as the low alternative. DEFF = AR(1) exact over m days per site at phi =")
+    print("max(0, measured lag-1). cv_seed (SAC) is still ASSUMED. One-sided a = 0.05/(2 x n_kappa) (Holm first step) and 0.05.")
     zb = stats.norm.ppf(0.8)
-    print("\n   MDD (one-sided, power 0.8) = (z_{1-a} + z_0.8) * LF * sqrt(DEFF cv_d^2 / n + cv_seed^2 / S)")
-    print("   a = 0.05 (single), 0.025 (Holm, 2 policies), 0.05/6 (Holm first step, 2 policies x 3 kappa)")
-    for lab, n in [("primary", N["Pp"]), ("primary+secondary", N["Ap"])]:
-        m = n / (4 if lab == "primary" else N["nsite"])
-        print(f"\n   {lab}: n = {n:.1f} projected site-days (m = {m:.1f} per site)")
-        print("   arm            S   cv_seed  phi   " + "".join(f"{'cv_d=' + str(c):>22s}" for c in cvs))
-        for arm, S, cvs_seed in [("MPC (no seed)", 1, [0.0]), ("SAC", 5, [0.02, 0.05, 0.10]), ("SAC", 10, [0.02, 0.05, 0.10])]:
-            for cs in cvs_seed:
-                for phi in d_fuel_phis:
-                    D = deff(m, 0, phi)
-                    line = f"   {arm:13s} {S:3d}  {cs:7.2f}  {phi:4.1f}  "
-                    for c in cvs:
-                        se_rel = np.sqrt(D * c ** 2 / n + (cs ** 2 / S if cs > 0 else 0))
-                        mdd = [(stats.norm.ppf(1 - a) + zb) * se_rel for a in (0.05, 0.025, 0.05 / 6)]
-                        line += f"  {100 * mdd[0]:5.2f}/{100 * mdd[1]:5.2f}/{100 * mdd[2]:5.2f}%"
-                    print(line)
-        print("   (entries: MDD as % of LF fuel at a = 0.05 / 0.025 / 0.0083; multiply by the L/day scale for litres)")
-        c, phi = 0.10, 0.3
-        D = deff(m, 0, phi)
-        for arm, S, cs in [("MPC", 1, 0.0), ("SAC 5 seeds", 5, 0.05), ("SAC 10 seeds", 10, 0.05),
-                           ("SAC 5 seeds", 5, 0.10), ("SAC 10 seeds", 10, 0.10)]:
-            se_rel = np.sqrt(D * c ** 2 / n + (cs ** 2 / S if cs > 0 else 0))
-            mdd = (stats.norm.ppf(1 - 0.05 / 6) + zb) * se_rel
-            print(f"   central (cv_d 0.10, phi 0.3, cv_seed {cs}, a 0.05/6) {arm}: MDD {100 * mdd:.2f}% of LF = "
-                  f"{mdd * lf_site:.2f} L/day at the ASSUMED {lf_site:.2f} L/day scale")
-    return cvs, lf_site
+    res = {}
+    for sizing, lab in SIZINGS:
+        tab = cell_table(sizing)
+        fam = 2 * len(tab)
+        a = 0.05 / fam
+        za = stats.norm.ppf(1 - a)
+        print(f"\n-- {lab} [{sizing}]; kappa cells {list(tab)}; Holm family {fam}, a = {a:.5f} --")
+        for pool, n, ns in [("primary", N["Pp"], 4), ("primary+secondary", N["Ap"], N["nsite"])]:
+            m = n / ns
+            print(f"   {pool} n = {n:.1f} (m = {m:.1f}/site)")
+            print("   kappa  LF_L/day  contrast  cv_d   lag1   DEFF  | MDD %LF (L/day) MPC  | SAC S5 cv_seed .02/.05/.10   "
+                  "| SAC S10 cv_seed .02/.05/.10  | power(5% saving): MPC, SAC10@.05")
+            for k, cell in tab.items():
+                for c in ("CERT-LF", "CC-LF"):
+                    cv, l1 = cell[c]
+                    D = deff(m, 0, max(0.0, l1))
+                    se0 = np.sqrt(D * cv ** 2 / n)
+                    mdd_mpc = (za + zb) * se0
+                    sac = {S: [(za + zb) * np.sqrt(se0 ** 2 + cs ** 2 / S) for cs in (0.02, 0.05, 0.10)] for S in (5, 10)}
+                    pw_mpc = stats.norm.cdf(0.05 / se0 - za)
+                    pw_sac = stats.norm.cdf(0.05 / np.sqrt(se0 ** 2 + 0.05 ** 2 / 10) - za)
+                    print(f"   {k:4.1f}  {cell['lf']:8.3f}  {c:8s} {cv:5.3f}  {l1:6.3f}  {D:5.3f} | {100 * mdd_mpc:5.2f}% "
+                          f"({mdd_mpc * cell['lf']:5.3f} L) | " + "/".join(f"{100 * v:5.2f}" for v in sac[5]) + "%   | "
+                          + "/".join(f"{100 * v:5.2f}" for v in sac[10]) + f"%  | {pw_mpc:.3f}, {pw_sac:.3f}")
+                    if pool == "primary" and c == "CERT-LF":
+                        res[(sizing, k)] = dict(lf=cell["lf"], cv=cv, D=D, n=n, m=m)
+    return res
 
 
-# ----------------------------------------------------------------------------------------------------------------------
-# 6. Q3 certificate vs rollout shield
-# ----------------------------------------------------------------------------------------------------------------------
 def mcnemar_power(n, p10, p01, a):
     """exact conditional one-sided McNemar (binomial on discordant pairs). p10 = P(rollout AS, cert not)."""
     pd = p10 + p01
@@ -474,68 +488,62 @@ def mcnemar_power(n, p10, p01, a):
     return pw
 
 
-def section_q3(N, cvs, lf_site):
-    hdr("6. Q3: CERTIFICATE vs ROLLOUT SHIELD (kappa 0.8 < 1; kappa 1.0, 1.2 >= 1)")
-    print("Avoidable-shortfall (AS) days: exact one-sided McNemar on site-day pairs (cert vs rollout, same inner policy).")
-    print("Power, a = 0.05/3 (Bonferroni over 3 kappa cells), p01 = P(cert AS, rollout not):")
-    deltas = [0.01, 0.02, 0.03, 0.05, 0.10]
-    for lab, n in [("primary", int(round(N["Pp"]))), ("primary+secondary", int(round(N["Ap"])))]:
-        for p01 in [0.0, 0.005, 0.01]:
-            print(f"   {lab:18s} n={n} p01={p01:.3f}: " + "  ".join(
-                f"Delta={dl:.2f}: {mcnemar_power(n, p01 + dl, p01, 0.05 / 3):.3f}" for dl in deltas))
-    # MDD Delta at power 0.8
+def section_q3(N, res):
+    hdr("6. Q3: CERTIFICATE vs ROLLOUT SHIELD")
+    _, asum = read_pilot()
+    print("Pilot AS-day counts on calibration days (4 primary sites, d = 3; inner policy never-on for ROLL, LF for CERT;")
+    print("NOT the protocol arms, NOT SAC) - which kappa cells can show an AS difference at all:")
+    for sizing, lab in SIZINGS:
+        ks = sorted({r["kappa"] for r in asum if r["sizing"] == sizing}, reverse=True)
+        line = []
+        for k in ks:
+            g = {r["arm"]: r for r in asum if r["sizing"] == sizing and r["kappa"] == k and r["d"] == 3}
+            line.append(f"kappa {k}: CERT {g['CERT']['as_days']}/{g['CERT']['site_days']}, ROLL_GENOFF "
+                        f"{g['ROLL_GENOFF']['as_days']}/{g['ROLL_GENOFF']['site_days']}")
+        print(f"   {sizing}: " + "; ".join(line))
+    nk = {sz: len({r["kappa"] for r in asum if r["sizing"] == sz}) for sz, _ in SIZINGS}
+    a = 0.05 / nk[SIZINGS[0][0]]
+    print(f"\nAS days: exact one-sided McNemar, a = 0.05/{nk[SIZINGS[0][0]]} = {a:.4f} (Bonferroni over kappa cells), power 0.8:")
     for lab, n in [("primary", int(round(N["Pp"]))), ("primary+secondary", int(round(N["Ap"])))]:
         for p01 in [0.0, 0.005, 0.01]:
             for dl in np.arange(0.002, 0.2, 0.001):
-                if mcnemar_power(n, p01 + dl, p01, 0.05 / 3) >= 0.8:
+                if mcnemar_power(n, p01 + dl, p01, a) >= 0.8:
                     break
-            print(f"   MDD Delta (power 0.8, a 0.05/3) {lab} n={n} p01={p01:.3f}: {dl:.3f} AS-day rate difference")
-    print("   With p01 = 0 the test needs >= 6 discordant days at a = 0.05/3 (0.5^6 = %.4f)." % 0.5 ** 6)
-    print("\nFuel with margin M (share of LF fuel). Paired within seed: the seed term is the policy-by-shield SD cv_c.")
-    print("   Power to show UB_{1-a}(F_cert - F_roll) < M when the true difference is 0 (non-inferiority), a = 0.05/3;")
-    print("   M_min = margin reachable at power 0.8 = (z_{1-a} + z_0.8) * SE.")
+            print(f"   MDD Delta {lab} n={n} p01={p01:.3f}: {dl:.3f}")
+    print("\nFuel, margin M = 5% of LF fuel and M_min (power 0.8, true difference 0), one-sided a as above.")
+    print("cv_d proxy = measured CERT-LF (no certificate-vs-rollout paired difference was measured in the pilot); DEFF from its")
+    print("lag-1; cv_c (policy-by-shield SD, SAC) ASSUMED 0.005 / 0.02 / 0.08; S = 5 / 10. Primary n.")
     zb = stats.norm.ppf(0.8)
-    za = stats.norm.ppf(1 - 0.05 / 3)
-    Ms = [0.01, 0.02, 0.05, 0.10]
-    for lab, n, ns in [("primary", N["Pp"], 4), ("primary+secondary", N["Ap"], N["nsite"])]:
-        m = n / ns
-        print(f"   {lab} (n={n:.1f})")
-        for phi in [0.0, 0.3]:
-            for S, cvc in [(5, 0.005), (5, 0.02), (5, 0.08), (10, 0.005), (10, 0.02), (10, 0.08)]:
-                D = deff(m, 0, phi)
-                for c in cvs[:3]:
-                    se = np.sqrt(D * c ** 2 / n + cvc ** 2 / S)
-                    pw = [stats.norm.cdf(M / se - za) for M in Ms]
-                    print(f"     phi {phi:.1f} S {S:2d} cv_c {cvc:.3f} cv_d {c:.3f}: M_min {100 * (za + zb) * se:5.2f}% "
-                          f"({(za + zb) * se * lf_site:5.2f} L/day) | power at M=" +
-                          " ".join(f"{100 * M:.0f}%:{p:.3f}" for M, p in zip(Ms, pw)))
+    za = stats.norm.ppf(1 - a)
+    for sizing, lab in SIZINGS:
+        print(f"   -- {lab} --")
+        for (sz, k), c in res.items():
+            if sz != sizing:
+                continue
+            se0 = np.sqrt(c["D"] * c["cv"] ** 2 / c["n"])
+            parts = []
+            for S in (5, 10):
+                for cvc in (0.005, 0.02, 0.08):
+                    se = np.sqrt(se0 ** 2 + cvc ** 2 / S)
+                    parts.append(f"S{S}/{cvc}: Mmin {100 * (za + zb) * se:5.2f}% ({(za + zb) * se * c['lf']:.3f} L) "
+                                 f"P(M=5%) {stats.norm.cdf(0.05 / se - za):.3f}")
+            print(f"   kappa {k:3.1f} LF {c['lf']:.3f} L cv_d {c['cv']:.3f} DEFF {c['D']:.3f}: " + " | ".join(parts))
 
 
-# ----------------------------------------------------------------------------------------------------------------------
-# 7. Seeds
-# ----------------------------------------------------------------------------------------------------------------------
-def section_seeds(N):
-    hdr("7. SAC SEEDS: 5 vs 10")
+def section_seeds(N, res):
+    hdr("7. SAC SEEDS: 5 vs 10 (recommended sizing, measured cv_d)")
     cost = read_sac_cost()
+    cvs = [c["cv"] for (sz, _), c in res.items() if sz == SIZINGS[0][0]]
+    Ds = [c["D"] for (sz, _), c in res.items() if sz == SIZINGS[0][0]]
     n = N["Pp"]
-    m = n / 4
-    D = deff(m, 0, 0.3)
-    print("Var(mean contrast)/LF^2 = DEFF cv_d^2/n + cv_seed^2/S  (seed and day terms crossed; day term shared by all seeds)")
-    for cs in [0.02, 0.05, 0.10]:
-        for c in [0.03, 0.10]:
-            v5 = D * c ** 2 / n + cs ** 2 / 5
-            v10 = D * c ** 2 / n + cs ** 2 / 10
-            print(f"   Q2 (SAC vs LF) cv_seed {cs:.2f} cv_d {c:.2f}: SE5 {100 * np.sqrt(v5):.3f}% SE10 {100 * np.sqrt(v10):.3f}% "
-                  f"ratio SE10/SE5 {np.sqrt(v10 / v5):.3f}; seed share of variance at S=5 {cs ** 2 / 5 / v5:.3f}")
-    for cvc in [0.005, 0.02, 0.08]:
-        c = 0.03
-        v5 = D * c ** 2 / n + cvc ** 2 / 5
-        v10 = D * c ** 2 / n + cvc ** 2 / 10
-        print(f"   Q3 (cert vs rollout, paired in seed) cv_c {cvc:.3f} cv_d {c:.2f}: SE10/SE5 {np.sqrt(v10 / v5):.3f}")
-    print(f"\n   compute (results/pilot/sac_timing.md, design B, tf4, N=5e5): 5 seeds {cost[5]['tf4_5e5']} h ({cost[5]['runs']} runs),"
-          f" 10 seeds {cost[10]['tf4_5e5']} h ({cost[10]['runs']} runs); CE-MPC 6 arms {cost['mpc6']} h")
-    print(f"   totals: 5 seeds {cost[5]['tf4_5e5'] + cost['mpc6']:.1f} h, 10 seeds {cost[10]['tf4_5e5'] + cost['mpc6']:.1f} h"
-          " (training + MPC only; +/-50% timing noise per sac_timing.md)")
+    for cv, D in [(min(cvs), min(Ds)), (max(cvs), max(Ds))]:  # bracket: (lowest cv_d, lowest DEFF), (highest, highest)
+        for cs in [0.02, 0.05, 0.10]:
+            v5 = D * cv ** 2 / n + cs ** 2 / 5
+            v10 = D * cv ** 2 / n + cs ** 2 / 10
+            print(f"   Q2 bracket cv_d {cv:.3f} DEFF {D:.3f} cv_seed {cs:.2f}: SE5 {100 * np.sqrt(v5):.3f}% SE10 "
+                  f"{100 * np.sqrt(v10):.3f}% ratio {np.sqrt(v10 / v5):.3f}; seed share at S=5 {cs ** 2 / 5 / v5:.3f}")
+    print(f"\n   compute (sac_timing.md, design B, tf4, N=5e5): 5 seeds {cost[5]['tf4_5e5']} h, 10 seeds {cost[10]['tf4_5e5']} h"
+          " (feasibility.md re-projects the full budget to 25.2 h with 10 seeds)")
 
 
 def main():
@@ -545,9 +553,9 @@ def main():
     section_q1(N)
     section_dependence(rows, N)
     section_aci(N)
-    cvs, lf_site = section_q2(rows, N)
-    section_q3(N, cvs, lf_site)
-    section_seeds(N)
+    res = section_q2(rows, N)
+    section_q3(N, res)
+    section_seeds(N, res)
 
 
 if __name__ == "__main__":
