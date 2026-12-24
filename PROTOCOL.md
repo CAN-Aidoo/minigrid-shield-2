@@ -58,7 +58,7 @@ Status of conditions 1-6 as found in the repository at drafting (summary, not ve
 ### 2.1 Definitions (binding; charter condition 2)
 - **Operating day δ** of a site: [12:00, 12:00 next day) local time (after the clock fix), P = 288 steps of dt = 5 min. ASSUMED,
   reason: an evening-night-morning deficit, the case the question is about, then falls inside one operating day instead of being
-  split at midnight (INFERENCE). ds, de = its start and end.
+  split at midnight (INFERENCE). ds, de = its start and end. C5 (verbatim): "An operating day is usable iff both calendar days it overlaps are usable under §5.6. Empty 5-min slots left on a usable day after the 20-min forward fill are linearly interpolated within the day from the frozen pipeline's values (counts reported per site)."
 - **Fallback F** (as the predecessor and `theory/P1_P2_sketch.md:24`): generator commanded on (or kept on), available after its
   remaining start delay, then full power P_g; battery discharges as needed up to P_inv and down to s_min; surplus charges.
 - **F0_δ**: F applied from the controller's actual state at ds (SoC, generator state and remaining delay), on the same net load x.
@@ -158,11 +158,10 @@ empty bins, censoring rule (V8), curtailment reconstruction (V7). Two versions o
 S15 (confirmatory); secondary S07, S09, S10, S11, S13 (exploratory only). Sites with a logged generator have no usable day under
 the censoring rule (`results/pilot/data_prep.md:232-234`) and are not used.
 **Plant per site** (predecessor single-bus model re-sized; ASSUMED ratios copied from the predecessor's 100 kW load / 400 kWh /
-120 kW design, `/home/claude/minigrid-shield/PROTOCOL.md` section 3), with N_L = calibration peak load and N_net = calibration peak
-net load (max of 5-min means on usable calibration days, recomputed on calibration days only; the pilot table
-`results/pilot/peak_net_load.csv` used all development days and is not used): battery 4 h × N_L kWh, SoC 20-100%, η_c = η_d =
+120 kW design, `/home/claude/minigrid-shield/PROTOCOL.md` section 3), sizing recomputed on calibration days only (the pilot table
+`results/pilot/peak_net_load.csv` used all development days and is not used). C1 (verbatim, `results/pilot/feasibility.md`): "N_L and N_net are the 99.9th percentiles of the 5-min load and net-load means on usable calibration operating days (single 5-min bins of the step-held 15-min telemetry set the maximum, `results/pilot/fuel_variance.md` §1). N_max for the rollout shield stays the maximum." **[PENDING AUTHOR DECISION, Open decision 5; recommended path written here]** C2: "battery 2 h × N_L kWh (choice P3, set before G1 on calibration days so that the κ_low contrast exists: with 4 h a never-on policy inside the rollout shield had 4 of 846 avoidable-shortfall days at κ_low, with 2 h 294 of 846, and 0 at κ ≥ 0.8; `results/pilot/fuel_variance.md` §4, §6b). Disclosure: this ratio was chosen after a calibration-day pilot that also measured LF, CC and a constant-ε certificate." **[PENDING AUTHOR DECISION, Open decision 6; recommended path written here]** Remaining ratios: SoC 20-100%, η_c = η_d =
 0.95; P_inv = 1.2 × N_L; generator P_g = κ × N_net, minimum load 30% of P_g, fuel 0.25 L/kWh + 0.08 L/h per kW rated; start delay
-d. The experiment-lead may flip these ratios only before G1 (section "Open decisions", item P3).
+d. C6 (verbatim): "The causal series (past-only 28-day envelope, censored slots missing) is implemented in `experiments/data_prep.py` before V14."
 **Splits** (all by corrected local timestamp; chronological per site; same calendar cut at every site):
 | Set | Timestamps | Operating days scored | Use |
 |---|---|---|---|
@@ -181,14 +180,26 @@ forecaster `random_state` 0; SAC training day sampler seeded by the SAC seed; bo
 **Disclosures (required by the Director's brief; verbatim facts with source):**
 - The P0 data check read all dates, counts only, before the held-out rule: `.lab/ALERTS.md`, line "AMBER 2026-12-24 research-director P0 data check (2026-12-24, before the held-out rule was set at G0) computed site summaries over all dates incl. >= 2024-09-01 (counts, completeness, zero-load shares, maxima; no model fit); disclose in PROTOCOL experiments/data_check.py:14".
 - Site-selection thresholds were set after seeing development data: `results/pilot/data_prep.md:182-183` "These thresholds were chosen in this pilot AFTER inspecting development data, so PROTOCOL.md must adopt or change them openly." This protocol adopts them unchanged. The pilot also read the dates that are now the evaluation split (June-August 2024); those dates are development data, but the site set, the reconstruction thresholds of V7 and the censoring rule were chosen with them in view.
+- **Design changes C1-C3 were chosen after a calibration-day pilot that measured outcomes** (`results/pilot/feasibility.md`,
+  `results/pilot/fuel_variance.md`; calibration days only, no evaluation-split or held-out outcome read). The pilot ran LF, CC, a
+  constant-ε certificate (LF inner policy), a never-on stress policy and the rollout shield (c = 1, untuned). With the drafted sizing
+  (max of 5-min means, 4 h battery): single 5-min bins set the size (S06 max net load 6.016 kW vs 99.9th percentile 2.315 kW); LF
+  burned no fuel on 99% of S06 days; no κ_low level qualified (S06 median longest run 0 steps at every κ ≥ 0.2); never-on inside the
+  rollout shield had 0 of 846 avoidable-shortfall days at κ_low (4 of 846 with the 99.9th-percentile basis). With the 99.9th-percentile
+  basis and a 2 h battery: 294 of 846 at κ = 0.4 and 0 at κ ≥ 0.8. C1-C3 are therefore author decisions (Open decisions 5-7).
+- **Cost risk known before the freeze (Q2):** the pilot certificate (constant ε, an in-sample profile forecast as stand-in, one
+  vintage per day, untuned rollout) burned +6.6 to +24.8 L/day over LF, i.e. **2.4-9.5× LF's fuel**, on calibration days
+  (`results/pilot/feasibility.md`, rating row 13). It is not the protocol's gradient-boosted/ACI bound and no SAC was run, but Q2
+  (certified fuel below LF) is at risk, and this was known when the protocol was frozen.
 
 ## 4. Design and sample size
 ### 4.1 Factors and levels (final grid; cuts in section 8)
 - **κ** ∈ {1.2, 1.0, κ_low}. 1.2 and 1.0 as in `.lab/gates/G0_novelty.md:63`. **κ_low rule** (fixed now, computed once on
-  calibration days, uses no controller outcome): the largest κ in {0.8, 0.7, 0.6, 0.5} such that at every primary site the median
+  calibration days, uses no controller outcome): the largest κ in {0.8, 0.7, 0.6, 0.5, 0.4, 0.3} (relative to N_net of C1) such that at every primary site the median
   calibration operating day has a run of consecutive steps with x > κ·N_net of at least 3·d_max + 1 = 19 steps (95 min, longer than
-  the longest rollout window tested, W = 3d at d = 6). If none qualifies, κ_low = 0.5 and the paper says the κ < 1 contrast may be
-  weak. Reason: the question's contrast is "where that shield's short window cannot see the deficit"; the rule makes that true on a
+  the longest rollout window tested, W = 3d at d = 6). If none qualifies, κ_low = 0.3 and the paper says the κ < 1 contrast may be
+  weak. **[PENDING AUTHOR DECISION, Open decision 7; recommended path written here]** C3 (verbatim, `results/pilot/feasibility.md`): "{0.8, 0.7, 0.6, 0.5, 0.4, 0.3} (relative to N_net of C1); if none qualifies, κ_low = 0.3"; with C1 the pilot gives κ_low = 0.4,
+  well below the POWER.md planning value 0.8. Reason: the question's contrast is "where that shield's short window cannot see the deficit"; the rule makes that true on a
   typical day by construction instead of assuming it at κ = 0.8 (INFERENCE that 0.8 may not suffice: real peaks are short).
 - **d** ∈ {3, 6} steps (15, 30 min). Charter cut 1 (d 3 → 2 levels) applied. Both are whole 15-min MPC steps (`results/pilot/sac_timing.md:83`).
 - **Bound type** ∈ {constant ε (predecessor form), hour-varying split conformal, hour-varying window-level ACI (primary)}; all three
@@ -242,7 +253,7 @@ Every cell named here is in the grid of 4.1 and in the budget of section 8.
   other part of this protocol changes.
 - **Rules kept**: R1 (reject a candidate whose window clips at s_max), R2 (de-duplicate, F tried last), R5 (q_δ = +∞ ⇒ bypass, F all
   day), tolerances tol_p = 1e-9 kW + TOL_S·η_d/dt, TOL_S = 1e-9 kWh (`theory/P1_P2_sketch.md:295`). Commitment condition C kept
-  (predecessor two-part certificate (R*, C)). **New rule R7** (protocol): if q_δ = −∞ (α_δ > 1), ACI bookkeeping keeps err_δ = 1 as
+  (predecessor two-part certificate (R*, C)). C7 (verbatim): "Near de, condition C checks only steps inside [t, de) (theory §7(a))." **New rule R7** (protocol): if q_δ = −∞ (α_δ > 1), ACI bookkeeping keeps err_δ = 1 as
   Lemma 4.1 needs, and the shield uses q^used_δ = 0 (bound = point forecast); clause 2 uses q^used. Confirmed (V6c (c), both
   reviewers), with the reporting condition of 5.1: the ACI err rate and the issued-bound miss rate 1{S_δ > q^used_δ} are reported
   as separate quantities, and R5 and R7 days are counted.
@@ -284,7 +295,7 @@ Every cell named here is in the grid of 4.1 and in the budget of section 8.
   ub_i = min(N_max, n_{t−1} + (i+1)·c·r_up), i = 0..W−1, n_{t−1} the last measured net load. Candidate ladder as the certificate's;
   a candidate is admitted iff the F-rollout from its next state over W steps has no shortfall in excess of F applied now
   (avoidable form, the same meter as A; Nekoei's "constant" scenario is dropped as dominated, `results/pilot/nekoei_shield_notes.md:63`).
-  **c** per (κ, d, W, α): the smallest c in {0.5, 0.75, 1, 1.5, 2, 3} whose calibration Y rate (SAC seeds 101-105, union) on the
+  **c** per (κ, d, W, α): the smallest c in {0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3} (C8, "because r_up > N_max at every primary site") whose calibration Y rate (SAC seeds 101-105, union) on the
   last 31 calibration operating days (2024-05-01 12:00 to 2024-06-01 12:00) is ≤ α (budget, section 8); the selected c is used for
   all 10 seeds; if none, c = 3 and this is reported. Reason: "calibrated
   on the same days" with the same target as the certificate; the smallest qualifying c is the least conservative (cheapest).
@@ -328,7 +339,10 @@ Site-days per cell are fixed by the calendar and the exclusion rules, not chosen
   (p01 0.01); at least 6 discordant days needed with p01 = 0. Smallest fuel margin establishable with power 0.8 when the true
   difference is 0 (S = 10, cv_d 0.10, φ 0.3): 2.36% / 2.98% / 7.86% of LF fuel for cv_c = 0.005 / 0.02 / 0.08; power at M = 1 / 2
   / 5 / 10% (cv_c 0.02): 0.129 / 0.446 / 0.998 / 1.000.
-- **Pre-G1 variance re-estimate** (POWER.md §4, "Re-estimate before G1"): if the Renewvia plant exists in time, LF and LF +
+- **C10** (verbatim, `results/pilot/feasibility.md`): "n per cell is re-projected with the operating-day usability rule (C5) and the measured fuel variances of `results/pilot/fuel_variance.csv`; `analysis/power.py` is re-run before the protocol commit (statistician)." **[TODO: sync every number in this §4.5 that changes
+  with the updated `analysis/POWER.md` (n per cell under the operating-day rule, about 287 by the experiment-lead's INFERENCE; Q1
+  operating characteristics; Q2 MDD; Q3 margin powers); the numbers above are from the first POWER.md version.]**
+- **Pre-G1 variance re-estimate** (POWER.md §4, "Re-estimate before G1"; done as a pilot, `results/pilot/fuel_variance.md`): if the Renewvia plant exists in time, LF and LF +
   certificate (a G1-candidate bound) are run on calibration days of the 4 primary sites at each κ; the LF mean per site, the SD and
   lag-1 autocorrelation of the daily paired difference (and, if a development SAC run exists, a rough cv_seed from 3 seeds) replace
   the borrowed values and `analysis/power.py` is re-run before the protocol commit. If that is not possible before G1, the borrowed
@@ -416,8 +430,7 @@ Development data only (calibration days unless stated).
 - **V2 start delay**: generator output exactly 0 for d steps after a command from off, then available (exact).
 - **V3 determinism**: two runs of one arm on 10 site-days are bit-identical (all outputs).
 - **V4 held-out assertions**: the loader raises on any timestamp ≥ 2024-09-01 00:00 local before and after the clock shift unless
-  the post-G2 unlock is set; every fitted artefact (forecaster, σ, levels, r_up, N_max, c, κ_low, SAC weights) stores the max
-  timestamp it read and it is < 2024-06-01 12:00 (assert); no row moves across 2024-09-01 00:00 under the clock fix (0 rows);
+  the post-G2 unlock is set; for every fitted artefact (forecaster, σ, levels, r_up, N_max, c, κ_low, SAC weights), C6 (verbatim): "every fitted artefact stores the max target timestamp it was fitted on, and it is < 2024-06-01 12:00. The truth series is built once by the frozen pipeline over all development rows, so its ±30-day envelope and ±14-day donor windows can read evaluation-split rows for calibration days; this is disclosed. The held-out truth is built after G2 by the same pipeline with the held-out filter lifted (separate unlock flag)." (assert); no row moves across 2024-09-01 00:00 under the clock fix (0 rows);
   `heldout/` contains only README.md (until G2).
 - **V5 Hussain special case**: R* with P_g = 0, ε = 0, η_d = 1, dt = 1 h, 0 ≤ D_k ≤ P_inv, no s_max clipping and the window H set to
   the term count n + 1 of Eq. (13) as printed equals Eq. (13) in energy units within 1e-6 relative on 1,000 random cases
@@ -447,7 +460,7 @@ Development data only (calibration days unless stated).
   plant (exact); with W = remaining day and c = 1 its actions equal the predecessor forecast-free shield on 10,000 states (0 mismatches).
 - **V12 CE-MPC**: (a) perfect-forecast MPC (n̂ = x) mean fuel over 10 calibration site-days at κ 1.0, d 3 is below LF's (else
   stop and AMBER: the positive control is broken); (b) a hand case with constant net load matches its known optimum within 1e-3 L;
-  (c) timeouts ≤ 1% of solves on 5 calibration days per κ; (d) planned SoC within bounds to 1e-6 kWh.
+  (c) timeouts ≤ 5% of solves and an incumbent on every solve, on 5 calibration days per κ (matching the §5.6 flag rule) (C9); (d) planned SoC within bounds to 1e-6 kWh.
 - **V13 LF and CC conformance**: three constructed situations each give exactly the documented command.
 - **V14 forecaster causality**: changing every value after an issue time changes no forecast of that vintage (0 differences on
   100 vintages); out-of-fold forecasts never use their own fold.
@@ -475,7 +488,7 @@ Not validated, stated as limitations: timestep convergence; sub-5-min peaks; rec
   fills exactly the stressed hours, so demand is likely understated (`results/pilot/data_prep.md:47`); rule (a) sensitivity.
   (c) The rollout coefficient is tuned with in-sample SAC policies; certificate levels use out-of-fold scores. Asymmetry stated.
   (d) Post-hoc shielding of unshielded policies may overstate cost; stated. (e) Implementation bugs: V-suite, reproducibility audit.
-  (f) Cross-day harm is not bounded by P1 (D7); cross-day metrics reported.
+  (f) Cross-day harm is not bounded by P1 (D7); cross-day metrics reported. C4 (verbatim): "(g) Telemetry is logged about every 15 min; 56-58% of 5-min net-load steps repeat the previous value, so ramps arrive in single 5-min steps and sub-15-min variability is not represented; the rollout c ladder absorbs the ramp scaling."
 - **External.** Four primary sites in Kenya/Nigeria (country per site UNVERIFIED), 15 months, simulated single-bus plant with
   ASSUMED sizing ratios, telemetry-only forecasts, no generator site usable. Results do not transfer to real mini-grids without a site
   study. Paper sentence: "All results are from a simulated plant driven by measured load and reconstructed PV."
@@ -584,9 +597,20 @@ These change approved wording or fix a number that the approved question leaves 
    **Alternative:** CP/bootstrap-based, i.e. the one-sided (1 − 0.05/3) upper bound of Δr ≤ 0, which refutes only when the rollout
    shield's rate is demonstrably no worse.
 
+5. **C1 sizing basis** (pending author decision; chosen after the calibration-day pilot, see the disclosure in section 3).
+   **Recommended:** C1 as proposed by the experiment-lead (N_L, N_net = 99.9th percentiles of 5-min means on usable calibration
+   operating days; N_max stays the maximum). **Alternative:** keep the drafted basis (maximum of 5-min means), accepting that single
+   5-min bins set the plant size and LF burns almost no fuel at S06; state that Q2 and Q3 are then close to degenerate.
+6. **C2 battery hours** (pending author decision; same disclosure). **Recommended:** C2 as proposed (2 h × N_L), which makes the
+   κ_low contrast exist (294 of 846 never-on rollout avoidable-shortfall days at κ 0.4, 0 at κ ≥ 0.8). **Alternative:** keep 4 h and
+   state that Q3 at κ_low is expected to be inconclusive (MDD 0.026, POWER.md §5).
+7. **C3 κ_low ladder** (pending author decision). **Recommended:** C3 as proposed (ladder {0.8, ..., 0.3} relative to N_net of C1,
+   default 0.3; the pilot gives κ_low = 0.4). **Alternative:** keep the drafted ladder {0.8, ..., 0.5} with default 0.5, where no level
+   qualified in the pilot, and state that Q3 at κ_low is expected to be inconclusive.
+
 Choices made here that the author may flip at G1 (not required by the brief; listed for transparency): P1 operating day
 12:00-12:00 (alternative 00:00-24:00); P2 κ_low rule (alternative fixed κ = 0.8, `.lab/gates/G0_novelty.md:63`); P3 plant sizing
-ratios (4 h battery, 1.2 × P_inv); P4 fixed-end window with R4 off and rule F3 (fallback in 4.3); P5 Y as a union over policies for Q1 (alternative:
+ratios (now Open decisions 5-6; P_inv 1.2 × N_L unchanged); P4 fixed-end window with R4 off and rule F3 (fallback in 4.3); P5 Y as a union over policies for Q1 (alternative:
 per-policy rates with a Bonferroni rule).
 
 ## Sign-off (before freeze; the Director records the final status in the G1 packet)
@@ -595,8 +619,8 @@ per-policy rates with a Bonferroni rule).
 | statistician | sections 4-5 | SIGNED WITH CONDITIONS, 2026-12-24: conditional on the author's G1 choices of α set, pool, M, γ, and on the pre-G1 variance re-estimate or its documented absence | `analysis/POWER.md:3`, `:205-206`; this revision integrates its numbers (re-check of the integration: PENDING) |
 | theory-lead | 4.3, V6 | CONFIRMED V6c (a), (b), (c), with F1, F2 and the R7 reporting condition | `theory/P1_P2_sketch.md` §7 |
 | derivation-checker | 4.3, V6c | CONFIRMED (third pass), conditional on F1-F3 being written into PROTOCOL (done in 4.3); re-read of this text: PENDING | `theory/REVIEW_P1P2.md`, "Third pass (V6c)" |
-| experiment-lead | sections 3, 6, 8 (feasibility, plant ratios, budget) | PENDING | — |
-| author | Open decisions 1-4, choices P1-P5 | PENDING (at G1) | `.lab/GATE_LOG.md` |
+| experiment-lead | sections 3, 6, 8 (feasibility, plant ratios, budget) | SIGNED WITH CHANGES C1-C10, 2026-12-24; C4-C10 adopted verbatim; C1-C3 written in as the recommended path, pending author decision (Open decisions 5-7); re-projection 25.2 h | `results/pilot/feasibility.md`, `results/pilot/fuel_variance.md` |
+| author | Open decisions 1-7, choices P1-P5 | PENDING (at G1) | `.lab/GATE_LOG.md` |
 The Deviations section stays last so that it can be appended after G1.
 
 ## Deviations
