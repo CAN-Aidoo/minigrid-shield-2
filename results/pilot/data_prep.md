@@ -178,31 +178,32 @@ The error on truly curtailed intervals cannot be measured from this data.
 
 ## 5. Site ranking and proposed sets
 Rank sum of usable days (more is better), share excluded by rule (a), and curtailment share (lower is better).
-Primary: usable >= 250, excluded_a_share <= 0.15, tail test on >= 100 days. Secondary: usable >= 150 and
-excluded_a_share <= 0.30. These thresholds were set in this pilot after inspecting development data.
+Primary: usable >= 250, share dropped by rule (b) <= 0.15, tail test on >= 50 days. Secondary: usable >= 150 and
+rule (b) share <= 0.30. The rank sum only orders the table. These thresholds were chosen in this pilot AFTER
+inspecting development data, so PROTOCOL.md must adopt or change them openly.
 Reconstruction error is reported, not used as a cut (its threshold belongs to G1).
 
-- **Primary:** none
-- **Secondary:** S06, S08, S09, S12, S10, S07, S11
+- **Primary:** S06, S08, S12, S15
+- **Secondary:** S09, S10, S07, S13, S11
 
-| site | usable_days | excluded_a_share | curtail_share | unflagged_days | tail_days | tail_e_nmae | tail_p_nmae | rank_sum | set |
-|---|---|---|---|---|---|---|---|---|---|
-| S05 | 0 | 0 | 0 | 0 | 0 | n/a | n/a | 15 | not proposed |
-| S06 | 336 | 0.009 | 0.693 | 11 | 56 | 0.02 | 0.396 | 18 | secondary |
-| S08 | 287 | 0.038 | 0.59 | 15 | 73 | 0.033 | 0.268 | 20 | secondary |
-| S09 | 334 | 0.006 | 0.791 | 1 | 8 | 0.118 | 0.823 | 20 | secondary |
-| S12 | 265 | 0.266 | 0.335 | 53 | 245 | 0.04 | 0.248 | 21.5 | secondary |
-| S10 | 265 | 0.033 | 0.66 | 3 | 30 | 0.089 | 0.679 | 22.5 | secondary |
-| S15 | 282 | 0.314 | 0.465 | 27 | 153 | 0.047 | 0.31 | 23 | not proposed |
-| S07 | 256 | 0.05 | 0.58 | 0 | 15 | 0.059 | 0.393 | 26 | secondary |
-| S13 | 260 | 0.639 | 0.336 | 74 | 248 | 0.039 | 0.271 | 26 | not proposed |
-| S03 | 0 | 0.994 | 0.033 | 145 | 171 | 0.044 | 0.366 | 27 | not proposed |
-| S01 | 0 | 1 | 0.016 | 185 | 199 | 0.04 | 0.352 | 29 | not proposed |
-| S11 | 201 | 0.049 | 0.728 | 1 | 8 | 0.12 | 0.577 | 30 | secondary |
-| S02 | 0 | 1 | 0.063 | 120 | 148 | 0.064 | 0.527 | 31 | not proposed |
-| S14 | 0 | 1 | 0.102 | 27 | 52 | 0.049 | 0.413 | 32 | not proposed |
-| S16 | 0 | 1 | 0.114 | 163 | 275 | 0.06 | 0.377 | 33 | not proposed |
-| S04 | 0 | 1 | 0.151 | 88 | 146 | 0.055 | 0.293 | 34 | not proposed |
+| site | usable_days | excluded_a_share | curtail_share | unflagged_days | tail_days | tail_e_nmae | tail_p_nmae | rank_sum | excluded_b_share | set |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S05 | 0 | 0 | 0 | 0 | 0 | n/a | n/a | 15 | 0 | not proposed |
+| S06 | 336 | 0.009 | 0.693 | 11 | 56 | 0.02 | 0.396 | 18 | 0.003 | primary |
+| S08 | 287 | 0.038 | 0.59 | 15 | 73 | 0.033 | 0.268 | 20 | 0.01 | primary |
+| S09 | 334 | 0.006 | 0.791 | 1 | 8 | 0.118 | 0.823 | 20 | 0 | secondary |
+| S12 | 265 | 0.266 | 0.335 | 53 | 245 | 0.04 | 0.248 | 21.5 | 0.14 | primary |
+| S10 | 265 | 0.033 | 0.66 | 3 | 30 | 0.089 | 0.679 | 22.5 | 0.026 | secondary |
+| S15 | 282 | 0.314 | 0.465 | 27 | 153 | 0.047 | 0.31 | 23 | 0.148 | primary |
+| S07 | 256 | 0.05 | 0.58 | 0 | 15 | 0.059 | 0.393 | 26 | 0.015 | secondary |
+| S13 | 260 | 0.639 | 0.336 | 74 | 248 | 0.039 | 0.271 | 26 | 0.212 | secondary |
+| S03 | 0 | 0.994 | 0.033 | 145 | 171 | 0.044 | 0.366 | 27 | 0.977 | not proposed |
+| S01 | 0 | 1 | 0.016 | 185 | 199 | 0.04 | 0.352 | 29 | 1 | not proposed |
+| S11 | 201 | 0.049 | 0.728 | 1 | 8 | 0.12 | 0.577 | 30 | 0.024 | secondary |
+| S02 | 0 | 1 | 0.063 | 120 | 148 | 0.064 | 0.527 | 31 | 1 | not proposed |
+| S14 | 0 | 1 | 0.102 | 27 | 52 | 0.049 | 0.413 | 32 | 1 | not proposed |
+| S16 | 0 | 1 | 0.114 | 163 | 275 | 0.06 | 0.377 | 33 | 0.996 | not proposed |
+| S04 | 0 | 1 | 0.151 | 88 | 146 | 0.055 | 0.293 | 34 | 0.981 | not proposed |
 
 ## 6. Peak net load (for kappa sizing)
 Net load = max(load after rule (b) - reconstructed available PV, 0), usable days, 5-min means.
@@ -226,3 +227,12 @@ Net load = max(load after rule (b) - reconstructed available PV, 0), usable days
 | S14 | 0 | n/a | n/a | n/a | 22.375 | 22.296 | 19.151 |
 | S15 | 282 | 4.853 | 4.118 | 3.244 | 5.693 | 4.357 | 0 |
 | S16 | 0 | n/a | n/a | n/a | 22.37 | 18.611 | 27.739 |
+
+## 7. Open issues found in this pilot
+- Generator sites (those with non-zero genset): load is near zero for long stretches, also with healthy SoC and PV
+  present. Whether this is scheduled supply, a lockout or load fed on an unmetered path is UNVERIFIED. They yield
+  (almost) no usable days under rules (a)/(b), so no primary or secondary site has a logged genset.
+- Reconstructed PV is mostly model output where `recon_uplift` is large; its error on curtailed intervals is unknown.
+- S05 has no complete day (PV record too sparse).
+- A charger that stops reporting for more than 7 days is no longer required, so a partial logger failure can look
+  like low PV (seen at S04 from June 2024, where load is also missing).

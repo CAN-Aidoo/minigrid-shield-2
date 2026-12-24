@@ -20,3 +20,9 @@ generator size (kappa) is a design factor, rather than relying on each site's ow
 
 Verdict (Director, for G0): real data SURVIVES (items 2 and 6 pass; 1 needs a licence re-read), with two conditions that move into the
 protocol: a validated available-PV reconstruction (item 3) and a load-censoring rule (item 4), using low-censoring sites for primary results.
+
+## Corrections (2026-12-24, after the P1 pipeline)
+- The logger clock jumps on 2024-03-11 at all sites (earlier stamps need +3 h at S05-S13, S15, +1 h at the others; inferred, see
+  results/pilot/data_prep.md). The hour-of-day pattern of zero load above ("02:00-05:00") was computed without this correction and is approximate.
+- This check ran before the held-out rule (all timestamps >= 2024-09-01) was fixed at G0, so its site summaries include held-out dates.
+  It computed only counts, completeness, zero-load shares, SoC shares and maxima; no model was fitted. Disclosed in PROTOCOL.md.

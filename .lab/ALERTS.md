@@ -7,3 +7,5 @@ AMBER 2026-12-24 charter-steward refutation clause lacks a κ≥1 "only where" r
 AMBER 2026-12-24 charter-steward CC BY-SA share-alike conflicts with Charter item 1 data licence; ruling needed lit/landscape.md:40
 AMBER 2026-12-24 research-director measured load is censored during outages (zero AC consumption 22-43% of samples at generator sites, mostly at night with low SoC) results/datacheck/DATACHECK.md:16
 AMBER 2026-12-24 theory-lead ACI day-level guarantee is vacuous on 60-150 held-out days unless gamma >~ 0.3; Q1 must rest on the CP test, gamma fixed at G1 theory/P1_P2_sketch.md:122
+AMBER 2026-12-24 simulation-engineer logger clock jump (2024-03-11) uncorrected in the P0 data check; its hour-of-day statements are approximate results/datacheck/DATACHECK.md:16
+AMBER 2026-12-24 research-director P0 data check (2026-12-24, before the held-out rule was set at G0) computed site summaries over all dates incl. >= 2024-09-01 (counts, completeness, zero-load shares, maxima; no model fit); disclose in PROTOCOL experiments/data_check.py:14

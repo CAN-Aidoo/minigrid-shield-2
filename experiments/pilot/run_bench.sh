@@ -13,6 +13,7 @@ for u in 64 128; do
 done
 $B sac 128 4 60 1 1 sac128_tf4_shielded
 $B sac 128 1 60 0 1 sac128_tf1_rep2
+$B sac 128 4 60 0 1 sac128_tf4_rep2
 OMP_NUM_THREADS=2 $B sac 128 1 60 0 2 sac128_tf1_2threads
 # two jobs side by side, one thread each
 for tf in 1 4; do
