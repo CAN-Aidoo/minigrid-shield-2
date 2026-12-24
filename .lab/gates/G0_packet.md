@@ -10,6 +10,7 @@ Open alerts (verbatim from `.lab/ALERTS.md`):
 - AMBER 2026-12-24 research-director real-data usability untested (Renewvia download, curtailed PV) lit/landscape.md:36
 - AMBER 2026-12-24 charter-steward refutation clause lacks a κ≥1 "only where" refutation and "both inner policies" is ambiguous .lab/gates/G0_novelty.md:16
 - AMBER 2026-12-24 charter-steward CC BY-SA share-alike conflicts with Charter item 1 data licence; ruling needed lit/landscape.md:40
+- AMBER 2026-12-24 research-director measured load is censored during outages (zero AC consumption 22-43% of samples at generator sites, mostly at night with low SoC) results/datacheck/DATACHECK.md:16
 
 ## Question
 **As received** (verbatim from `.lab/QUESTION.md`). The Director drafted this wording from your choice of "Option 2" on 2026-12-24; please confirm it as a fair statement of intent:
@@ -66,6 +67,16 @@ Closest prior work, and the difference:
 - **Compute (MEASURED):** this workspace has 2 CPU cores and 7 GB RAM. torch and stable-baselines3 are not installed yet; a SAC timing pilot is needed before G1.
 - **Zenodo still blocked at the charter check (proxy 403, 2026-12-24).** When access arrives, go/no-go items 1 and 2 run first: they are cheap and decide whether "real data" survives.
 - **Data (MEASURED):** the Renewvia GitHub repo holds scripts only. The data (`vrmgeneration.parquet`, generator power and state, PV charger power, AC load, battery SoC) is on Zenodo, which this workspace cannot reach yet. You chose Option A (allow zenodo.org); if that doesn't take effect, you attach the file.
+
+## Real-data check: RUN 2026-12-24 on the file you downloaded (`results/datacheck/DATACHECK.md`)
+- **Data survives.**
+  - **Coverage:** 16 sites, about 15 months, Aug 2023 to Dec 2024.
+  - **Completeness:** 9 sites have at least 300 days in which 95% of the 15-minute slots hold both load and PV, so item 2 passes. A rough count gives about 810 held-out site-days.
+- **Curtailment (item 3) is open.** At several PV-only sites, battery charge is at 95% or above 49-77% of the time. Available PV has to be reconstructed.
+- **Load censoring (item 4) is a real risk.** At generator sites, zero consumption makes up 22-43% of samples, mostly at night and at low charge. These look like outages, so measured load is missing exactly when shortfalls happen. Primary results will use low-censoring sites (S06-S11 at 0.2-6%).
+- **Licence (item 1):** still to re-read on the Zenodo record page. The file has no customer columns.
+- **Forecasts:** the file has no coordinates, so telemetry-only forecasters are primary.
+- **The real generators sit near κ = 1:** generator maximum 16-28 kW against 99th-percentile load of 14-21 kW. That supports simulating κ as a design factor.
 
 ## Real-data go/no-go test (before G1; thresholds fixed at G1)
 These are verbatim headings from G0_novelty.md:
