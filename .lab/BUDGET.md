@@ -15,3 +15,4 @@ Class: standard · Limit: 35 instances, 6 concurrent
 | 2026-12-24 | P1 | research-director | specialist: derivation-checker (Opus) | 1 | blind re-derivation of P1/P2 |
 | 2026-12-24 | P1 | research-director | protocol-architect (Opus) | 1 | T10 PROTOCOL.md |
 | 2026-12-24 | P1 | research-director | statistician (Opus) | 1 | T10 analysis/POWER.md |
+| 2026-12-24 | P1 | research-director | experiment-lead (Opus) | 1 | feasibility sign-off + dev-day fuel variance pilot |

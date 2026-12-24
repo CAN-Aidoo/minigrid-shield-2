@@ -3,9 +3,9 @@
 Status: DRAFT until gate G1 is approved. Pilot runs (development data only) go to `results/pilot/` and are never reported as results. After G1 this file is append-only: changes go in `## Deviations` with a date and reason.
 Author (accountable): Clement Aidoo · Project class: standard (conditional on the data test, G0 approval note) · Frozen at commit: <filled by gate.py>
 
-Drafted 2026-12-24 by protocol-architect (task T10). Sections 4-5 are to be signed by the statistician in `analysis/POWER.md`
-(written in parallel; every sample size below is "per POWER.md"); sections 3, 6 and 8 need the experiment-lead and theory-lead
-feasibility sign-off. Not yet signed at drafting. Evidence labels: MEASURED (script in this repo, file named), SOURCED (file or
+Drafted 2026-12-24 by protocol-architect (task T10); revised 2026-12-24 (before freeze) to integrate `analysis/POWER.md`
+(statistician, signed with conditions), the theory-lead's V6c confirmation (`theory/P1_P2_sketch.md` §7) and the
+derivation-checker's third pass (`theory/REVIEW_P1P2.md`, "Third pass (V6c)"). Sign-off status: block at the end of this file. Evidence labels: MEASURED (script in this repo, file named), SOURCED (file or
 page named, verbatim quote), ASSUMED (a modelling choice made here, with its reason), INFERENCE (reasoning, to be checked),
 UNVERIFIED. Every number in this file is either a design constant fixed here (with its justification) or copied from the file
 cited next to it. None is a result.
@@ -15,7 +15,7 @@ Status of conditions 1-6 as found in the repository at drafting (summary, not ve
 | Cond. | Subject | Status at drafting | Evidence |
 |---|---|---|---|
 | 1 | Real-data go/no-go, licence and DUA | PARTIAL: items 2, 4, 6 pass; item 3 (reconstruction) and item 4 (censoring) are now fixed rules in section 6 (V7, V8); the licence and "no data-use agreement" are not yet re-read on the Zenodo record page with a quote | `results/datacheck/DATACHECK.md:9`; `lit/sources.csv:7` (licence read at "abstract" level) |
-| 2 | Numbers in PROTOCOL | Done in this file, except the three author decisions (section "Open decisions for G1") and the POWER.md values | sections 2, 4, 5 |
+| 2 | Numbers in PROTOCOL | Done in this file (POWER.md numbers integrated), except the four author decisions (section "Open decisions for G1") and the pre-G1 fuel-variance re-estimate (4.5) | sections 2, 4, 5 |
 | 3 | Refutation completed | Done: author accepted both edits; approved question in `.lab/QUESTION.md` | `.lab/gates/G0_novelty.md:117-120` |
 | 4 | Theory before G1 | Done; "proved (in the simulation model, under the stated assumptions)" for P1(i), P1(ii), P2(a), P2(b) intersection, P2-T | `theory/REVIEW_P1P2.md:215-223` |
 | 5 | Prior work | Hussain opened and compared, no G0 trigger; Costilla C-c and zhou2026finite per TASKS.md T8 (done; not re-opened by me) | `theory/hussain_compare.md:3`; `lit/sources.csv:46` |
@@ -73,16 +73,19 @@ Status of conditions 1-6 as found in the repository at drafting (summary, not ve
 - **Covered day** for an arm: S_δ ≤ q^used_δ (the arm's issued level); then A1′ holds on everything the certificate relied on.
 - **err_δ** = 1{S_δ > q_δ} (ACI bookkeeping; policy-free: S_δ and q_δ do not depend on the inner policy, κ or d).
 - **Day-level avoidable-shortfall indicator for an inner-policy class in a κ cell**: Y_δ = 1 if any certified run of that class in
-  that κ cell (SAC: 5 seeds × 2 d = 10 runs; MPC: 1 run at d = 3) has A_δ > τ_A. Because A_δ > τ_A implies err_δ = 1 for every
+  that κ cell (SAC: 10 seeds × 2 d = 20 runs; MPC: 1 run at d = 3) has A_δ > τ_A. Because A_δ > τ_A implies err_δ = 1 for every
   run (P1(i)), Y_δ ≤ err_δ; the union is conservative for support. Per-run rates are reported beside it.
 - **Day fuel** F_δ (L) = fuel burned in [ds, de) + (0.25/0.95) L/kWh × (s_ds − s_de) (predecessor adjustment, V17). Unadjusted
   fuel is reported too.
 - **Fuel contrast versus LF** (Q2): Δ^LF_δ = F^{π,cert}_δ − F^{LF}_δ on the same site-day, κ and d (paired).
-- **Shield contrasts** (Q3), same inner policy, site-day, κ and d: Δr = mean of (Y^roll_{p,δ} − Y^cert_{p,δ}) over runs p and
-  site-days, Y_{p,δ} = 1{A_δ > τ_A} of run p; ΔF = mean of (F^cert_{p,δ} − F^roll_{p,δ}).
-- **"Certificate beats rollout"** at a cell: one-sided lower bound of Δr > 0 AND one-sided upper bound of ΔF < m.
-- **"Rollout reaches the certificate's rate with less fuel beyond the margin"** at a cell: one-sided upper bound of Δr ≤ 0 AND
-  one-sided lower bound of ΔF > m (the rollout shield burns more than m less fuel than the certificate).
+- **Shield contrasts** (Q3), same inner policy, site-day, κ and d: per site-day, the share of SAC runs with A_δ > τ_A under each
+  shield (POWER.md §5, "AS days"); Δr = mean over site-days of (share^roll − share^cert); ΔF = mean of (F^cert − F^roll), site-day
+  values averaged over runs. Fuel contrasts and the margin are also expressed as % of mean LF fuel in the κ cell.
+- **"Certificate beats rollout"** ("AS better" in POWER.md §5) at a cell: the certificate has significantly fewer avoidable-shortfall
+  days (one-sided lower bound of Δr > 0 at 1 − 0.05/3) AND one-sided upper bound of ΔF < m.
+- **"Rollout reaches the certificate's rate with less fuel beyond the margin"** at a cell: the rollout shield's observed
+  avoidable-shortfall day count ≤ the certificate's (observed-count reading, Open decision 4) AND one-sided upper bound of
+  (F^roll − F^cert) < −m.
 - **Fuel margin m** = [PLACEHOLDER m: author decision at G1, Open decision 3; not yet fixed] (Open decision 3).
 - **κ_low**: the κ level below 1, fixed by the rule in section 4.1 (calibration days only).
 - **Nekoei short-window recoverability** (secondary, to show the property mismatch): a step is W-recoverable if F rolled out for W
@@ -101,24 +104,25 @@ Status of conditions 1-6 as found in the repository at drafting (summary, not ve
 ### 2.2 Questions and hypotheses
 | ID | Question | Hypothesis or "descriptive" | Competing hypothesis | Primary outcome (unit) | Decision rule | Refuted if |
 |---|---|---|---|---|---|---|
-| Q1 | Coverage and soundness: does the certificate keep the held-out day-level avoidable-shortfall rate at or below α, with no shortfall on covered days? | H_cov: rate ≤ α at every κ cell for both inner-policy classes; zero covered-day shortfalls in every arm | H_shift: on real, non-exchangeable data with policy feedback and reconstruction error the window-level coverage fails, rate > α; or the certificate (as coded) is not sound | Share of held-out usable site-days with Y_δ = 1 (fraction), per κ × {SAC, MPC}, primary certificate; count of covered days with A_δ > τ_A (days), every certified arm | Three-way CP rule per cell (5.1): supported if one-sided 95% CP upper ≤ α; refuted if one-sided 95% CP lower > α; else inconclusive (no "≤ α" claim). Q1 overall supported only if every cell is supported and the covered-day count is 0 | Clause 1 or clause 2 (2.3) |
-| Q2 | Cost: does a certified inner policy burn less fuel than load-following? | H_save: at every κ cell, certified SAC or certified MPC has held-out fuel below LF | H_erase: certification erases the saving (both certified policies ≥ LF), because the certificate is costly or the policy is poor (classifier 5.3) | Paired mean Δ^LF (L per site-day), per κ × {SAC, MPC}, primary certificate | Per κ cell: supported if at least one class has Bonferroni one-sided upper bound of Δ^LF < 0 (3 κ tests: 98.33%); refuted if both classes have lower bound > 0; else inconclusive. Q2 overall: supported if every κ cell is supported; refuted if any cell is refuted; else mixed | Clause 3 (2.3) |
-| Q3 | Comparator: does the certificate beat the rollout shield only where its short window cannot see the deficit? | H_κ (the lab's hypothesis, not a finding, charter condition 10): certificate beats rollout at κ_low; does not at κ ∈ {1.0, 1.2} | H_cert-global: certificate beats rollout at every κ. H_roll-global: rollout reaches the certificate's rate with less fuel at every κ, including κ_low | Δr (share of site-days) and ΔF (L per site-day), SAC pooled over d, primary certificate vs rollout W = d + 1 | κ_low (one test, 95%): supported if "certificate beats rollout"; refuted if "rollout reaches ... beyond the margin"; else inconclusive. κ ≥ 1 (two tests, Bonferroni 97.5%): "only where" supported at a cell if the beat condition demonstrably fails (upper bound of Δr ≤ 0, or lower bound of ΔF > m); refuted if "certificate beats rollout"; else inconclusive | Clause 4 at κ_low; "only where" clause at κ ≥ 1 (2.3) |
-| Q4 | Secondary and exploratory: bound quality, window length, transfer, cross-day harm | descriptive (secondary: constant ε vs split conformal vs ACI; W = 3d; censoring rule (a); α_2. Exploratory: secondary sites, cross-day metrics) | — | ACI err rate and coverage on held-out vs split conformal and constant ε; fuel by bound type; Q1-Q3 estimators at W = 3d | Same estimators, 95% intervals, no confirmatory decision. Labelled secondary or exploratory in every table | Not a refutation target |
+| Q1 | Coverage and soundness: does the certificate keep the held-out day-level avoidable-shortfall rate at or below α, with no shortfall on covered days? | H_cov: rate ≤ α at every κ cell for both inner-policy classes; zero covered-day shortfalls in every arm | H_shift: on real, non-exchangeable data with policy feedback and reconstruction error the window-level coverage fails, rate > α; or the certificate (as coded) is not sound | Share of held-out usable site-days with Y_δ = 1 (fraction), per κ × {SAC, MPC}, primary certificate; count of covered days with A_δ > τ_A (days), every certified arm | Three-way CP rule per cell (5.1, POWER.md §2.3): supported if the one-sided 95% **effective-n** CP upper bound ≤ α (DEFF = DEFF(m, 0, max(0.3, φ̂_dev)); 1.84 at the planning value); refuted if the **raw** one-sided 95% CP lower bound > α; else inconclusive (no "≤ α" claim). Confirmatory at α = 0.10 on the 4 primary sites (n ≈ 303); secondary at α = 0.05 on the 8-site pool (n ≈ 592, SAC class only). Q1 overall supported only if every cell is supported and the covered-day count is 0 | Clause 1 or clause 2 (2.3) |
+| Q2 | Cost: does a certified inner policy burn less fuel than load-following? | H_save: at every κ cell, certified SAC or certified MPC has held-out fuel below LF | H_erase: certification erases the saving (both certified policies ≥ LF), because the certificate is costly or the policy is poor (classifier 5.3) | Paired mean Δ^LF (L per site-day), per κ × {SAC, MPC}, primary certificate | One-sided test of H1: mean Δ^LF < 0 per κ × {SAC, MPC}, two-way bootstrap p-value, **Holm over the 6 tests** (familywise 0.05; POWER.md §4). Per κ cell: supported if at least one class is Holm-significant; refuted ("neither below") if neither is (POWER.md §4 reading of clause 3); "demonstrably above LF" (lower bound > 0) is reported beside it. Q2 overall: supported if every κ cell is supported; refuted if any cell is refuted | Clause 3 (2.3) |
+| Q3 | Comparator: does the certificate beat the rollout shield only where its short window cannot see the deficit? | H_κ (the lab's hypothesis, not a finding, charter condition 10): certificate beats rollout at κ_low; does not at κ ∈ {1.0, 1.2} | H_cert-global: certificate beats rollout at every κ. H_roll-global: rollout reaches the certificate's rate with less fuel at every κ, including κ_low | Δr (share of site-days) and ΔF (L per site-day), SAC pooled over d, primary certificate vs rollout W = d + 1 | Decision table of 5.4 (POWER.md §5): one-sided bounds at 1 − 0.05/3 (**Bonferroni over the 3 κ cells**). κ_low: supported if "certificate beats rollout"; refuted if "rollout reaches ... beyond the margin"; else inconclusive / trade-off. κ ≥ 1: "only where" refuted if "certificate beats rollout"; otherwise it stands, reported as "no advantage detected" with the MDD, never as equivalence | Clause 4 at κ_low; "only where" clause at κ ≥ 1 (2.3) |
+| Q4 | Secondary and exploratory: bound quality, window length, transfer, cross-day harm | descriptive (secondary: constant ε vs split conformal vs ACI; W = 3d; censoring rule (a); α = 0.05. Exploratory: secondary sites, cross-day metrics) | — | ACI err rate and coverage on held-out vs split conformal and constant ε; fuel by bound type; Q1-Q3 estimators at W = 3d | Same estimators, 95% intervals, no confirmatory decision. Labelled secondary or exploratory in every table | Not a refutation target |
 
 ### 2.3 Refutation criteria (verbatim from the approved question, `.lab/QUESTION.md`) and their operational form
 Verbatim: "it is refuted if the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α, if any held-out day whose realised errors stay inside the issued bounds shows an avoidable shortfall, if neither certified inner policy's held-out fuel is below load-following's, or if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1; the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more fuel beyond the same margin."
 
 Margin placeholder: **the margin in the fourth clause and in the "only where" clause is m = [PLACEHOLDER m: author decision at G1, Open decision 3; not yet fixed]**. It is filled only by the
-author's decision at G1 (Open decision 3) and is identical in both clauses ("the same margin").
+author's decision at G1 (Open decision 3; recommended 5% of mean LF fuel in the κ cell and stage) and is identical in both
+clauses ("the same margin").
 
 | Clause (verbatim fragment) | Operational test (held-out stage; the evaluation stage applies the same rule and is reported at G2) |
 |---|---|
-| "the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α" | Per κ cell × {SAC, MPC}, primary certificate (window-level ACI, intersection rule, α = α_1): k = Σ_δ Y_δ over n usable held-out site-days; refuted if CP_lower(k, n; 0.95) > α. The approved 95% level is kept per cell (no Bonferroni); the family-wise false-refutation probability at the planning rates is reported from POWER.md |
+| "the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α" | Per κ cell × {SAC, MPC}, primary certificate (window-level ACI, intersection rule, α = 0.10, primary sites): k = Σ_δ Y_δ over n usable held-out site-days; refuted if the raw CP_lower(k, n; 0.95) > α (at n = 303: k ≥ 40; POWER.md §2.1). The approved 95% level is kept per cell (no correction); disclosed family-wise false-refutation probability at the boundary p = α, per inner-policy class over 3 κ cells: ≤ 0.1294 (α 0.10, n 303) and ≤ 0.1062 (α 0.05, n 592) (union bound, POWER.md §2.5 and Appendix). Secondary: the same at α = 0.05 on the 8-site pool (SAC) |
 | "if any held-out day whose realised errors stay inside the issued bounds shows an avoidable shortfall" | Every certified arm (all bound types, both α, all κ, d, inner policies including the stress policies of 4.1): refuted if any held-out site-day has S_δ ≤ q^used_δ and A_δ > τ_A. Days bypassed by rule R5 (F all day) are covered trivially |
-| "if neither certified inner policy's held-out fuel is below load-following's" | Per κ cell: refuted if, for both SAC (pooled over d) and MPC (d = 3), the Bonferroni one-sided lower bound of Δ^LF > 0 (Q2 row) |
-| "if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1" | At κ_low: refuted if upper bound of Δr ≤ 0 and lower bound of ΔF > m (one-sided 95%) |
-| "the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more fuel beyond the same margin" | At κ = 1.0 or κ = 1.2: refuted if lower bound of Δr > 0 and upper bound of ΔF < m (one-sided Bonferroni 97.5%) |
+| "if neither certified inner policy's held-out fuel is below load-following's" | Per κ cell: refuted if neither SAC (pooled over d) nor MPC (d = 3) is Holm-significantly below LF (Q2 row; POWER.md §4) |
+| "if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1" | At κ_low: refuted if the rollout shield's observed avoidable-shortfall day count ≤ the certificate's and the one-sided (1 − 0.05/3) upper bound of (F^roll − F^cert) < −m |
+| "the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more fuel beyond the same margin" | At κ = 1.0 or κ = 1.2: refuted if the certificate has significantly fewer avoidable-shortfall days (lower bound of Δr > 0) and the upper bound of (F^cert − F^roll) < m, both one-sided at 1 − 0.05/3 |
 
 ### 2.4 Predictions per κ cell (H_cert / H_roll / H_κ; every cell is sampled, section 4)
 | κ cell | H_κ (lab) | H_cert-global | H_roll-global | Why (INFERENCE) |
@@ -127,6 +131,8 @@ author's decision at G1 (Open decision 3) and is identical in both clauses ("the
 | 1.0 | as 1.2 | certificate beats rollout | as 1.2 | as 1.2, marginally |
 | κ_low < 1 | certificate beats rollout: Δr > 0 (rollout has avoidable-shortfall days, its rate above α even after c is tuned), ΔF within m | certificate beats rollout | rollout reaches the rate with less fuel | a deficit run longer than W steps (guaranteed on a typical calibration day by the κ_low rule) drains the battery after the window has passed; F started earlier would have saved it |
 | all | Q1: Y rate ≤ α; Q2: certified SAC or MPC below LF | — | — | ACI targets err rate α and Y ≤ err; MPC is the positive control for G |
+Note: POWER.md's arithmetic uses κ = 0.8 for the κ < 1 cell and calendar days; it does not depend on the κ value, and the 12:00
+operating day changes each site's held-out count by at most one day.
 
 ## 3. System, data and materials
 **Software** (MEASURED in `results/pilot/sac_timing.md:7-8` unless noted): Python 3.13.18; torch 2.15.0+cu132 (CPU only, CUDA
@@ -169,11 +175,11 @@ untouched until G2; runs once." The clock fix only adds hours to rows before 202
 V4). `heldout/` holds only its README until G2; held-out processing writes there after G2 only.
 **Continuous operation.** Each site is simulated continuously over maximal runs of consecutive usable operating days, SoC carried
 across days; a run starts at s0 = 0.6 of capacity with the generator off (ASSUMED: mid-band), and an unusable day ends a run.
-**Seeds.** SAC seeds 101-105 per (κ, d) cell; reserve seeds 106, 107 (crash replacement only, 5.6); stress random policy seed 21;
+**Seeds.** SAC seeds 101-110 per (κ, d) cell (10 seeds, POWER.md §6); reserve seeds 111, 112 (crash replacement only, 5.6); stress random policy seed 21;
 forecaster `random_state` 0; SAC training day sampler seeded by the SAC seed; bootstrap seed 20261224; run-order seed 1224.
 
 **Disclosures (required by the Director's brief; verbatim facts with source):**
-- The P0 data check read all dates, counts only, before the held-out rule: `.lab/ALERTS.md`, line "AMBER 2026-12-24 simulation-engineer logger clock jump (2024-03-11) uncorrected in the P0 data check; its hour-of-day statements are approximate results/datacheck/DATACHECK.md:16".
+- The P0 data check read all dates, counts only, before the held-out rule: `.lab/ALERTS.md`, line "AMBER 2026-12-24 research-director P0 data check (2026-12-24, before the held-out rule was set at G0) computed site summaries over all dates incl. >= 2024-09-01 (counts, completeness, zero-load shares, maxima; no model fit); disclose in PROTOCOL experiments/data_check.py:14".
 - Site-selection thresholds were set after seeing development data: `results/pilot/data_prep.md:182-183` "These thresholds were chosen in this pilot AFTER inspecting development data, so PROTOCOL.md must adopt or change them openly." This protocol adopts them unchanged. The pilot also read the dates that are now the evaluation split (June-August 2024); those dates are development data, but the site set, the reconstruction thresholds of V7 and the censoring rule were chosen with them in view.
 
 ## 4. Design and sample size
@@ -187,21 +193,26 @@ forecaster `random_state` 0; SAC training day sampler seeded by the SAC seed; bo
 - **d** ∈ {3, 6} steps (15, 30 min). Charter cut 1 (d 3 → 2 levels) applied. Both are whole 15-min MPC steps (`results/pilot/sac_timing.md:83`).
 - **Bound type** ∈ {constant ε (predecessor form), hour-varying split conformal, hour-varying window-level ACI (primary)}; all three
   use the same score family and the same reliance set; levels fitted on calibration days (5.0 below).
-- **α** ∈ {α_1 (primary, confirmatory), α_2 (secondary)}: Open decision 2 (recommended 0.05 and 0.10).
-- **Inner policies**: SAC (5 seeds per κ × d, trained unshielded, pooled across primary sites); CE-MPC (d = 3 only, section 8);
+- **α** ∈ {0.10 (primary, confirmatory, primary sites), 0.05 (secondary; confirmatory-grade test on the 8-site pool,
+  SAC class)}: Open decision 2 (recommended set). ACI γ = 0.05 at α = 0.10 and γ = 0.02 at α = 0.05 (POWER.md §3).
+- **Inner policies**: SAC (10 seeds per κ × d, POWER.md §6; trained unshielded, pooled across primary sites); CE-MPC (d = 3 only, section 8);
   load-following LF and cycle charging CC (baselines, unshielded); stress policies "never-on" and "random" (seed 21) under the
   primary certificate at d = 6 (clause 2 only, no training).
 - **Shields**: none; certificate (R*, C) with bound type × α (6 arms); rollout shield W = d + 1 (primary) and W = 3d (sensitivity),
   c tuned per α (4 arms); predecessor forecast-free full-window shield (reference only, c = 1).
-- **Arms run** (per κ, d unless stated): SAC × {none, 6 certificate, 4 rollout, 1 reference} = 12 arms × 5 seeds; LF; CC; F;
-  MPC (d = 3) × {none (evaluation stage only), primary certificate}; stress × primary certificate (d = 6).
-- **Sites and stages**: primary sites, evaluation and held-out stages; secondary sites exploratory, non-MPC arms only, run last and
-  only within budget (section 8).
+- **Arms run** (per κ, d unless stated): SAC with **10 seeds** (101-110) × {none, certificate ACI α 0.10, certificate ACI α 0.05,
+  rollout W = d + 1 at α 0.10} (the confirmatory arms); SAC with seeds 101-105 × {constant ε × 2 α, split conformal × 2 α, rollout
+  W = d + 1 at α 0.05, W = 3d × 2 α, reference full-window shield} (secondary arms; 5 seeds to fit the budget); LF; CC; F;
+  MPC (d = 3) × {none (evaluation stage only), certificate ACI α 0.10}; stress × certificate ACI α 0.10 (d = 6).
+- **Sites and stages**: primary sites S06, S08, S12, S15, evaluation and held-out stages (all arms). 8-site pool for the α = 0.05
+  secondary Q1 test: the 4 primary sites plus S07, S09, S10, S13 (S11 has no held-out day, POWER.md §1, and is not run); on the
+  4 added sites only SAC × certificate ACI α 0.05 (10 seeds), LF and F are run (no MPC: budget). Other secondary-site analyses are
+  exploratory.
 
 ### 4.2 Discriminating design
 | Contrast | Hypothesis predicts | Competing hypothesis predicts | Cells that test it |
 |---|---|---|---|
-| Certificate vs rollout, undersized generator | H_κ, H_cert: Δr > 0 (rollout has avoidable-shortfall days on deficit runs longer than W), ΔF < m | H_roll: Δr ≤ 0 and rollout cheaper by > m | κ_low × d {3, 6} × SAC 5 seeds, primary certificate vs rollout W = d + 1, held-out (clause 4) |
+| Certificate vs rollout, undersized generator | H_κ, H_cert: Δr > 0 (rollout has avoidable-shortfall days on deficit runs longer than W), ΔF < m | H_roll: Δr ≤ 0 and rollout cheaper by > m | κ_low × d {3, 6} × SAC 10 seeds, primary certificate vs rollout W = d + 1, held-out (clause 4) |
 | Same, generator at or above peak | H_κ, H_roll: certificate does not beat rollout (Δr ≤ 0 or ΔF > m) | H_cert: certificate beats rollout | κ 1.0 and 1.2 × d {3, 6} × SAC (only-where clause) |
 | Window-length artefact | H_κ: Δr > 0 at κ_low persists at W = 3d (deficit run ≥ 19 steps by the κ_low rule) | Artefact: Δr vanishes at W = 3d | κ_low, W = 3d (secondary) |
 | Coverage on non-exchangeable real data | H_cov: Y rate ≤ α; zero covered-day shortfalls; ACI err rate near α on held-out | H_shift: rate > α, or a covered-day shortfall | all κ × {SAC, MPC}; all certified arms incl. stress policies (clauses 1, 2) |
@@ -221,18 +232,32 @@ Every cell named here is in the grid of 4.1 and in the budget of section 8.
 - **R4: off.** Justification: R4 clips the bound with the tail envelope to enforce A-D3 for the receding window
   (`theory/P1_P2_sketch.md:283-290`). With a fixed-end window no step is added to the window as t advances, so the A-D3 condition at
   "the window's newly added last step" has no step to apply to, and P2(b) for the intersection rule reduces to the sub-window
-  argument (u^eff non-increasing within a day, same terminal s_min) (INFERENCE by the protocol-architect, to be confirmed in writing
-  by the theory-lead and the derivation-checker before G1, check V6c). With no envelope, R4 is also undefined; turning it on would
+  argument (u^eff non-increasing within a day, same terminal s_min). **Confirmed by both**: theory-lead, `theory/P1_P2_sketch.md`
+  §7 (a), (b), (c) "CONFIRM"; derivation-checker, `theory/REVIEW_P1P2.md` "Third pass (V6c)", (a), (b), (c) "CONFIRM", conditional on
+  F1-F3 below being in this protocol (they are). With no envelope, R4 is also undefined; turning it on would
   require defining ū and widening the score to the whole day (`theory/REVIEW_P1P2.md:200-202`), which enlarges err days and so
   q_δ, at no safety gain (safety holds without R4, `theory/P1_P2_sketch.md:290-291`).
-- **Fallback design if V6c is not confirmed before G1:** receding 24 h window with the P2-T terminal R̄, rule R6, the wide tail term
+- **Fallback design (pre-specified; used only if F1 or F2 cannot be met by the implementation):** receding 24 h window with the P2-T terminal R̄, rule R6, the wide tail term
   over the whole day, and **R4 on**, so that P2(b) rests on no unenforced assumption. The choice is recorded in the G1 packet; no
   other part of this protocol changes.
 - **Rules kept**: R1 (reject a candidate whose window clips at s_max), R2 (de-duplicate, F tried last), R5 (q_δ = +∞ ⇒ bypass, F all
   day), tolerances tol_p = 1e-9 kW + TOL_S·η_d/dt, TOL_S = 1e-9 kWh (`theory/P1_P2_sketch.md:295`). Commitment condition C kept
   (predecessor two-part certificate (R*, C)). **New rule R7** (protocol): if q_δ = −∞ (α_δ > 1), ACI bookkeeping keeps err_δ = 1 as
-  Lemma 4.1 needs, and the shield uses q^used_δ = 0 (bound = point forecast); clause 2 uses q^used. Flagged for theory-lead
-  confirmation (V6c).
+  Lemma 4.1 needs, and the shield uses q^used_δ = 0 (bound = point forecast); clause 2 uses q^used. Confirmed (V6c (c), both
+  reviewers), with the reporting condition of 5.1: the ACI err rate and the issued-bound miss rate 1{S_δ > q^used_δ} are reported
+  as separate quantities, and R5 and R7 days are counted.
+- **D4 tolerance rule** (needed: the checker's independent test found 0 power failures in 19,886 feasible cases with it and 1,305
+  with the old 1e-9 kW tolerance, `theory/REVIEW_P1P2.md` "Third pass", test 2): power-test tolerance
+  **tol_p = 1e-9 kW + TOL_S·η_d/dt**, TOL_S = 1e-9 kWh; checked by V18.
+- **Assumptions and rule added from the V6c reviews** (`theory/P1_P2_sketch.md` §7 (a); `theory/REVIEW_P1P2.md` "Third pass"):
+  - **F1 (no latency, aligned clock):** the vintage issued at ds is usable at the first step of day δ, and every issue time is on
+    the same local clock as ds (after the clock fix; no DST or time-zone offset). Code assertion: issue time ≤ first use (V21).
+  - **F2 (horizon):** each vintage provides forecasts for every lead in [τ_v, de); a missing lead is a vintage failure, never a
+    tail (V21).
+  - **F3 rule (late or missing day-start vintage):** on steps of day δ before a vintage covering [t, de) is usable, the shield
+    applies F (the controller then equals F0_δ and nothing relies on a tail). Reason: a latency of ℓ steps would otherwise leave ℓ
+    steps uncovered and a missing 12:00 vintage 72 (until 18:00) (checker's clock combinatorics). With F3, F1 costs only fuel if
+    violated. F3 days are counted and reported (5.1, section 9); they are not excluded.
 
 ### 4.4 Calibration versus evaluation (everything fitted, on calibration days only)
 - **Forecaster** (telemetry-only; primary and only dispatch forecaster): per site, scikit-learn `HistGradientBoostingRegressor`
@@ -249,13 +274,19 @@ Every cell named here is in the grid of 4.1 and in the budget of section 8.
   conformal**: the same quantile of the σ-scaled calibration scores, fixed. **ACI**: q_δ = Q̃_δ(1 − α_δ), Q̃ = empirical quantile of
   all past scores (calibration out-of-fold scores, then every day already run), +∞ above 1 and −∞ below 0; α_{δ+1} = α_δ + γ(α −
   err_δ); one ACI state per site and α, shared by every κ, d and policy; starts on the first evaluation day and runs through the
-  evaluation and held-out stages; γ, α_1 (initial α_δ) and any reset at the held-out start **per POWER.md**.
+  evaluation and held-out stages. **γ = 0.05 for α = 0.10 and γ = 0.02 for α = 0.05; ACI initial level α₁ = α on the first scored
+  development day; no reset at the held-out start** (POWER.md §3: both γ below α/(1−α), synthetic q = +∞ share ≤ 0.0084). α_{d1} (the level on
+  the first held-out day, known before the block opens) is recorded per site, and the deterministic block bound
+  α + (α_{d1} + γ)/(nγ) and the all-days Prop. 4.1 bound are reported beside the CP result. Theory follow-up (not a protocol
+  change; statistician's open issue 1, POWER.md §3 last sentence): the theory-lead checks this observed-α_{d1} form of the block
+  bound (the sketch's identity with Lemma 4.1 applied only to α_{d2+1}) before G2; until then the paper quotes the worst-case form.
 - **Rollout shield**: per site, r_up = largest 5-min rise of x and N_max = largest x on usable calibration days; worst case
   ub_i = min(N_max, n_{t−1} + (i+1)·c·r_up), i = 0..W−1, n_{t−1} the last measured net load. Candidate ladder as the certificate's;
   a candidate is admitted iff the F-rollout from its next state over W steps has no shortfall in excess of F applied now
   (avoidable form, the same meter as A; Nekoei's "constant" scenario is dropped as dominated, `results/pilot/nekoei_shield_notes.md:63`).
-  **c** per (κ, d, W, α): the smallest c in {0.5, 0.75, 1, 1.5, 2, 3} whose calibration Y rate (SAC 5 seeds, union) on the last
-  61 calibration operating days (2024-04-01 12:00 to 2024-06-01 12:00) is ≤ α; if none, c = 3 and this is reported. Reason: "calibrated
+  **c** per (κ, d, W, α): the smallest c in {0.5, 0.75, 1, 1.5, 2, 3} whose calibration Y rate (SAC seeds 101-105, union) on the
+  last 31 calibration operating days (2024-05-01 12:00 to 2024-06-01 12:00) is ≤ α (budget, section 8); the selected c is used for
+  all 10 seeds; if none, c = 3 and this is reported. Reason: "calibrated
   on the same days" with the same target as the certificate; the smallest qualifying c is the least conservative (cheapest).
   The rollout tuning uses in-sample SAC policies (they trained on these days); stated as a limitation.
 - **SAC**: SB3 SAC, MLP [128, 128], batch 256, train_freq 4, gradient_steps 1, learning_rate 3e-4, buffer 1e6, γ 0.995,
@@ -275,48 +306,85 @@ Every cell named here is in the grid of 4.1 and in the budget of section 8.
 - Counted fitted quantities per site: forecaster, 96 σ values, 2 constant-ε and 2 split-conformal levels, N_L, N_net, r_up, N_max;
   per design: κ_low (1), c (one per κ, d, W, α = 24), SAC weights. The certificate itself has no free parameter beyond α.
 
-### 4.5 Sample size (per `analysis/POWER.md`, signed by the statistician)
-Held-out and evaluation site-days per cell are fixed by the calendar and the exclusion rules, not chosen: every κ and d cell uses
-the same usable site-days. POWER.md must give, before G1:
-1. n usable site-days per cell and stage (projected from development usable shares) and whether n is enough for the CP rule at α_1
-   and α_2: power to support at planning rates below α, power to refute at rates above α, and the inconclusive band;
-2. the family-wise false-refutation probability of the six clause-1 tests at the approved 95% level;
-3. **γ** and **α_1** for ACI (and whether α_δ is reset at the held-out start), with the block bound (1 + 2γ)/(nγ) at the planned n;
-4. the dependence handling of 5.2 (block length; effective-n rule) and its effect on the decisions;
-5. the minimum detectable Δ^LF and ΔF at the Bonferroni levels used, compared with the margin m of Open decision 3;
-6. the power of the Δr test at κ_low under the H_κ planning rates.
-If POWER.md shows held-out n below what the CP rule needs at α_1, the held-out set is NOT thinned or extended after the fact; the
-protocol records the expected inconclusive probability instead (charter: never cut held-out size below the power calculation).
+### 4.5 Sample size (from `analysis/POWER.md`, signed by the statistician with conditions, POWER.md:205-206)
+Site-days per cell are fixed by the calendar and the exclusion rules, not chosen; every κ and d cell uses the same site-days.
+- **n per cell** (POWER.md §1; projected = held-out calendar days × development usable share, ASSUMED transfer): primary 4 sites
+  382 calendar, **about 303 usable** held-out site-days; 8-site pool (primary + S07, S09, S10, S13) 765 calendar, **about 592
+  usable**. S11 ends 2024-06-30 and has no held-out day. Per-site block length about 76 usable days.
+- **Q1 operating characteristics** (POWER.md §2.1-2.4): at n = 303 the raw rule supports iff k ≤ 21 and refutes iff k ≥ 40 (α 0.10)
+  and k ≤ 8 / k ≥ 23 (α 0.05). With the effective-n rule (φ = 0.3, DEFF 1.84, n_eff 164.5): **α = 0.10 on the primary sites is
+  answerable**: support iff raw k ≤ 18, P(refute | 2α) = 0.972, P(support | α/4) = 0.991, P(support | α/2) = 0.688. **α = 0.05 on the
+  primary sites is weak**: P(refute | 2α) = 0.778 (< 0.8), P(support | α/2) = 0.407; on the 8-site pool (n_eff 321.7) P(refute | 2α)
+  = 0.952, P(support | α/2) = 0.712, support iff raw k ≤ 17. Hence the α set and pool of Open decision 2.
+- **Dependence** (POWER.md §2.3): DEFF = 1 + 2Σ_{k<m}(1 − k/m)φ^k with sites fixed (ρ = 0); planning φ = 0.3 → DEFF 1.84 (1.22 /
+  1.49 / 2.95 at φ = 0.1 / 0.2 / 0.5). Monte Carlo: raw CP P(support) at the boundary p = α = 0.05 is 0.087 at φ = 0.3 (anti-
+  conservative), adjusted 0.029; at φ = 0.5 adjusted 0.068 (the φ = 0.3 adjustment under-covers there, a stated limitation).
+- **ACI** (POWER.md §3): γ = 0.02 (α 0.05), 0.05 (α 0.10); ACI initial level α₁ = α; no reset. Observed-α_{d1} block slack at n = 76 with α_{d1} ≈ α:
+  about 0.046 and 0.039 (worst case 0.684 and 0.289). Q1 rests on the CP test, not on this bound.
+- **Q2** (POWER.md §4): MDD at power 0.8, Holm first step a = 0.05/6, n = 303, φ_fuel = 0.3, central cv_d 0.10: CE-MPC 2.52% of LF
+  fuel; SAC 10 seeds (cv_seed 0.05) 5.70%; SAC 5 seeds 7.66%. SAC's MDD is set by seeds, not days, hence **10 seeds** (POWER.md §6).
+  All fuel SDs are BORROWED from the predecessor synthetic plant (POWER.md §4).
+- **Q3** (POWER.md §5): MDD in avoidable-shortfall-day rate at one-sided 0.05/3, n = 303: 0.026 (p01 = 0), 0.038 (p01 0.005), 0.044
+  (p01 0.01); at least 6 discordant days needed with p01 = 0. Smallest fuel margin establishable with power 0.8 when the true
+  difference is 0 (S = 10, cv_d 0.10, φ 0.3): 2.36% / 2.98% / 7.86% of LF fuel for cv_c = 0.005 / 0.02 / 0.08; power at M = 1 / 2
+  / 5 / 10% (cv_c 0.02): 0.129 / 0.446 / 0.998 / 1.000.
+- **Pre-G1 variance re-estimate** (POWER.md §4, "Re-estimate before G1"): if the Renewvia plant exists in time, LF and LF +
+  certificate (a G1-candidate bound) are run on calibration days of the 4 primary sites at each κ; the LF mean per site, the SD and
+  lag-1 autocorrelation of the daily paired difference (and, if a development SAC run exists, a rough cv_seed from 3 seeds) replace
+  the borrowed values and `analysis/power.py` is re-run before the protocol commit. If that is not possible before G1, the borrowed
+  values stand and the G1 packet says so. Calibration days only: these runs are pilots and never scored.
+- No optional stopping: if precision falls short, the result is reported as inconclusive, never re-run with more days or seeds
+  (POWER.md §7). The held-out set is not thinned or extended.
 
 ### 4.6 Randomisation and blocking
-Outcomes are deterministic given seeds, so order affects only wall time. The 30 SAC training jobs run first, in the order
+Outcomes are deterministic given seeds, so order affects only wall time. The 60 SAC training jobs (3 κ × 2 d × 10 seeds) run first, in the order
 `numpy.random.default_rng(1224).permutation`, on 2 single-thread workers with no other jobs; evaluation jobs follow, permuted with
 the same generator; MPC jobs run interleaved with SAC evaluation on the second worker. Site-days are blocks: every arm sees the
 same site-days; all contrasts are paired by site-day.
 
 ## 5. Analysis plan
-**5.0 Units.** Unit of analysis = usable site-day of a primary site. SAC runs within a κ cell are 10 policies (5 seeds × 2 d);
-policies are a second resampling unit.
+**5.0 Units.** Unit of analysis = usable site-day (sites fixed, not sampled; inference conditional on these sites, stratified by
+site; POWER.md §0). SAC runs within a κ cell are 20 policies (10 seeds × 2 d); the site-day outcome is averaged over d and seeds for
+mean contrasts, and seeds are the second resampling unit.
 **5.1 Q1.** Per κ × {SAC, MPC}, primary certificate, each stage: k = Σ Y_δ, n = usable site-days; one-sided 95% Clopper-Pearson
-bounds (exact beta quantiles); three-way rule exactly as charter condition 2 (verbatim): **PROTOCOL fixes in numbers, before any scored result:** the fuel margin; the α levels; the avoidable-shortfall definition (whole day, against the fallback); a three-way decision rule (supported if the CP upper bound ≤ α, refuted if the CP lower bound > α, otherwise inconclusive, in which case the paper does not claim "≤ α"); held-out size sized for both support and refutation power (statistician); how day-to-day dependence is handled (by site or block, or stated as a limitation); the test behind "fuel below load-following".. Inconclusive ⇒ the paper does not
-claim "≤ α". Clause 2: the count of covered site-days with A_δ > τ_A over every certified arm, with every case listed (site, day,
+bounds (exact beta quantiles); three-way rule exactly as charter condition 2 (verbatim): **PROTOCOL fixes in numbers, before any scored result:** the fuel margin; the α levels; the avoidable-shortfall definition (whole day, against the fallback); a three-way decision rule (supported if the CP upper bound ≤ α, refuted if the CP lower bound > α, otherwise inconclusive, in which case the paper does not claim "≤ α"); held-out size sized for both support and refutation power (statistician); how day-to-day dependence is handled (by site or block, or stated as a limitation); the test behind "fuel below load-following". Operational form (POWER.md §2.3 recommendation (i)-(iii)): **refuted** if the raw one-sided 95% CP lower
+bound > α (exactly as approved; dependence only makes refutation easier); **supported** if the effective-n CP upper bound ≤ α,
+the CP rule applied to (k/DEFF, n/DEFF) with DEFF = DEFF(m, 0, max(0.3, φ̂_dev)), where φ̂_dev is the pooled within-site lag-1
+autocorrelation of err_δ on the evaluation-stage (development) days, computed before G2 (rule fixed now); otherwise
+**inconclusive** (the paper does not claim "≤ α"). The raw CP upper bound is reported beside it. Per-site counts k_s/n_s and a
+leave-one-site-out decision are reported; a decision that flips when one site is dropped is flagged. Confirmatory: α = 0.10,
+primary sites; secondary: α = 0.05, 8-site pool, SAC class. Clause 2: the count of covered site-days with A_δ > τ_A over every certified arm, with every case listed (site, day,
 arm, step, trace saved). Secondary (descriptive): per-run rates with CP intervals; the policy-free err rate with CP interval; the
-ACI all-days bound of Prop. 4.1 and the block bound on the held-out block; the same rule for constant ε, split conformal and α_2
-(labelled secondary); censoring rule (a) sensitivity (5.6).
-**5.2 Day dependence** (charter condition 2). CP assumes independent days; held-out days are consecutive. Handling: (i) the
-primary CP decision as the approved question states; (ii) a dependence sensitivity: the same rule with n and k replaced by the
-effective counts n_eff = n·(1 − ρ̂)/(1 + ρ̂), k_eff = k·n_eff/n, ρ̂ = pooled within-site lag-1 autocorrelation of Y (floored at 0),
-or the rule POWER.md specifies; **the paper reports the weaker of the two decisions** (e.g. "supported" becomes "inconclusive" if
-the sensitivity is inconclusive). All mean contrasts use a stratified moving-block bootstrap: within each site, 7-day blocks of
-consecutive site-days resampled with replacement (block length per POWER.md if it sets another), 10,000 replicates, seed 20261224,
-the same block indices for every arm in a replicate; for SAC, the 10 policies are resampled independently in each replicate
-(two-way). Percentile intervals. With 4 sites, site-level clustering is not resampled (too few clusters): stated as a limitation.
-**5.3 Q2.** Per κ × {SAC, MPC}: mean Δ^LF with the bootstrap of 5.2; Bonferroni over the 3 κ cells (one-sided 98.33%). Decision
-as in the Q2 row. Classifier per κ (descriptive): "certificate costly" if unshielded π is below LF (upper bound < 0) and certified
+ACI all-days bound of Prop. 4.1 and the block bound on the held-out block (with the recorded α_{d1}); the same rule for constant ε,
+split conformal and α = 0.05 on the primary sites (labelled secondary); censoring rule (a) sensitivity (5.6). **R7 reporting
+condition** (V6c (c)): the ACI err rate and the issued-bound miss rate 1{S_δ > q^used_δ} are reported as separate quantities; the
+counts of R5, R7 and F3 days are reported per site, stage and α.
+**5.2 Day dependence** (charter condition 2; POWER.md §2.3). CP assumes independent days; held-out days are consecutive and
+SoC is carried across days. Handling: the effective-n "supported" rule of 5.1 (design effect from the serial correlation; sites
+fixed, so ρ = 0), raw CP for "refuted", and the leave-one-site-out check. All mean contrasts use the two-way bootstrap of POWER.md
+§4: SAC seeds resampled with replacement × circular moving-block bootstrap of site-days within each site (sites as strata), block
+7 days, 10,000 resamples, seed 20261224, the same day indices for every arm in a resample; one-sided p = (1 + #{D* ≥ 0})/(B + 1).
+Beside it: a paired t on site-day differences (MPC; df = n − 1) and a t on per-seed means (SAC; df = S − 1); a disagreement is
+reported, the bootstrap decision stands. With 4 sites, a site-level (cluster) bootstrap is not usable and no claim is made about a
+population of sites (stated as a limitation).
+**5.3 Q2.** Per κ × {SAC, MPC}: mean Δ^LF (L/day and % of mean LF fuel; SAC site-day value averaged over seeds and d) with the
+bootstrap of 5.2; one-sided H1 mean Δ^LF < 0; **Holm over the 6 tests** (2 inner policies × 3 κ cells), familywise 0.05 (POWER.md
+§4). Decision as in the Q2 row; Holm-adjusted p-values and unadjusted 95% intervals reported. Classifier per κ (descriptive): "certificate costly" if unshielded π is below LF (upper bound < 0) and certified
 π is not (lower bound > 0); "policy poor" if unshielded SAC is not below LF (lower bound ≥ 0) while certified MPC is below LF;
 otherwise "unclassified". G per inner policy where defined (2.1). MPC unshielded exists on the evaluation stage only.
-**5.4 Q3.** Δr and ΔF per κ, SAC pooled over d, primary certificate vs rollout W = d + 1 (c for α_1); bootstrap of 5.2; levels as
-the Q3 row (κ_low 95% one-sided; κ ≥ 1 Bonferroni 97.5% one-sided). Secondary: W = 3d; α_2; the reference full-window shield;
+**5.4 Q3.** Δr and ΔF per κ, SAC (10 seeds) pooled over d, certificate ACI α 0.10 vs rollout W = d + 1 (c for α 0.10); bootstrap of
+5.2, with the exact one-sided McNemar per seed reported beside it (POWER.md §5); **Bonferroni over the 3 κ cells** (one-sided bounds
+at 1 − 0.05/3); the AS and fuel conditions inside one decision are an intersection (no further correction). Decision table
+(verbatim, `analysis/POWER.md` §5, with κ = 0.8 read as κ_low and M as the margin m):
+| cell | outcome | condition |
+|---|---|---|
+| κ = 0.8 | **supported** (certificate beats rollout) | AS better AND UB(F_cert − F_roll) < M |
+| κ = 0.8 | **refuted** | rollout's observed AS count <= certificate's AND UB(F_roll − F_cert) < −M |
+| κ = 0.8 | inconclusive / trade-off | anything else (incl. AS better but fuel cost >= M; reported as a price) |
+| κ = 1.0, 1.2 | **"only where" refuted** | AS better AND UB(F_cert − F_roll) < M |
+| κ = 1.0, 1.2 | "only where" stands | otherwise; reported as "no advantage detected" with the MDD, never as equivalence |
+
+CE-MPC Q3 contrasts: secondary, 95%. Secondary: W = 3d; α = 0.05; the reference full-window shield;
 rollout and certificate rates against α with CP intervals; the Nekoei short-window metric for every arm (to show the property
 mismatch). If a rate is 0 in both arms of a cell, Δr = 0 exactly and its bounds are 0 (the rules then turn on ΔF only).
 **5.5 Q4** (secondary/exploratory, labelled): bound types (err rate by month, coverage per step and per window, fuel); W = 3d;
@@ -326,8 +394,8 @@ secondary sites; cross-day harm; generator starts; interventions; compute time p
   both load and PV), censoring rule (b) (drop a day with > 6 h of outage; impute ≤ 6 h), the straddling boundary days. Never by
   outcome. Sensitivity: censoring rule (a) (drop a day with > 1 h of outage) on the held-out Q1 and Q2 decisions, reported.
 - A primary site keeps its role whatever its held-out usable-day count; counts are reported per site.
-- SAC training crash (exception, NaN): rerun once with the same seed; then reserve seed 106, then 107; every failure listed. A policy
-  that trains but performs badly is never replaced. Fewer than 4 valid policies in a (κ, d) cell: that cell is "insufficient".
+- SAC training crash (exception, NaN): rerun once with the same seed; then reserve seed 111, then 112; every failure listed. A policy
+  that trains but performs badly is never replaced. Fewer than 8 valid policies of 10 in a (κ, d) cell: that cell is "insufficient".
 - Simulation exception: rerun once; a deterministic repeat is a bug: stop, raise AMBER, fix, record a dated deviation, rerun the
   whole affected arm in every cell and stage already run.
 - **Counterexample versus bug** (predecessor F8): a covered-day shortfall is a result. If a code fault is later found behind it,
@@ -359,8 +427,10 @@ Development data only (calibration days unless stated).
   (a) sound cases (P1i_sound, P2_reissue intersection, REV_D2/R5 cases, REV_D6 where applicable): 0 days with A > τ_A;
   (b) expected failures (P1i_EF_outside_bound, P2_EF_latest_only_cover, P1ii_EF_per_step_bounds): each breaks at least 1 case, and the
       break counts equal the script's within ±10%; (c) **fixed-end window**: P2(b) intersection under the 4.3 design, 0 forced steps
-      after the first admission on covered days (up to tol_p) on 800 synthetic episodes with upward revisions, plus written
-      confirmation by the theory-lead and derivation-checker that A-D3 is vacuous there and that R7 keeps P1(ii); (d) the real shield
+      after the first admission on covered days (up to tol_p) on 800 synthetic episodes with upward revisions (theory
+      script result to reproduce: intersection 0 days with A > τ, 0 forced steps; `theory/P1_P2_sketch.md` §7, `V6c_fixed_end_window`),
+      and the R7 cases `V6c_R7`, `V6c_R7_stress` (0 clause-2 violations, 0 shortfall days without err); written confirmation that
+      A-D3 is vacuous and R7 keeps P1(ii): **given by both** (theory-lead §7; derivation-checker "Third pass (V6c)"); (d) the real shield
       and the script's shield give identical admitted actions on 10,000 random states (0 mismatches) and R* within 1e-9 kWh;
       (e) R* monotone in each ε_k (0 violations on 3,000 pairs).
 - **V7 reconstruction** (thresholds set now with the pilot values in view, see disclosures; a quality floor, not a test): on the
@@ -385,10 +455,17 @@ Development data only (calibration days unless stated).
   day (A = 0, err = 0); R7 days have err = 1.
 - **V16 SAC determinism**: two 1e5-step trainings with the same seed give identical evaluation fuel on 5 calibration days (|Δ| ≤ 1e-9 L).
 - **V17 fuel adjustment**: F_δ = fuel + 0.26316 × (s_ds − s_de) to 1e-9 L on 10 site-days.
-- **V18 tolerance budget**: P·((tol_p + 1e-9)·dt + 1e-9·η_d) < τ_A at the frozen dt and P (arithmetic assert).
+- **V18 tolerance budget and D4 rule**: the shield's power-test tolerance equals tol_p = 1e-9 kW + TOL_S·η_d/dt exactly (code
+  assert); P·((tol_p + 1e-9)·dt + 1e-9·η_d) < τ_A at the frozen dt and P (arithmetic assert); F from R* − TOL_S passes the power
+  test in ≥ 10,000 random feasible states (0 failures; the checker's test: 0/19,886 with the rule, 1,305 with 1e-9 kW).
 - **V19 score**: S_δ computed from the shield's logs and independently from vintages and x agree within 1e-9 on every day.
 - **V20 timing re-projection**: SAC, shielded-evaluation and MPC rates measured on calibration days; the section 8 projection is
   recomputed with them before any scored run.
+- **V21 vintage timing and horizon (F1-F3)**: (a) every vintage's issue time is ≤ its first use and is on the same corrected local
+  clock as ds (assert over all calibration and evaluation days: 0 violations); (b) every vintage has a forecast for every lead in
+  [τ_v, de) (0 missing leads, else the vintage is marked failed); (c) clock combinatorics as the checker's test 3: with the frozen
+  schedule, 0 certificate steps lack a covering vintage; with an injected latency of ℓ = 3 steps, exactly 3 steps are uncovered
+  and F3 applies F on exactly those steps; with the 12:00 vintage removed, F3 applies F on the 72 steps until 18:00 (exact counts).
 Not validated, stated as limitations: timestep convergence; sub-5-min peaks; reconstruction error on truly curtailed intervals
 (unmeasurable, `results/pilot/data_prep.md:176-177`); any comparison with a real site's dispatch or with HOMER.
 
@@ -405,8 +482,10 @@ Not validated, stated as limitations: timestep convergence; sub-5-min peaks; rec
 - **Construct.** A_δ measures load a full-generator fallback would have served, not SAIDI-type reliability. The rollout comparator is
   re-implemented on a 5-min plant with a window W that differs from Nekoei's 9 minutes (Open decision 1); both safety metrics are
   reported so the property mismatch is visible. Y uses a union over policies (conservative for support).
-- **Conclusion.** Consecutive days (5.2); 5 seeds; same policies in both stages; multiplicity handled by Bonferroni within the Q2
-  and Q3 families and reported family-wise rates for Q1; the ACI theorem is vacuous on the held-out block unless γ is large
+- **Conclusion.** Consecutive days (5.2; the φ = 0.3 adjustment under-covers if φ = 0.5, POWER.md §2.3); 10 seeds (5 in secondary
+  arms); same policies in both stages; fuel variances BORROWED from a synthetic plant unless re-estimated before G1 (4.5);
+  multiplicity handled by Holm (Q2) and Bonferroni (Q3) and disclosed family-wise rates for Q1 (2.3); α = 0.05 is weak on the primary
+  sites (P(refute | 2α) = 0.778, POWER.md §2.4); the ACI theorem is vacuous on the held-out block unless γ is large
   (`theory/P1_P2_sketch.md:133-137`), so Q1 rests on the CP test, not on the theorem.
 - **What we will not be able to claim**: field performance; fuel for any real site; that undersized generators are common; "never"
   or per-day guarantees; that R* is a new formula (it generalises Hussain Eq. (13), `theory/hussain_compare.md:63-65`); time-varying or
@@ -417,22 +496,25 @@ Not validated, stated as limitations: timestep convergence; sub-5-min peaks; rec
 from MEASURED pilot rates, ±50% per `results/pilot/sac_timing.md:34`; re-projected by V20):
 | Item | Basis | Wall h |
 |---|---|---|
-| SAC training: 30 runs (3 κ × 2 d × 5 seeds), N = 5e5, train_freq 4, 2 workers | `sac_timing.md:45` (design B, 5 seeds, tf4, 5e5) | 6.4 |
-| CE-MPC: 1,860 MPC site-days × 46.6 s / 2 workers | 24 hourly solves × 1.94 s mean (`sac_timing.md:71`, 15min_24h gap 1e-2); days: evaluation June 2024 (30 operating days × 4 sites) × {none, certificate} × 3 κ = 720; held-out ≤ 95 operating days × 4 sites × certificate × 3 κ = 1,140 | 12.0 |
-| SAC/LF/CC/F/stress evaluation, both stages | 360 SAC runs per stage × ≤ 380 site-days × 288 steps at an ASSUMED 3,000 steps/s with policy inference (shielded env alone: 11,148 steps/s, `sac_timing.md:21`) | 3.6 |
-| Rollout c tuning | 360 runs × 244 site-days at the same rate | 1.2 |
+| SAC training: 60 runs (3 κ × 2 d × 10 seeds), N = 5e5, train_freq 4, 2 workers | `sac_timing.md:46` (design B, 10 seeds, tf4, 5e5) | 12.8 |
+| CE-MPC: 1,476 MPC site-days × 46.6 s / 2 workers | 24 hourly solves × 1.94 s mean (`sac_timing.md:71`, 15min_24h gap 1e-2); days: evaluation = first 14 operating days of June 2024 × 4 sites × {none, certificate} × 3 κ = 336; held-out ≤ 95 operating days × 4 sites × certificate × 3 κ = 1,140 | 9.6 |
+| SAC/LF/CC/F/stress evaluation, primary sites, both stages | 480 SAC runs per stage (4 arms × 60 policies + 8 arms × 30) × ≤ 380 site-days × 288 steps at an ASSUMED 3,000 steps/s with policy inference (shielded env alone: 11,148 steps/s, `sac_timing.md:21`) | 4.8 |
+| 8-site pool: S07, S09, S10, S13, both stages | 60 runs (certificate ACI α 0.05, 10 seeds × 3 κ × 2 d) at the same rate; LF, F | 0.6 |
+| Rollout c tuning | 360 runs (6 c × 2 W × 30 policies of seeds 101-105) × 124 site-days at the same rate | 0.6 |
 | Forecaster fit, vintages, validation suite | ASSUMED | 1.5 |
-| **Total** | | **24.7** |
+| **Total** | | **29.8** |
 **Cuts recorded** (sac_timing cut order, `results/pilot/sac_timing.md:96-100`, and charter checklist item 13): adopted (a) train
 unshielded, shield at deployment; (b) train_freq 4; (c) 15-min CE-MPC; (d) two parallel single-thread jobs; charter cut 1 (d at 2
-levels) and cut 2 (5 SAC seeds). Recorded reductions of the positive-control arm: CE-MPC on one bound and α (window-level ACI, α_1)
-and one d (d = 3); hourly re-solve instead of every 15 min; MPC evaluation stage on June 2024 only; unshielded MPC on the
-evaluation stage only. Not cut: α at 2 levels, 3 bound types, held-out size.
+levels). SAC seeds raised to 10 for the confirmatory arms (POWER.md §6); the secondary arms use seeds 101-105 only. Recorded
+reductions of the positive-control arm: CE-MPC on one bound and α (window-level ACI, α 0.10) and one d (d = 3), primary sites
+only; hourly re-solve instead of every 15 min; MPC evaluation stage on the first 14 operating days of June 2024; unshielded MPC
+on the evaluation stage only. Rollout c tuned on the last 31 calibration operating days. Not cut: α at 2 levels, 3 bound types,
+held-out size.
 **If V20 projects > 30 h**, cut in this order, each as a dated deviation confirmed by the statistician, before any scored run:
-(1) secondary sites dropped; (2) α 2 → 1 for SAC arms (keep α_1); (3) bound types 3 → 2 (drop split conformal; keep constant ε and
-window-level ACI); (4) W = 3d sensitivity dropped; (5) MPC evaluation stage reduced to the first 14 operating days of June. Items
-(2)-(4) save evaluation time only (training is unshielded). Never cut: held-out site-days of the confirmatory arms, SAC seeds below
-5, the κ levels.
+(1) W = 3d sensitivity arms dropped; (2) SAC seeds 10 → 5 (charter order item 2; POWER.md §6 then applies its 5-seed rows: Q2
+SAC MDD 7.66% instead of 5.70% of LF fuel); (3) α 2 → 1 (keep α 0.10; the 8-site pool runs are then dropped); (4) bound types 3 → 2
+(drop split conformal; keep constant ε and window-level ACI). Items (1), (3), (4) save evaluation time only (training is
+unshielded). Never cut: held-out site-days of the confirmatory arms, the κ levels.
 **Stopping**: never stop early for good results; never add seeds or days after seeing results. Stop and raise RED if any held-out
 file is read before G2, a scored result predates the G1 commit, a headline number does not reproduce from `make all`, or PII is
 found (condition 7). Crash rules: 5.6.
@@ -450,7 +532,7 @@ own logger; NWP inputs are not used (no coordinates in the file; Open-Meteo bloc
 - Every number from `analysis/` → `paper/numbers.tex` (via `analysis/labnum.py`), including design constants (κ_low, c, σ floor
   hits, γ, α levels, m, n per cell). Planned macros: per stage, κ and class: n, k, CP bounds, decision; err rate; covered-day
   shortfall count; Δ^LF, Δr, ΔF with intervals and decisions; G; classifier; per-run rates; Nekoei metric; starts; interventions;
-  cross-day metrics; compute time; budget used.
+  cross-day metrics; counts of R5, R7 and F3 days; ACI err rate and issued-bound miss rate (separately); α_{d1} per site; compute time; budget used.
 - Figures (IEEEtran two-column, Q-format, `.lab/gates/venue.md` section 5): teaser (one κ_low site-day: SoC, R*, rollout window,
   generator); Q1 (CP bounds per κ and class against α, err rate by month); Q2 (paired fuel differences vs LF); Q3 (Δr vs ΔF per κ
   with the margin band); Q4 (q_δ over time for the three bound types). Every data-derived caption carries the Renewvia attribution
@@ -460,7 +542,7 @@ own logger; NWP inputs are not used (no coordinates in the file; Open-Meteo bloc
     upper bound [b] ≤ α = [α]) at κ = [κ], and no held-out day inside the issued bounds had an avoidable shortfall." Refuted:
     "... the rate's 95% lower bound [b] exceeded α = [α] at κ = [κ]" or "... a held-out day inside the issued bounds had an avoidable
     shortfall: [case]." Inconclusive: "... we cannot claim the rate is at or below α at κ = [κ] (95% CP interval [lo, hi])."
-  - Q2 supported: "Certified [SAC/MPC] burned [Δ] L per site-day less than load-following at κ = [κ] (98.33% bound [b])."
+  - Q2 supported: "Certified [SAC/MPC] burned [Δ] L per site-day less than load-following at κ = [κ] (Holm-adjusted one-sided p = [p]))."
     Refuted: "Neither certified dispatcher burned less fuel than load-following at κ = [κ]."
   - Q3 (κ_low): "At κ = [κ_low], the rollout shield had [Δr] more avoidable-shortfall days per site-day than the certificate
     (bound [b]) at a fuel difference of [ΔF] L per site-day (margin [m])." Only-where (κ ≥ 1): stated per cell with its decision.
@@ -479,21 +561,43 @@ These change approved wording or fix a number that the approved question leaves 
    pre-registered sensitivity. **Alternative:** simulate both arms on a 1-min plant with interpolated data, 9-step window, 3-min
    warm-up: literal to the wording, but it changes the plant and the d levels and invents sub-5-min behaviour
    (`results/pilot/nekoei_shield_notes.md:70-72`). The paper describes the window as "Nekoei-style, d + 1 steps" either way.
-2. **α levels.** **Recommended:** α_1 = 0.05 (primary, confirmatory) and α_2 = 0.10 (secondary), the levels proposed at G0
-   (`.lab/gates/G0_novelty.md:64`) and used by POWER.md's planning (`analysis/power.py` constant ALPHAS); 0.05 is the conventional
-   reliability target and 0.10 shows the fuel-coverage trade. **Alternative:** a single α = 0.10 (charter cut 3 applied now), which
-   is easier to support with the held-out n but a weaker reliability claim.
-3. **Fuel margin m.** **Recommended:** m = 0.01 × the mean LF fuel per site-day of the same κ cell and stage (the predecessor's
-   litre margin, `/home/claude/minigrid-shield/PROTOCOL.md` D2; scale-free across sites; defined even when no policy saves fuel). It
-   is adopted only if POWER.md shows the ΔF interval width at the planned n is below it; otherwise the author chooses between a
-   wider margin and an expected inconclusive result. **Alternative:** m = 0.10 of the unshielded SAC saving (10 percentage points
-   of S_unsh, the predecessor's ratio margin), used only where S_unsh is significantly positive, with the litre margin as fallback.
-   No published anchor for either value was found.
+2. **α set and site pool.** **Recommended (agrees with the statistician):** α = 0.10 confirmatory on the 4 primary sites (n ≈ 303;
+   effective-n P(refute | 2α) = 0.972, P(support | α/2) = 0.688), and α = 0.05 as a secondary test on the 8-site pool (n ≈ 592;
+   P(refute | 2α) = 0.952, P(support | α/2) = 0.712), SAC class only, because on the primary sites alone α = 0.05 has P(refute | 2α)
+   = 0.778 < 0.8 (POWER.md §2.4). γ = 0.05 and 0.02 respectively (POWER.md §3). One qualification: the 8-site pool adds four
+   sites whose PV reconstruction rests on few unflagged days (`results/pilot/data_prep.md:194-199`), so the α = 0.05 test carries a
+   V7 flag for those sites; this is why it is secondary, not co-primary. **Alternative:** α = 0.05 confirmatory on the primary
+   sites (the conventional reliability target, `.lab/gates/G0_novelty.md:64`), accepting P(refute | 2α) = 0.778 and a large
+   inconclusive probability, with α = 0.10 secondary.
+3. **Fuel margin m (one value for clause 4 and the "only where" clause).** **Recommended: m = 5% of the mean LF fuel per site-day
+   of the same κ cell and stage.** Reconciliation: my first proposal (1%, the predecessor's litre margin) gives power 0.129 to
+   establish the margin when the true difference is 0, and 2% gives 0.446; 5% gives 0.998 at the central planning values (S = 10,
+   cv_c 0.02, cv_d 0.10) and ≥ 0.856 in every cv_c ≤ 0.02 row. The smallest margin establishable with power 0.8 is 2.36% / 2.98% /
+   7.86% of LF fuel at cv_c = 0.005 / 0.02 / 0.08 (POWER.md §5), so 5% covers the planning range except the high-interaction row
+   (power 0.36-0.44 at cv_c 0.08). Scale-free across sites and defined even when no policy saves fuel. If the pre-G1 variance
+   re-estimate (4.5) puts the establishable margin above 5%, the author is told before freezing and keeps 5% (accepting lower
+   power) or raises it. **Alternative:** m = 3% of LF fuel (close to the MDD at cv_c 0.02; power below 0.8 if cv_c is larger). No
+   published anchor for either value was found; the margin is an operator-relevance judgement.
+4. **Reading of "reaches the certificate's avoidable-shortfall rate"** (clause 4). **Recommended (statistician's reading, POWER.md
+   §5):** observed counts, i.e. the rollout shield's observed avoidable-shortfall day count ≤ the certificate's. A
+   statistical-equivalence requirement would make the clause almost unrefutable; this is the lenient direction for refutation.
+   **Alternative:** CP/bootstrap-based, i.e. the one-sided (1 − 0.05/3) upper bound of Δr ≤ 0, which refutes only when the rollout
+   shield's rate is demonstrably no worse.
 
 Choices made here that the author may flip at G1 (not required by the brief; listed for transparency): P1 operating day
 12:00-12:00 (alternative 00:00-24:00); P2 κ_low rule (alternative fixed κ = 0.8, `.lab/gates/G0_novelty.md:63`); P3 plant sizing
-ratios (4 h battery, 1.2 × P_inv); P4 fixed-end window with R4 off (fallback in 4.3); P5 Y as a union over policies (alternative:
+ratios (4 h battery, 1.2 × P_inv); P4 fixed-end window with R4 off and rule F3 (fallback in 4.3); P5 Y as a union over policies for Q1 (alternative:
 per-policy rates with a Bonferroni rule).
+
+## Sign-off (before freeze; the Director records the final status in the G1 packet)
+| Role | Scope | Status | Evidence |
+|---|---|---|---|
+| statistician | sections 4-5 | SIGNED WITH CONDITIONS, 2026-12-24: conditional on the author's G1 choices of α set, pool, M, γ, and on the pre-G1 variance re-estimate or its documented absence | `analysis/POWER.md:3`, `:205-206`; this revision integrates its numbers (re-check of the integration: PENDING) |
+| theory-lead | 4.3, V6 | CONFIRMED V6c (a), (b), (c), with F1, F2 and the R7 reporting condition | `theory/P1_P2_sketch.md` §7 |
+| derivation-checker | 4.3, V6c | CONFIRMED (third pass), conditional on F1-F3 being written into PROTOCOL (done in 4.3); re-read of this text: PENDING | `theory/REVIEW_P1P2.md`, "Third pass (V6c)" |
+| experiment-lead | sections 3, 6, 8 (feasibility, plant ratios, budget) | PENDING | — |
+| author | Open decisions 1-4, choices P1-P5 | PENDING (at G1) | `.lab/GATE_LOG.md` |
+The Deviations section stays last so that it can be appended after G1.
 
 ## Deviations
 <!-- YYYY-MM-DD: what changed, why, which results it affects. Append only. -->
