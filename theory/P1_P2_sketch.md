@@ -357,3 +357,91 @@ ACI block-excess bound (1+2g)/(n g) on the day-level rate, n = 60/100/150 days:
   gamma 0.5 [0.067, 0.04, 0.027]
 runtime_s 32.8
 ```
+
+## 7. V6c confirmation, 2026-12-24 (PROTOCOL.md §4.3 design; script sha256 `46c9d1b067b96ebf`)
+
+Protocol text, verbatim (`PROTOCOL.md` §4.3): "**Window: fixed end at de**", vintages "issued at 00:00, 06:00, 12:00, 18:00 local with a
+24 h horizon", "**R4: off.**", and "**New rule R7** (protocol): if q_δ = −∞ (α_δ > 1), ACI bookkeeping keeps err_δ = 1 as Lemma 4.1
+needs, and the shield uses q^used_δ = 0 (bound = point forecast); clause 2 uses q^used."
+
+### (a) Soundness and recursive feasibility of the fixed-end window under the intersection rule, 6-h vintages, 24-h horizon: **CONFIRM**
+- **Soundness.** This is setting A6′(a) applied day by day: the window is [t, de) with r_term = s_min. With the day reset of P1(i),
+  only day-δ coverage over 𝓡_δ is used.
+  - The day runs from 12:00 to 12:00 and the vintages are issued at 00, 06, 12 and 18 h. So the vintage live at ds is the one issued
+    at ds, and it covers [ds, ds + 24 h) = [ds, de) exactly.
+  - Every later vintage on the day covers past de. So no bound beyond any vintage's horizon is ever needed, ū is not used, and 𝓡_δ
+    needs no tail term. This is alternative (b) of §6.1 and closes D1 for this design.
+- **Recursive feasibility (within a day).**
+  - Windows only shrink: [t+1, de) ⊂ [t, de), with the same terminal.
+  - Under intersection, u^eff is non-increasing in t, because it is a minimum over the vintages issued at or before t (D5).
+  - Lemma 2's one-step induction gives s_{t+2} ≥ r^old_{t+2} ≥ r^new_{t+2}. F always passes C, and its power test passes within
+    tol_p (D4). Hence F is admitted at t+1, re-issue steps included.
+  - Near de the window shortens below d+2. C then checks only steps inside the window. Steps after de belong to day δ+1, whose K
+    range is empty at ds, so this is consistent with the day reset.
+- **Extra assumptions (to add to PROTOCOL):**
+  - **F1 (no latency at ds).** The vintage issued at ds is usable at the first step of day δ. If it arrived late, the live vintage
+    (issued at 06:00) would end at 06:00 the next day, before de. The window would then need a tail bound, and D1 would reopen.
+    V14 or a new assertion should check that each vintage's issue time is at or before its first use.
+  - **F2 (horizon).** Each vintage provides forecasts for all of [τ_v, de); a missing lead counts as a vintage failure, never a tail.
+- **Scope (unchanged).** Feasibility is claimed within a day only (D5). Harm deferred to the next day (D7) is a limitation, and the
+  fixed end makes it more likely, since nothing reserves energy for after de.
+- **MEASURED (`V6c_fixed_end_window`).** 800 site-days, 2-day continuous runs with SoC and generator state carried over, κ ∈
+  {0.6, 0.8, 1.0}, d ∈ {1, 2, 4}, half with upward revisions, x inside every vintage:
+
+  | Rule | Days with A > τ | Forced steps after first admission | Of which at re-issue steps |
+  |---|---|---|---|
+  | intersection | **0** | **0** | **0** |
+  | latest (contrast) | 0 | 73 | 24 |
+
+### (b) R4 is unnecessary under the fixed end: **CONFIRM**
+- A-D3 constrains the bound at the step the receding window adds at its far end. A fixed-end window adds no step, so A-D3 is vacuous.
+  The terminal is s_min and needs no envelope. R4 has no ū to clip against.
+- This holds only together with (a)'s F1 and F2. If either fails, use the protocol's pre-specified fallback (receding window, P2-T,
+  R6, R4 on).
+
+### (c) R7 correctness: **CONFIRM, with one reporting condition**
+- **The ACI guarantee is kept.** Lemma 4.1's proof needs α_δ > 1 ⇒ err_δ = 1, and R7 books err_δ = 1. Its other half (α_δ < 0 ⇒
+  err_δ = 0) is R5. So α_δ ∈ [−γ, 1+γ] and Prop. 4.1 hold.
+- **The P1(ii) link is kept.** A_δ > τ ⇒ err_δ = 1 holds trivially on R7 days.
+- **Clause 2 is kept.** q^used = 0 is fixed before the day, and P1(i) needs only coverage of the bound actually issued. So S_δ ≤ 0 ⇒
+  A_δ ≤ τ.
+- **Reporting condition.** On R7 days the ACI err (always 1) differs from the coverage indicator 1{S_δ > q^used}. The paper must
+  report the ACI err rate and the issued-bound miss rate as separate quantities, and count R7 days.
+- **Not claimed.** That q^used = 0 is a good choice. Any finite q^used fixed before the day is equally sound; 0 only sets how much
+  reserve is held.
+- **MEASURED.**
+  - `V6c_R7` (600 days, α_1 = 1, an over-wide initial buffer): 1 R7 day and 27 R5 days; α_δ stayed within [−0.035, 1.005], inside
+    [−γ, 1+γ]; err rate 0.130 ≤ the one-sided bound 0.135; **0** shortfall days without err; **0** clause-2 violations; **0** R5 days
+    with A > τ.
+  - `V6c_R7_stress` (300 forced R7 days): of 150 days with S_δ ≤ q^used, **0** had A > τ. The 150 days outside the issued bound all
+    had A > τ; this is expected, and their err = 1 is booked.
+
+### Script output (`python3 -I theory/check_p1p2.py`, full run)
+```
+P1i_sound {'episodes': 1500, 'violations': 0, 'max_A_kWh': 0.0, 'admitted_steps': 143857}
+P1i_EF_outside_bound {'episodes': 300, 'broke': 300, 'max_A_kWh': np.float64(271.9962860520528)}
+P1i_monotone_in_eps_k {'pairs': 3000, 'violations': 0}
+P1ii_aci_drift {'days': 600, 'alpha': 0.1, 'gamma': 0.05, 'shift': 'drift', 'err_rate': 0.1, 'shortfall_day_rate': 0.005, 'shortfall_without_err': 0, 'prop41_gap': 0.0, 'prop41_bound': 0.03166666666666667, 'worst_block_excess_count': 6.399999999999999, 'block_bound': 22.0, 'q_inf_days': 47, 'q_inf_days_with_A_or_err': 0}
+P1ii_aci_regime {'days': 600, 'alpha': 0.05, 'gamma': 0.01, 'shift': 'regime', 'err_rate': 0.04833333333333333, 'shortfall_day_rate': 0.0033333333333333335, 'shortfall_without_err': 0, 'prop41_gap': 0.0016666666666666705, 'prop41_bound': 0.16, 'worst_block_excess_count': 5.9, 'block_bound': 102.0, 'q_inf_days': 31, 'q_inf_days_with_A_or_err': 0}
+P1ii_EF_per_step_bounds {'days': 1000, 'per_step_alpha': 0.1, 'window_miss_rate': 1.0}
+P2_reissue {'latest': {'episodes': 800, 'violations': 0, 'max_A_kWh': 0.0, 'forced_steps_after_first_admission': 48, 'forced_steps_at_reissue_steps': 29}, 'intersection': {'episodes': 800, 'violations': 0, 'max_A_kWh': 0.0, 'forced_steps_after_first_admission': 0, 'forced_steps_at_reissue_steps': 0}}
+P2_EF_latest_only_cover {'episodes': 600, 'broke': 74, 'max_A_kWh': np.float64(52.489760659577215)}
+P2_periodic_closed_form {'envelopes': 400, 'flag_agreement': 400, 'max_abs_diff_kWh': 0.0}
+P2_terminal_short_window {'naive': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 35, 'max_A_d_kWh': 101.24020322910216, 'runs_with_infeasible_tail': 0}, 'periodic': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 0, 'max_A_d_kWh': 0.0, 'runs_with_infeasible_tail': 0}}
+P2_terminal_long_window {'naive': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 0, 'max_A_d_kWh': 0.0, 'runs_with_infeasible_tail': 0}, 'periodic': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 0, 'max_A_d_kWh': 0.0, 'runs_with_infeasible_tail': 0}}
+REV_D1_wide_tail_score {'latest': {'site_days': 160, 'days_A_gt_tau': 39, 'max_A_kWh': 158.431, 'A_days_with_narrow_err0': 39, 'A_days_with_wide_err0': 0, 'wide_err_rate': 1.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 898, 'days_ending_below_F0_soc': 160}, 'intersection': {'site_days': 160, 'days_A_gt_tau': 40, 'max_A_kWh': 142.904, 'A_days_with_narrow_err0': 40, 'A_days_with_wide_err0': 0, 'wide_err_rate': 1.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 768, 'days_ending_below_F0_soc': 160}}
+REV_D3_intersection_r4 {'no_r4': {'site_days': 160, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'A_days_with_narrow_err0': 0, 'A_days_with_wide_err0': 0, 'wide_err_rate': 0.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 111, 'days_ending_below_F0_soc': 160}, 'r4': {'site_days': 160, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'A_days_with_narrow_err0': 0, 'A_days_with_wide_err0': 0, 'wide_err_rate': 0.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 0, 'days_ending_below_F0_soc': 160}}
+REV_D6_D2_switch_and_qinf {'site_days': 200, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'A_days_with_narrow_err0': 0, 'A_days_with_wide_err0': 0, 'wide_err_rate': 0.0, 'switch_days': 72, 'qinf_days': 42, 'forced_after_first': 362, 'days_ending_below_F0_soc': 118}
+REV_D2_counterexample {'L-1=5': {'R_star_kWh': 237.89, 'infeasible': False}, 'L-1=9': {'R_star_kWh': 364.21, 'infeasible': False}, 'L-1=35': {'R_star_kWh': 400.0, 'infeasible': True}}
+V6c_fixed_end_window {'intersection': {'site_days': 800, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'forced_steps_after_first_admission': 0, 'forced_at_reissue_steps': 0}, 'latest': {'site_days': 800, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'forced_steps_after_first_admission': 73, 'forced_at_reissue_steps': 24}}
+V6c_R7 {'days': 600, 'R7_days': 1, 'R5_days': 27, 'alpha_range': (-0.035, 1.005), 'gamma': 0.05, 'err_rate': 0.13, 'one_sided_bound': 0.135, 'shortfall_days': 11, 'shortfall_without_err': 0, 'clause2_violations': 0, 'R5_days_with_A': 0}
+V6c_R7_stress {'R7_days': 300, 'days_inside_q_used': 150, 'inside_days_with_A': 0, 'outside_days_with_A': 150}
+ACI block-excess bound (1+2g)/(n g) on the day-level rate, n = 60/100/150 days:
+  gamma 0.005 [3.367, 2.02, 1.347]
+  gamma 0.01 [1.7, 1.02, 0.68]
+  gamma 0.05 [0.367, 0.22, 0.147]
+  gamma 0.1 [0.2, 0.12, 0.08]
+  gamma 0.3 [0.089, 0.053, 0.036]
+  gamma 0.5 [0.067, 0.04, 0.027]
+runtime_s 42.8
+```

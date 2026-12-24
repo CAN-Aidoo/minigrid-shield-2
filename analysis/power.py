@@ -230,6 +230,10 @@ def section_q1(N):
                 s, i, r = oc(n, p, a)
                 line += f"   {s:5.3f}/{i:5.3f}/{r:5.3f}  "
             print(line)
+        for n in [int(round(N['Pp'])), int(round(N['Ap']))]:
+            size = oc(n, a, a)[2]
+            print(f"    false refutation at the boundary p = a, n = {n}: per kappa cell {size:.4f}; across 3 kappa cells "
+                  f"<= {3 * size:.4f} (union bound), {1 - (1 - size) ** 3:.4f} if cells were independent")
         print("    k thresholds:  n: k_support_max / k_refute_min")
         print("    " + "; ".join(f"{n}: {k_support_max(n, a)}/{k_refute_min(n, a)}" for n in ns))
 
@@ -422,7 +426,7 @@ def section_q2(rows, N, d_fuel_phis=(0.0, 0.3, 0.5)):
         m = n / (4 if lab == "primary" else N["nsite"])
         print(f"\n   {lab}: n = {n:.1f} projected site-days (m = {m:.1f} per site)")
         print("   arm            S   cv_seed  phi   " + "".join(f"{'cv_d=' + str(c):>22s}" for c in cvs))
-        for arm, S, cvs_seed in [("MPC (no seed)", 1, [0.0]), ("SAC", 5, [0.02, 0.05]), ("SAC", 10, [0.02, 0.05])]:
+        for arm, S, cvs_seed in [("MPC (no seed)", 1, [0.0]), ("SAC", 5, [0.02, 0.05, 0.10]), ("SAC", 10, [0.02, 0.05, 0.10])]:
             for cs in cvs_seed:
                 for phi in d_fuel_phis:
                     D = deff(m, 0, phi)
@@ -435,7 +439,8 @@ def section_q2(rows, N, d_fuel_phis=(0.0, 0.3, 0.5)):
         print("   (entries: MDD as % of LF fuel at a = 0.05 / 0.025 / 0.0083; multiply by the L/day scale for litres)")
         c, phi = 0.10, 0.3
         D = deff(m, 0, phi)
-        for arm, S, cs in [("MPC", 1, 0.0), ("SAC 5 seeds", 5, 0.05), ("SAC 10 seeds", 10, 0.05)]:
+        for arm, S, cs in [("MPC", 1, 0.0), ("SAC 5 seeds", 5, 0.05), ("SAC 10 seeds", 10, 0.05),
+                           ("SAC 5 seeds", 5, 0.10), ("SAC 10 seeds", 10, 0.10)]:
             se_rel = np.sqrt(D * c ** 2 / n + (cs ** 2 / S if cs > 0 else 0))
             mdd = (stats.norm.ppf(1 - 0.05 / 6) + zb) * se_rel
             print(f"   central (cv_d 0.10, phi 0.3, cv_seed {cs}, a 0.05/6) {arm}: MDD {100 * mdd:.2f}% of LF = "
@@ -495,8 +500,8 @@ def section_q3(N, cvs, lf_site):
     for lab, n, ns in [("primary", N["Pp"], 4), ("primary+secondary", N["Ap"], N["nsite"])]:
         m = n / ns
         print(f"   {lab} (n={n:.1f})")
-        for phi in [0.0, 0.3, 0.5]:
-            for S, cvc in [(5, 0.005), (5, 0.02), (10, 0.005), (10, 0.02)]:
+        for phi in [0.0, 0.3]:
+            for S, cvc in [(5, 0.005), (5, 0.02), (5, 0.08), (10, 0.005), (10, 0.02), (10, 0.08)]:
                 D = deff(m, 0, phi)
                 for c in cvs[:3]:
                     se = np.sqrt(D * c ** 2 / n + cvc ** 2 / S)
@@ -516,13 +521,13 @@ def section_seeds(N):
     m = n / 4
     D = deff(m, 0, 0.3)
     print("Var(mean contrast)/LF^2 = DEFF cv_d^2/n + cv_seed^2/S  (seed and day terms crossed; day term shared by all seeds)")
-    for cs in [0.02, 0.05]:
+    for cs in [0.02, 0.05, 0.10]:
         for c in [0.03, 0.10]:
             v5 = D * c ** 2 / n + cs ** 2 / 5
             v10 = D * c ** 2 / n + cs ** 2 / 10
             print(f"   Q2 (SAC vs LF) cv_seed {cs:.2f} cv_d {c:.2f}: SE5 {100 * np.sqrt(v5):.3f}% SE10 {100 * np.sqrt(v10):.3f}% "
                   f"ratio SE10/SE5 {np.sqrt(v10 / v5):.3f}; seed share of variance at S=5 {cs ** 2 / 5 / v5:.3f}")
-    for cvc in [0.005, 0.02]:
+    for cvc in [0.005, 0.02, 0.08]:
         c = 0.03
         v5 = D * c ** 2 / n + cvc ** 2 / 5
         v10 = D * c ** 2 / n + cvc ** 2 / 10

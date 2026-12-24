@@ -515,6 +515,81 @@ def check_D2_counterexample():
     return out
 
 
+# ================================================================== V6c (PROTOCOL.md 4.3): fixed-end window, 6-h vintages, R7
+def check_fixed_end(rng, runs=400, days=2):
+    """PROTOCOL 4.3 design: day window with FIXED end at de, terminal s_min; vintages issued at ds, ds+6h, ds+12h, ds+18h
+    (every 24 steps here), each with a 24 h horizon so each covers [tau, de); no tail envelope, R4 off. Continuous operation:
+    SoC and generator state carried across days. Upward revisions (early vintages optimistic in the evening). x inside every
+    vintage issued on the day. Counts: A > tau days, forced steps after the first admission (recursive feasibility)."""
+    out = {}
+    for rule in ["intersection", "latest"]:
+        nd = 0; bad = 0; worst = 0.0; forced = 0; st = dict(forced_at_reissue=0)
+        for i in range(runs):
+            p = Par(kappa=float(rng.choice([0.6, 0.8, 1.0])), d=int(rng.choice([1, 2, 4]))); q = rng.uniform(0.5, 3)
+            s, on, rem = rng.uniform(p.s_min, p.s_max), False, 0
+            for dd in range(days):
+                nh = day_profile(rng)
+                V = []
+                for tau in (0, 24, 48, 72):
+                    bias = np.where(np.arange(96) >= 64, -rng.uniform(10, 40) * (1 - tau / 96), 0.0) if i % 2 else rng.normal(0, 6, 96)
+                    V.append(dict(tau=tau, b=nh + bias + q * hourly(rng, 3, 10)))
+                cov = all_vintage_cover([dict(tau=v["tau"], nh=v["b"], sig=np.ones(96)) for v in V], 0.0)
+                x = errors_inside(cov, ["worst", "random", "bang", "evening", "drop"][(i + dd) % 5], rng, 10.0)
+                def ubf(t, V=V):
+                    bs = [v["b"][t:] for v in V if v["tau"] <= t]
+                    return bs[-1] if rule == "latest" else np.min(bs, axis=0)
+                UC, UF, na, fa, (s, on, rem) = run_day(p, x, ubf, s, POLICIES[(i + dd) % 5], rng, on0=on, rem0=rem,
+                                                       k_reissue=24, stats=st)
+                A = UC - UF; bad += A > TAU_A; worst = max(worst, A); forced += fa; nd += 1
+        out[rule] = dict(site_days=nd, days_A_gt_tau=int(bad), max_A_kWh=worst, forced_steps_after_first_admission=forced,
+                         forced_at_reissue_steps=st["forced_at_reissue"])
+    return out
+
+
+def check_R7(rng, N=600, alpha=0.1, gamma=0.05, a1=1.0):
+    """R7: q = -inf (alpha_d > 1) -> err_d = 1 in the ACI bookkeeping, shield uses q_used = 0 (bound = point forecast).
+    Low-error regime and alpha_1 = 1 so that alpha_d > 1 occurs. Checks: alpha_d in [-gamma, 1+gamma]; Prop 4.1 one-sided bound;
+    A_d > tau implies err_d = 1; clause 2 (S_d <= q_used and A_d > tau) never happens; R5 days A = 0."""
+    p = Par(kappa=0.8, d=2)
+    a_t = a1; past = list(5.0 + np.abs(rng.normal(0, 1.5, 30)))   # over-wide initial buffer -> ACI over-covers early
+    errs = []; amin = amax = a_t; n_r7 = n_r5 = 0; bad_link = 0; bad_clause2 = 0; bad_r5 = 0; n_A = 0
+    for dday in range(N):
+        nh = day_profile(rng); sig = hourly(rng, 3, 12)
+        beta = 1 - a_t
+        if beta < 0: q_used, mode = 0.0, "R7"; n_r7 += 1
+        elif beta > 1: q_used, mode = POS, "R5"; n_r5 += 1
+        else: q_used, mode = float(np.quantile(past[-200:], beta, method="higher")), "normal"
+        scale = 0.05 if dday < 100 else (0.3 if (dday // 60) % 3 else 2.5)
+        x = nh + rng.standard_t(3, 96) * scale * sig
+        S = window_score(x, nh, sig)
+        err = 1 if mode == "R7" else (0 if mode == "R5" else int(S > q_used))
+        u = nh + q_used * sig; s0 = rng.uniform(p.s_min, p.s_min + 120)
+        UC, UF, _, _, _ = run_day(p, x, lambda t: u[t:], s0, "F_all_day" if mode == "R5" else POLICIES[dday % 5], rng)
+        A = UC - UF > TAU_A; n_A += A
+        bad_link += int(A and not err); bad_clause2 += int(A and S <= q_used and mode != "R5")
+        if mode == "R5": bad_r5 += int(A)
+        errs.append(err); past.append(S); a_t = a_t + gamma * (alpha - err); amin = min(amin, a_t); amax = max(amax, a_t)
+    e = np.array(errs)
+    return dict(days=N, R7_days=n_r7, R5_days=n_r5, alpha_range=(round(amin, 4), round(amax, 4)), gamma=gamma,
+                err_rate=float(e.mean()), one_sided_bound=alpha + (a1 + gamma) / (N * gamma), shortfall_days=int(n_A),
+                shortfall_without_err=bad_link, clause2_violations=bad_clause2, R5_days_with_A=bad_r5)
+
+
+def check_R7_days(rng, N=300):
+    """R7 stress: N days run as R7 days (q_used = 0, bound = point forecast). Clause 2 must hold with q_used: a day with
+    S_d <= 0 (errors inside the issued bound) has A <= tau. Days with S_d > 0 may break (err = 1 is booked anyway)."""
+    p = Par(kappa=0.6, d=2); inside = bad = brk_out = 0
+    for dday in range(N):
+        nh = day_profile(rng); sig = hourly(rng, 3, 12)
+        x = nh + (rng.uniform(-3, 0, 96) if dday % 2 else rng.standard_t(3, 96) * 3) * sig
+        S = window_score(x, nh, sig); u = nh.copy()
+        UC, UF, _, _, _ = run_day(p, x, lambda t: u[t:], rng.uniform(p.s_min, p.s_min + 120), POLICIES[dday % 5], rng)
+        A = UC - UF > TAU_A
+        if S <= 0: inside += 1; bad += int(A)
+        else: brk_out += int(A)
+    return dict(R7_days=N, days_inside_q_used=inside, inside_days_with_A=bad, outside_days_with_A=brk_out)
+
+
 def vacuity_table():
     rows = []
     for g in [0.005, 0.01, 0.05, 0.1, 0.3, 0.5]:
@@ -539,6 +614,9 @@ if __name__ == "__main__":
     R["REV_D3_intersection_r4"] = check_D3(np.random.default_rng(13))
     R["REV_D6_D2_switch_and_qinf"] = check_D6_D2(np.random.default_rng(14))
     R["REV_D2_counterexample"] = check_D2_counterexample()
+    R["V6c_fixed_end_window"] = check_fixed_end(np.random.default_rng(15))
+    R["V6c_R7"] = check_R7(np.random.default_rng(16))
+    R["V6c_R7_stress"] = check_R7_days(np.random.default_rng(17))
     for kk, v in R.items(): print(kk, v)
     print("ACI block-excess bound (1+2g)/(n g) on the day-level rate, n = 60/100/150 days:")
     for g, r in vacuity_table(): print("  gamma", g, r)
