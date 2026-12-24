@@ -1,0 +1,21 @@
+{
+ "G0": {
+  "status": "approved",
+  "when": "2026-12-24T17:50:03Z",
+  "by": "Clement Aidoo",
+  "commit": "65c36898bc45ff45fffc41e994dafd0049a861c5",
+  "note": "Author message verbatim (typed in chat 2026-12-24; run by the Research Director because the slash command is not installed in this session; re-recorded once because the first run took the approver name \"Claude\" from an unset git user.name): \"approve G0 with charter conditions 1-14; accept both refutation edits; class standard conditional on the data test; venue plan SEGAN, Energy and AI backup, IEEE TSG stretch\""
+ },
+ "G1": {
+  "status": "open"
+ },
+ "G2": {
+  "status": "open"
+ },
+ "G3": {
+  "status": "open"
+ },
+ "G4": {
+  "status": "open"
+ }
+}

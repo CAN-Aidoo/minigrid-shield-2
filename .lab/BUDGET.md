@@ -7,3 +7,8 @@ Class: standard · Limit: 35 instances, 6 concurrent
 | 2026-12-24 | P0 | research-director | literature-scout (general-purpose, Sonnet) | 1 | T1 restart after server restart lost the first run |
 | 2026-12-24 | P0 | research-director | novelty-analyst (general-purpose, Opus) | 1 | T3 novelty verdict |
 | 2026-12-24 | P0 | research-director | charter-steward (general-purpose, Opus) | 1 | T4 G0 charter verdict |
+| 2026-12-24 | P1 | research-director | theory-lead (Opus) | 1 | T5 P1/P2 sketches |
+| 2026-12-24 | P1 | research-director | simulation-engineer (Sonnet) | 1 | T6 data pipeline |
+| 2026-12-24 | P1 | research-director | ml-systems-engineer (Sonnet) | 1 | T7 SAC timing + Nekoei code |
+| 2026-12-24 | P1 | research-director | literature-scout (Sonnet) | 1 | T8 Hussain, Costilla, Zhou |
+| 2026-12-24 | P1 | research-director | venue-strategist (Sonnet) | 1 | T9 venue re-screen |
