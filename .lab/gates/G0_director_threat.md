@@ -27,3 +27,11 @@ Consequences for our design (Director's inference, to be decided at G0/G1):
    not the generator-always-on shield of the first paper.
 3. Novelty must be narrow: forecast-conditioned closed-form reserve with learned (conformal) time-varying bounds, on PV-battery-diesel
    with measured data, against this rollout shield. "First RL that beats rules in minigrids" is NOT available.
+
+# Real-data access check (Director, 2026-12-24)
+- Renewvia GitHub repo (github.com/Renewvia-Energy/minigrid-dataset, cloned, 29 files) holds scripts and docs only; the data live on
+  Zenodo (doi:10.5281/zenodo.22149102). README: "Download the dataset from Zenodo into the data/ directory". The relevant table is
+  `vrmgeneration.parquet` (Victron VRM telemetry). Data Dictionary.md:517-519 lists "System_overview_Genset_L1..L3" (generator power, W)
+  and :465 "Generator_start_stop_Generator_state"; notes.md:67 lists "Battery SOC ... Solar Charger PV power ... System AC Consumption".
+- MEASURED: zenodo.org is blocked from this workspace's shell (proxy 403). The file cannot be fetched here until the author allows
+  zenodo.org in Settings > Capabilities, or downloads vrmgeneration.parquet himself and attaches it.
