@@ -1,5 +1,5 @@
 # G1 Protocol frozen: Does the reserve certificate pay for itself on real mini-grid data?
-Date: 2026-12-24   Paper class: standard   Budget used: 14/35 (agent instances; BUDGET.md)   Commit: 59060ed (PROTOCOL.md committed and pushed 2026-12-24T19:40:46Z)
+Date: 2026-12-24   Paper class: standard   Budget used: 15/35 (agent instances; BUDGET.md)   Commit: 59060ed (PROTOCOL.md committed and pushed 2026-12-24T19:40:46Z)
 Decision requested: **record your 7 decisions and approve G1** (freeze the protocol), or reject. G1 must come before any scored result; nothing scored exists yet.
 Read these first: this file, `.lab/gates/G1_charter.md`, `PROTOCOL.md` (sections 1-2, 4, "Open decisions for G1"), `analysis/POWER.md` §§2-5, `results/pilot/feasibility.md`.
 Charter steward verdict: see `.lab/gates/G1_charter.md` (pending at time of writing; this line is updated when it reports)
