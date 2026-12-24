@@ -1,0 +1,15 @@
+{
+ "label": "PILOT",
+ "algo": "sac",
+ "units": 128,
+ "train_freq": 1,
+ "shield": 0,
+ "threads": 2,
+ "load_start": 1.009765625,
+ "steps": 6425,
+ "wall_s": 60.004443020999815,
+ "steps_per_s": 107.07540436216425,
+ "updates_per_s": 107.07540436216425,
+ "pure_updates_per_s": 116.85037125103882,
+ "load_end": 1.6943359375
+}

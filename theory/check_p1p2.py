@@ -12,7 +12,8 @@ import numpy as np
 
 TAU_A = 1e-6          # kWh, avoidable-shortfall decision tolerance (as predecessor)
 NEG = -1e3            # finite stand-in for Q(beta) = -inf (score never below NEG/2 here)
-POS = 1e6             # stand-in for +inf bound (window then infeasible -> forced F)
+POS = 1e6             # stand-in for q = +inf; by rule D2 the shield is bypassed and F is applied all day
+TOL_S = 1e-9          # kWh, reserve-test tolerance (as predecessor)
 
 
 class Par:
@@ -80,6 +81,7 @@ def shield(p, s, on, rem, ub, r_term, a):
     seen = []
     gF = p.pg if (on and rem == 0) or ((not on) and p.d == 0) else 0.0
     unav0 = max(0.0, ub[0] - gF - p.p_inv)
+    tol_p = 1e-9 + TOL_S * p.eta_d / p.dt          # D4: power tolerance >= reserve tolerance * eta_d / dt
     for c in cands:
         key = (c[0] > 0.5, c[1], c[2])
         if key in seen: continue
@@ -87,7 +89,7 @@ def shield(p, s, on, rem, ub, r_term, a):
         s2, on2, rem2, un = plant(p, s, on, rem, c[0] > 0.5, c[1], c[2], ub[0])
         R, inf = reserve(p, ub[1:], rho(p, on2, rem2), r_term)
         if inf: continue                                   # rule (ii): infeasible window never certifies
-        if s2 >= R - 1e-9 and un <= unav0 + 1e-9 and commitment_ok(p, on, rem, rem2, on2, ub):
+        if s2 >= R - TOL_S and un <= unav0 + tol_p and commitment_ok(p, on, rem, rem2, on2, ub):
             return c, True
     return (1.0, 1.0, 1.0), False
 
@@ -135,7 +137,8 @@ def run_day(p, x, ub_of_t, s0, pol, rng, on0=False, rem0=0, r_term_of_t=None, k_
     for t in range(len(x)):
         ub = ub_of_t(t)
         rt = p.s_min if r_term_of_t is None else r_term_of_t(t)
-        a, adm = shield(p, s, on, rem, ub, rt, propose(pol, t, rng))
+        if pol == "F_all_day": a, adm = (1.0, 1.0, 1.0), False
+        else: a, adm = shield(p, s, on, rem, ub, rt, propose(pol, t, rng))
         if adm:
             nadm += 1
             if first is None: first = t
@@ -199,7 +202,7 @@ def check_P1ii(rng, N=600, alpha=0.1, gamma=0.05, shift="drift"):
     sequence. Checks: (a) A_d > TAU_A implies err_d = 1; (b) Prop 4.1 bound; (c) interval bound for every contiguous block."""
     p = Par(kappa=0.8, d=2)
     a_t = alpha; past = list(np.abs(rng.normal(0, 1.5, 30)))  # synthetic calibration scores (initial state)
-    errs = []; Apos = []; bad_a = 0
+    errs = []; Apos = []; bad_a = 0; n_qinf = 0; qinf_bad = 0
     for dday in range(N):
         nh = day_profile(rng); sig = hourly(rng, 3, 12)
         q = aci_quantile(past[-200:], 1 - a_t)
@@ -209,8 +212,13 @@ def check_P1ii(rng, N=600, alpha=0.1, gamma=0.05, shift="drift"):
         z = rng.standard_t(3, 96) * scale
         x = nh + z * sig
         S = window_score(x, nh, sig); err = int(S > q)
-        UC, UF, _, _, _ = run_day(p, x, lambda t: u[t:], rng.uniform(p.s_min, p.s_min + 120), POLICIES[dday % 5], rng)
+        s0 = rng.uniform(p.s_min, p.s_min + 120)
+        if q >= POS:                                        # rule D2: q = +inf -> apply F all day
+            UC, UF, _, _, _ = run_day(p, x, lambda t: u[t:], s0, "F_all_day", rng); n_qinf += 1
+        else:
+            UC, UF, _, _, _ = run_day(p, x, lambda t: u[t:], s0, POLICIES[dday % 5], rng)
         Ad = UC - UF > TAU_A
+        if q >= POS: qinf_bad += int(Ad or err)
         bad_a += int(Ad and not err); errs.append(err); Apos.append(int(Ad)); past.append(S)
         a_t = a_t + gamma * (alpha - err)
     e = np.array(errs); bound = (max(alpha, 1 - alpha) + gamma) / (N * gamma)
@@ -220,7 +228,8 @@ def check_P1ii(rng, N=600, alpha=0.1, gamma=0.05, shift="drift"):
         worst_ex = max(worst_ex, float(ex.max()))
     return dict(days=N, alpha=alpha, gamma=gamma, shift=shift, err_rate=float(e.mean()), shortfall_day_rate=float(np.mean(Apos)),
                 shortfall_without_err=bad_a, prop41_gap=abs(float(e.mean()) - alpha), prop41_bound=bound,
-                worst_block_excess_count=worst_ex, block_bound=(1 + 2 * gamma) / gamma)
+                worst_block_excess_count=worst_ex, block_bound=(1 + 2 * gamma) / gamma,
+                q_inf_days=n_qinf, q_inf_days_with_A_or_err=qinf_bad)
 
 
 def check_per_step_not_enough(rng, N=2000, alpha=0.1):
@@ -369,6 +378,143 @@ def check_P2_terminal(rng, runs=30, days=6, Lv=8, k=2, kappas=(0.4, 0.5)):
     return out
 
 
+# ================================================================== REVISION 2026-12-24 (review D1-D7, theory/REVIEW_P1P2.md)
+def run_cont2(p, rng, days, Lv, k, rule, qs, ubase, sigbar, pol, x_mode, revision="upward", r4=False, d6=True):
+    """Continuous operation, re-issued vintages (every k steps, horizon Lv), day-wise q_d, periodic tail ubar = ubase + q sigbar.
+    rule: 'latest' | 'intersection' (vintages issued <= t and live on the day, D5). r4: clip the bound at ubar (D3 rule).
+    d6: on days where T2/T3 fail for ubar(q_d), use a window to the day end with terminal s_min (D6 rule); otherwise the window
+    ends at the latest vintage horizon with terminal R_bar. q_d = POS -> F all day (D2 rule).
+    x_mode 'above_tail': x inside every live vintage bound, ABOVE ubar where no vintage... (adversarial for D1);
+           'inside_all': x inside every live vintage bound and inside ubar.
+    Returns per-day records."""
+    T = 96; Ntot = days * T
+    base = np.concatenate([day_profile(rng) for _ in range(days + 3)])
+    V = []
+    for tau in range(0, Ntot, k):
+        hh = np.arange(tau, tau + Lv)
+        if revision == "upward":   # later vintages see a higher evening; early ones are optimistic
+            ph = (hh % T); bias = np.where(ph >= 64, 25.0 * ((tau % T) / T) - 15.0, 0.0)
+        else:
+            bias = rng.normal(0, 4, Lv)
+        V.append(dict(tau=tau, end=tau + Lv, nh=base[hh] + bias, sig=hourly(rng, 3, 8, T=((Lv + 3) // 4) * 4)[:Lv]))
+    recs = []
+    s, on, rem = rng.uniform(p.s_min, p.s_max), False, 0
+    for dd in range(days):
+        ds, de = dd * T, (dd + 1) * T; q = qs[dd]
+        ubar = ubase + (q if q < POS else 0.0) * sigbar
+        Rb, Rinf = periodic_reserve(p, ubar)
+        switch = d6 and Rinf
+        live = [v for v in V if (v["tau"] <= ds < v["end"]) or (ds <= v["tau"] < de)]
+        last_at_ds = max([v for v in live if v["tau"] <= ds], key=lambda v: v["tau"])
+        live = [v for v in live if v["tau"] >= last_at_ds["tau"]]
+        def vb(v, h): return v["nh"][h - v["tau"]] + q * v["sig"][h - v["tau"]]
+        # true net load for the day
+        x = np.zeros(T)
+        for i, h in enumerate(range(ds, de)):
+            cov = [vb(v, h) for v in live if v["tau"] <= h < v["end"]]
+            c = min(cov) if cov else np.inf
+            if x_mode == "inside_all": c = min(c, ubar[h % T])
+            elif x_mode == "above_tail": c = c if cov else ubar[h % T]
+            x[i] = c - rng.uniform(0, 1.0)
+            if x_mode == "above_tail" and cov: x[i] = max(x[i], ubar[h % T] + 5.0) if c > ubar[h % T] + 6.0 else x[i]
+        # scores: narrow (sketch v1) and wide (revision)
+        vt = max(((x[h - ds] - v["nh"][h - v["tau"]]) / v["sig"][h - v["tau"]])
+                 for v in live for h in range(max(v["tau"], ds), min(v["end"], de)))
+        tail = (x - ubase) / sigbar[np.arange(ds, de) % T] if np.ndim(sigbar) else (x - ubase) / sigbar
+        covered = np.array([any(v["tau"] <= h < v["end"] for v in live if v["tau"] <= h) for h in range(ds, de)])
+        narrow = max(vt, float(np.max(tail[~covered])) if (~covered).any() else -np.inf)
+        wide_start = 0 if (r4 or switch) else max(0, min(v["end"] for v in live) - ds)
+        wide = max(vt, float(np.max(tail[wide_start:])) if wide_start < T else -np.inf)
+        sF, onF, remF = s, on, rem; UC = UF = 0.0; first = None; forced_after = 0
+        for i, t in enumerate(range(ds, de)):
+            if q >= POS:
+                a, adm = (1.0, 1.0, 1.0), False
+            else:
+                iss = [v for v in live if v["tau"] <= t]
+                lat = max(iss, key=lambda v: v["tau"])
+                end = de if switch else lat["end"]
+                if end - t < p.d + 2: end = t + p.d + 2
+                ub = np.empty(end - t)
+                for j, h in enumerate(range(t, end)):
+                    if rule == "latest":
+                        b = vb(lat, h) if h < lat["end"] else ubar[h % T]
+                    else:
+                        cv = [vb(v, h) for v in iss if h < v["end"]]
+                        b = min(cv) if cv else ubar[h % T]
+                    ub[j] = min(b, ubar[h % T]) if r4 else b
+                rt = p.s_min if switch else Rb[end % T]
+                a, adm = shield(p, s, on, rem, ub, rt, propose(pol, i, rng))
+                if adm and first is None: first = i
+                elif (not adm) and first is not None: forced_after += 1
+            s, on, rem, un = plant(p, s, on, rem, a[0] > 0.5, a[1], a[2], x[i]); UC += un * p.dt
+            sF, onF, remF, unF = plant(p, sF, onF, remF, True, 1.0, 1.0, x[i]); UF += unF * p.dt
+        recs.append(dict(A=UC - UF, err_n=narrow > q, err_w=wide > q, switch=bool(switch), qinf=q >= POS,
+                         forced_after=forced_after, end_below_F0=s < sF - 1e-6))
+    return recs
+
+
+def summarise(recs):
+    A = np.array([r["A"] for r in recs]); en = np.array([r["err_n"] for r in recs]); ew = np.array([r["err_w"] for r in recs])
+    bad = A > TAU_A
+    return dict(site_days=len(recs), days_A_gt_tau=int(bad.sum()), max_A_kWh=round(float(A.max()), 3),
+                A_days_with_narrow_err0=int((bad & ~en).sum()), A_days_with_wide_err0=int((bad & ~ew).sum()),
+                wide_err_rate=round(float(ew.mean()), 3), switch_days=int(sum(r["switch"] for r in recs)),
+                qinf_days=int(sum(r["qinf"] for r in recs)), forced_after_first=int(sum(r["forced_after"] for r in recs)),
+                days_ending_below_F0_soc=int(sum(r["end_below_F0"] for r in recs)))
+
+
+def check_D1(rng, runs=40, days=4):
+    """D1: old-vintage certificates rely on the tail ubar inside the latest horizon. Adversarial: upward revision, x above ubar
+    inside the latest vintage's horizon. Narrow score misses shortfall days; the wide score must catch every one."""
+    out = {}
+    for rule in ["latest", "intersection"]:
+        recs = []
+        for i in range(runs):
+            p = Par(kappa=float(rng.choice([0.4, 0.5])), d=2)
+            ub0 = 0.55 * np.max(np.stack([day_profile(rng) for _ in range(5)]), axis=0)
+            recs += run_cont2(p, rng, days, Lv=12, k=4, rule=rule, qs=[1.0] * days, ubase=ub0, sigbar=np.full(96, 4.0),
+                              pol=POLICIES[i % 5], x_mode="above_tail")
+        out[rule] = summarise(recs)
+    return out
+
+
+def check_D3(rng, runs=40, days=4):
+    """D3: intersection rule, x covered by everything (wide score <= q). Without the ubar clip (r4) the receding window's new
+    last step can exceed ubar and F can be rejected; with r4 recursive feasibility within the day must hold (0 forced)."""
+    out = {}
+    for r4 in [False, True]:
+        recs = []
+        for i in range(runs):
+            p = Par(kappa=float(rng.choice([0.4, 0.5])), d=2)
+            ub0 = 0.8 * np.max(np.stack([day_profile(rng) for _ in range(5)]), axis=0)
+            recs += run_cont2(p, rng, days, Lv=12, k=4, rule="intersection", qs=[1.0] * days, ubase=ub0,
+                              sigbar=np.full(96, 4.0), pol=POLICIES[i % 5], x_mode="inside_all", revision="noise", r4=r4)
+        out["r4" if r4 else "no_r4"] = summarise(recs)
+    return out
+
+
+def check_D6_D2(rng, runs=40, days=5):
+    """D6: day-wise q, large envelope so T2/T3 fail on high-q days -> switch to day-end window. D2: some q = +inf days -> F all
+    day. x inside everything; check no A>tau day with wide err = 0. Also D7 deferred-harm indicator."""
+    recs = []
+    for i in range(runs):
+        p = Par(kappa=float(rng.choice([0.5, 0.6])), d=2)
+        ub0 = np.max(np.stack([day_profile(rng) for _ in range(5)]), axis=0)
+        qs = list(rng.choice([0.5, 1.0, 6.0, 15.0, POS], size=days))
+        recs += run_cont2(p, rng, days, Lv=12, k=4, rule="latest", qs=qs, ubase=ub0, sigbar=np.full(96, 6.0),
+                          pol=POLICIES[i % 5], x_mode="inside_all", revision="noise")
+    return summarise(recs)
+
+
+def check_D2_counterexample():
+    """D2: u = +inf (stand-in) on a short window does not clip, so 'q = +inf makes every window infeasible' is false."""
+    p = Par()
+    out = {}
+    for L in (5, 9, 35):
+        R, inf = reserve(p, np.full(L, POS), 0, p.s_min); out[f"L-1={L}"] = dict(R_star_kWh=round(R, 2), infeasible=inf)
+    return out
+
+
 def vacuity_table():
     rows = []
     for g in [0.005, 0.01, 0.05, 0.1, 0.3, 0.5]:
@@ -389,6 +535,10 @@ if __name__ == "__main__":
     R["P2_periodic_closed_form"] = check_periodic_closed_form(np.random.default_rng(9))
     R["P2_terminal_short_window"] = check_P2_terminal(np.random.default_rng(10))
     R["P2_terminal_long_window"] = check_P2_terminal(np.random.default_rng(11), Lv=40, k=8, kappas=(0.6, 0.8))
+    R["REV_D1_wide_tail_score"] = check_D1(np.random.default_rng(12))
+    R["REV_D3_intersection_r4"] = check_D3(np.random.default_rng(13))
+    R["REV_D6_D2_switch_and_qinf"] = check_D6_D2(np.random.default_rng(14))
+    R["REV_D2_counterexample"] = check_D2_counterexample()
     for kk, v in R.items(): print(kk, v)
     print("ACI block-excess bound (1+2g)/(n g) on the day-level rate, n = 60/100/150 days:")
     for g, r in vacuity_table(): print("  gamma", g, r)

@@ -6,6 +6,8 @@ Builds on (read-only): `/home/claude/minigrid-shield/theory/proof.md` (Lemmas 0-
 Check script: `theory/check_p1p2.py` (numpy only, synthetic arrays, fixed seeds, sha256 prefix `2e0f807fedd65e62`). No file under
 `data/raw/` or `heldout/` was read.
 
+> **Revision note (2026-12-24, appended after the blind review `theory/REVIEW_P1P2.md`): see section 6 at the end; it amends §§1-3 and supersedes the line "q = +∞ makes every window infeasible" in §2.**
+
 **Closed-form verdict: KEPT (conditional).** P2 needs no optimiser. Per step, each candidate costs one O(L) backward recursion plus
 the O(d) check C. The terminal value costs O(2P) once per day (P = steps per day). This holds under conditions P2-T1..T3 below. If
 the tail envelope has a positive per-period deficit (T2 fails), no finite terminal reserve exists. The guarantee then falls back to
@@ -240,4 +242,118 @@ ACI block-excess bound (1+2g)/(n g) on the day-level rate, n = 60/100/150 days:
   gamma 0.3 [0.089, 0.053, 0.036]
   gamma 0.5 [0.067, 0.04, 0.027]
 runtime_s 29.1
+```
+
+## 6. Revision 2026-12-24 (after the blind review, `theory/REVIEW_P1P2.md` Parts B-C)
+
+The text in §§0-5 above stays as written, for the record. This section amends it item by item. The script was revised and re-run:
+the new sha256 prefix is `ae65b015933783ba`; the previous version had `2e0f807fedd65e62`. The new output is in §6.9. The closed-form verdict is
+unchanged: **KEPT (conditional)**. Every fix below is a rule or a wider score, and none needs an optimiser.
+
+### 6.1 D1: the tail term of the reliance set was too narrow (substantive; accepted)
+- **Error in §3.** The sketch added the tail term only for the steps of day δ "beyond the latest vintage's horizon". That is wrong. A
+  certificate issued at t0 under vintage v(t0) relies on ū_h for every h ≥ end_{v(t0)}, including steps the latest vintage covers.
+  So a day can have ū_h < x_h ≤ u^latest_h, S_δ ≤ q_δ, and still an avoidable shortfall. The same holds for the intersection rule
+  wherever the minimum falls back to ū.
+- **Fix chosen: option (a), the wide tail term.** 𝓡_δ also contains (x_h − m̄_h)/σ̄_h for every step h of day δ with
+  h ≥ min_{v live on δ} end_v. Under rule R4 (§6.3), or on a D6 switch day, this becomes every h of day δ.
+- **Alternative (b)**, which is allowed but not the default: every vintage's horizon reaches at least the day end + L. Then the tail
+  is never used inside a day, and the term is empty. Day-ahead vintages re-issued every k hours satisfy (b) only if their horizon is
+  at least 24 h + k + L.
+- **Why the fix closes the gap.** Every tail step any live certificate can use is now inside 𝓡_δ. So S_δ ≤ q_δ ⇒ A1′ on everything
+  relied on ⇒ A_δ ≤ tol. That restores P1(i)'s link, and with it P1(ii) and P2(a).
+- **MEASURED (`REV_D1_wide_tail_score`).** Adversarial set-up: an upward revision, x above ū inside the latest horizon, κ ∈
+  {0.4, 0.5}, 160 site-days per rule.
+  - latest rule: 39 shortfall days, **all 39 with narrow err = 0** (the v1 score misses them); **0 with wide err = 0**.
+  - intersection rule: 40 shortfall days, **40 vs 0**.
+  - Caveat: the wide err rate is 1.0 here by construction, so this test shows that the wide score catches the case, not what it
+    costs in coverage. That cost is an empirical P3 question.
+
+### 6.2 D2: what happens when q = +∞ (accepted; this replaces the first sub-bullet under B2 in §2)
+- The old statement "q = +∞ makes every window infeasible" is **false**. With u = +∞, c_k = P_inv·dt/η_d is finite, so a short window
+  need not clip. MEASURED (`REV_D2_counterexample`, u = 1e6): with L−1 = 5, R* = 237.89 kWh and the window is feasible; with
+  L−1 = 9, R* = 364.21 kWh, also feasible; with L−1 = 35 it is infeasible.
+- **New rule R5:** if q_δ = +∞ (α_δ < 0), the shield is bypassed and F is applied all day. Then A_δ = 0 and err_δ = 0, which is
+  what Lemma 4.1 needs. Line 97 of §2 is withdrawn, and the review's (P-c) is adopted.
+- MEASURED:
+  - `P1ii_aci_drift`: 47 days with q = +∞, **0** of them with A > τ or err = 1.
+  - `P1ii_aci_regime`: 31 such days, **0**.
+  - `REV_D6_D2`: 42 such days, all with A ≤ τ.
+
+### 6.3 D3: a missing assumption at the step the receding window adds (accepted)
+- **Assumption A-D3.** At every step t, the bound at the window's newly added last step satisfies
+  u^eff,(t+1)_{t+L} ≤ ū_{t+L}. P2(b) for the intersection rule holds under A-D3. The same condition must be added to the
+  "exact condition" stated for the latest rule.
+- **Rule R4 (optional), which enforces A-D3:** u^eff_h := min(u^eff_h, ū_h) at every h. Its cost: the wide tail term must then cover
+  every step of day δ (§6.1).
+- MEASURED (`REV_D3_intersection_r4`, x covered by everything, 160 site-days): forced steps after the first admission were **111
+  without R4 and 0 with R4**; A > τ on **0** days in both. So recursive feasibility needs A-D3, and safety does not.
+
+### 6.4 D4: the tolerance in F's power test (accepted)
+- The claims "F's power test is an equality" and "it never enters forced mode" hold only up to tolerance. When s_{t+1} = R* − 1e-9
+  kWh and the battery is energy-limited, F's power deficit can reach 1e-9·η_d/dt (1.14e-8 kW at dt = 1/12 h).
+- **Rule:** power-test tolerance tol_p = 1e-9 kW + TOL_S·η_d/dt, with reserve tolerance TOL_S = 1e-9 kWh as in [pred]. This is now in
+  `shield()`.
+- The soundness slack becomes at most T(tol_p·dt + TOL_S·η_d). For T = 288 at dt = 1/12 h that is below 6e-7 kWh, still under
+  τ_A = 1e-6 kWh, so [pred]'s tolerance budget holds (arithmetic, INFERENCE).
+- MEASURED: `P2_reissue` intersection still has 0 forced steps after the first admission, and every soundness count is unchanged.
+
+### 6.5 D5: recursive feasibility holds within a day only (accepted)
+- P2(b) is claimed **within a day only**. At a day boundary, q_δ, ū and the set of live vintages all change, so u^eff can rise.
+  Safety across the boundary still follows from the day reset of P1(i).
+- The intersection rule takes the minimum over vintages **issued at or before t** and live on day δ. That is the A2′ (causality)
+  reading, and it is what the code does (`iss = [v ... if v["tau"] <= t]`). The phrase "plus those issued during the day" in §3 means
+  "issued during the day up to t".
+
+### 6.6 D6: switch day by day when T2 or T3 fails (accepted)
+- ū = m̄ + q_δσ̄ depends on q_δ, so T2 or T3 can fail on high-q days only.
+- **Rule R6:** on any day where `periodic_reserve(ū(q_δ))` reports T2 or T3 failure, the window runs to the day's end with
+  r_term = s_min (A6′(a)). The wide tail term then covers every h of the day.
+- This replaces §4 item 3's "global site property" reading.
+- MEASURED (`REV_D6_D2`, 200 site-days, q ∈ {0.5, 1, 6, 15, +∞}): 72 switch days, 42 days with q = +∞, **0 days with A > τ**.
+
+### 6.7 D7: harm can be deferred to the next day (accepted as a limitation)
+- A_δ is measured against F0_δ, started from the controller's own state at the start of the day. A policy can end day δ low, with
+  A_δ ≈ 0, and push the cost into day δ+1, where A_{δ+1} ≈ 0 as well. P1 does not bound this.
+- **Paper wording, for the protocol-architect and paper-writer:** add a descriptive cross-day metric, for example the end-of-day SoC
+  relative to F0_δ's end-of-day SoC, and the whole-run unserved energy relative to F applied from the start of the run.
+  Alternatively, state the gap as a limitation.
+- No carry-over term is proposed. Bounding it would need a terminal SoC constraint (r_term ≥ some target at the day end), which is a
+  design choice for G1 and not a theorem.
+- MEASURED descriptive indicator (days ending below F0_δ's SoC): 118/200 in `REV_D6_D2`, and 160/160 in the D1 and D3 runs. A large
+  share is expected, since F keeps the generator on; the indicator alone is not evidence of harm.
+
+### 6.8 Updated verdicts
+- P1(i) and P1(ii): hold with rules R1-R2 and R5-R6 and the wide 𝓡_δ.
+- P2(a): holds with the wide 𝓡_δ.
+- P2(b), intersection rule: holds within a day under A-D3 (or rule R4), up to tol_p.
+- P2(b), latest rule: fails in the admission sense.
+- P2-T: unchanged.
+- "Proved" may be written only once the derivation-checker confirms D1-D3 as closed in this text.
+
+### 6.9 Script output, revised (`python3 -I theory/check_p1p2.py`, sha256 `ae65b015933783ba`)
+```
+P1i_sound {'episodes': 1500, 'violations': 0, 'max_A_kWh': 0.0, 'admitted_steps': 143857}
+P1i_EF_outside_bound {'episodes': 300, 'broke': 300, 'max_A_kWh': np.float64(271.9962860520528)}
+P1i_monotone_in_eps_k {'pairs': 3000, 'violations': 0}
+P1ii_aci_drift {'days': 600, 'alpha': 0.1, 'gamma': 0.05, 'shift': 'drift', 'err_rate': 0.1, 'shortfall_day_rate': 0.005, 'shortfall_without_err': 0, 'prop41_gap': 0.0, 'prop41_bound': 0.03166666666666667, 'worst_block_excess_count': 6.399999999999999, 'block_bound': 22.0, 'q_inf_days': 47, 'q_inf_days_with_A_or_err': 0}
+P1ii_aci_regime {'days': 600, 'alpha': 0.05, 'gamma': 0.01, 'shift': 'regime', 'err_rate': 0.04833333333333333, 'shortfall_day_rate': 0.0033333333333333335, 'shortfall_without_err': 0, 'prop41_gap': 0.0016666666666666705, 'prop41_bound': 0.16, 'worst_block_excess_count': 5.9, 'block_bound': 102.0, 'q_inf_days': 31, 'q_inf_days_with_A_or_err': 0}
+P1ii_EF_per_step_bounds {'days': 1000, 'per_step_alpha': 0.1, 'window_miss_rate': 1.0}
+P2_reissue {'latest': {'episodes': 800, 'violations': 0, 'max_A_kWh': 0.0, 'forced_steps_after_first_admission': 48, 'forced_steps_at_reissue_steps': 29}, 'intersection': {'episodes': 800, 'violations': 0, 'max_A_kWh': 0.0, 'forced_steps_after_first_admission': 0, 'forced_steps_at_reissue_steps': 0}}
+P2_EF_latest_only_cover {'episodes': 600, 'broke': 74, 'max_A_kWh': np.float64(52.489760659577215)}
+P2_periodic_closed_form {'envelopes': 400, 'flag_agreement': 400, 'max_abs_diff_kWh': 0.0}
+P2_terminal_short_window {'naive': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 35, 'max_A_d_kWh': 101.24020322910216, 'runs_with_infeasible_tail': 0}, 'periodic': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 0, 'max_A_d_kWh': 0.0, 'runs_with_infeasible_tail': 0}}
+P2_terminal_long_window {'naive': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 0, 'max_A_d_kWh': 0.0, 'runs_with_infeasible_tail': 0}, 'periodic': {'runs': 30, 'site_days': 180, 'days_with_A_gt_tau': 0, 'max_A_d_kWh': 0.0, 'runs_with_infeasible_tail': 0}}
+REV_D1_wide_tail_score {'latest': {'site_days': 160, 'days_A_gt_tau': 39, 'max_A_kWh': 158.431, 'A_days_with_narrow_err0': 39, 'A_days_with_wide_err0': 0, 'wide_err_rate': 1.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 898, 'days_ending_below_F0_soc': 160}, 'intersection': {'site_days': 160, 'days_A_gt_tau': 40, 'max_A_kWh': 142.904, 'A_days_with_narrow_err0': 40, 'A_days_with_wide_err0': 0, 'wide_err_rate': 1.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 768, 'days_ending_below_F0_soc': 160}}
+REV_D3_intersection_r4 {'no_r4': {'site_days': 160, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'A_days_with_narrow_err0': 0, 'A_days_with_wide_err0': 0, 'wide_err_rate': 0.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 111, 'days_ending_below_F0_soc': 160}, 'r4': {'site_days': 160, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'A_days_with_narrow_err0': 0, 'A_days_with_wide_err0': 0, 'wide_err_rate': 0.0, 'switch_days': 0, 'qinf_days': 0, 'forced_after_first': 0, 'days_ending_below_F0_soc': 160}}
+REV_D6_D2_switch_and_qinf {'site_days': 200, 'days_A_gt_tau': 0, 'max_A_kWh': 0.0, 'A_days_with_narrow_err0': 0, 'A_days_with_wide_err0': 0, 'wide_err_rate': 0.0, 'switch_days': 72, 'qinf_days': 42, 'forced_after_first': 362, 'days_ending_below_F0_soc': 118}
+REV_D2_counterexample {'L-1=5': {'R_star_kWh': 237.89, 'infeasible': False}, 'L-1=9': {'R_star_kWh': 364.21, 'infeasible': False}, 'L-1=35': {'R_star_kWh': 400.0, 'infeasible': True}}
+ACI block-excess bound (1+2g)/(n g) on the day-level rate, n = 60/100/150 days:
+  gamma 0.005 [3.367, 2.02, 1.347]
+  gamma 0.01 [1.7, 1.02, 0.68]
+  gamma 0.05 [0.367, 0.22, 0.147]
+  gamma 0.1 [0.2, 0.12, 0.08]
+  gamma 0.3 [0.089, 0.053, 0.036]
+  gamma 0.5 [0.067, 0.04, 0.027]
+runtime_s 32.8
 ```
