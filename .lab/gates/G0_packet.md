@@ -1,13 +1,15 @@
 # G0 Question: Does the reserve certificate pay for itself on real mini-grid data? (working title)
-Date: 2026-12-24   Paper class: standard (conditional on the real-data test passing before G1)   Budget used: 6/35
+Date: 2026-12-24   Paper class: standard (conditional on the real-data test passing before G1)   Budget used: 5/35 (literature scout x2 after a server restart, venue, novelty, charter)
 Decision requested: **approve the REVISED question** with conditions, edit it, or reject. No external deadline; self-set G0 target 2027-01-05.
 Read these first: this file, `.lab/gates/G0_charter.md`, `.lab/gates/G0_novelty.md`, `.lab/gates/G0_director_threat.md`, `.lab/gates/venue.md`.
-Charter steward verdict: see `.lab/gates/G0_charter.md` (pending at time of writing; this line is updated when it reports)
-Authorship and AI use: Clement Aidoo is the sole (human) author; AI assistance is disclosed in every version.
+Charter steward verdict: **APPROVE-FOR-HUMAN with 14 conditions** (`.lab/gates/G0_charter.md` section 7); paste conditions 1-14 into your approval, or edit them
+Authorship and AI use: Clement Aidoo is the sole (human) author. AI agents drafted the question options, the as-received wording and its revision, the literature map and venue scan; this is disclosed accurately in every version (charter condition 12).
 Open alerts (verbatim from `.lab/ALERTS.md`):
 - AMBER 2026-12-24 literature-scout near neighbours (Nekoei 2512.01046, Looney 2610.40078, Vemula 2611.34779) narrow the novelty claim lit/landscape.md:84
 - AMBER 2026-12-24 venue-strategist follow-up must have little overlap with the predecessor letter and preprint (doi:10.31224/9162); cite and disclose .lab/gates/venue.md:21
 - AMBER 2026-12-24 research-director real-data usability untested (Renewvia download, curtailed PV) lit/landscape.md:36
+- AMBER 2026-12-24 charter-steward refutation clause lacks a κ≥1 "only where" refutation and "both inner policies" is ambiguous .lab/gates/G0_novelty.md:16
+- AMBER 2026-12-24 charter-steward CC BY-SA share-alike conflicts with Charter item 1 data licence; ruling needed lit/landscape.md:40
 
 ## Question
 **As received** (verbatim from `.lab/QUESTION.md`). The Director drafted this wording from your choice of "Option 2" on 2026-12-24; please confirm it as a fair statement of intent:
@@ -48,7 +50,7 @@ Closest prior work, and the difference:
 - against a fair rollout shield;
 - with κ as the factor that discriminates between the hypotheses.
 
-**Overlap with the L-CSS letter:** L-CSS says a later paper "should have little overlap" with the letter. This paper uses new data, a new bound, new theory (P1, P2), a new comparator and new results, with no reused text or figures, and cites the letter and doi:10.31224/9162.
+**Overlap with the L-CSS letter:** L-CSS says a later paper "should have little overlap" with the letter. Reused, and stated as reused: the plant model, the closed-form certificate and the κ factor. The predecessor already ran κ = 1.2 and 1.0, plus 0.5 as exploratory (main_ext.tex:931-937), so κ itself is not new. New: κ as the confirmatory factor separating the certificate from the rollout shield, on real data, with a learned bound, new theory (P1, P2) and a new comparator. No reused text, figures or tables. The letter and doi:10.31224/9162 are cited, and the cover letter discloses them.
 
 **Still to check:** Hussain 2018 has not been opened, and needs opening before G1. Re-search for new near neighbours before G3.
 
@@ -57,10 +59,12 @@ Closest prior work, and the difference:
 - **Backup:** Energy and AI, only with written confirmation of the fee waiver (Ghana is in Research4Life Group A).
 - **Stretch:** IEEE Transactions on Smart Grid, decided at G2 (target 2027-02-23).
 - **Format:** IEEEtran, 10 pages or fewer.
+- **Caveat:** venue.md was screened against the as-received question, and its page estimate (line 5) conflicts with line 58. The venue-strategist re-screens after approval (charter condition 14).
 
 ## Class, budget and resources
-- **Class:** standard (three questions, two new propositions); budget 6 of 35 instances used. If the data test fails, re-run G0. Do not fall back to a synthetic note, because it would overlap the letter.
+- **Class:** standard (three questions, two new propositions); budget 5 of 35 instances used. If the data test fails, re-run G0. Do not fall back to a synthetic note, because it would overlap the letter.
 - **Compute (MEASURED):** this workspace has 2 CPU cores and 7 GB RAM. torch and stable-baselines3 are not installed yet; a SAC timing pilot is needed before G1.
+- **Zenodo still blocked at the charter check (proxy 403, 2026-12-24).** When access arrives, go/no-go items 1 and 2 run first: they are cheap and decide whether "real data" survives.
 - **Data (MEASURED):** the Renewvia GitHub repo holds scripts only. The data (`vrmgeneration.parquet`, generator power and state, PV charger power, AC load, battery SoC) is on Zenodo, which this workspace cannot reach yet. You chose Option A (allow zenodo.org); if that doesn't take effect, you attach the file.
 
 ## Real-data go/no-go test (before G1; thresholds fixed at G1)
@@ -85,8 +89,17 @@ Items 1-3 failing means re-running G0.
   6. Overlap with the letter.
   7. Compute.
   8. Prior work not yet opened.
-- **Licences:** Renewvia data is CC BY-SA 4.0 (UNVERIFIED until downloaded). Any derived data we publish must stay CC BY-SA. Nekoei's code is MIT.
-- **Dual use and ethics:** none expected. The data comes from customer meters, so check the anonymisation notes in Renewvia's notes.md.
+- **Licences:**
+  - Renewvia is CC BY-SA 4.0 per the Zenodo record only; the GitHub repo has no licence text. Confirm it on download.
+  - ShareAlike: any released derived data must be CC BY-SA 4.0, not our usual CC BY. This is an exception to Charter item 1, recorded as a ruling (charter condition 8). Preferred route: release MIT scripts plus split definitions that rebuild the data from Renewvia's DOI.
+  - Open-Meteo is CC BY 4.0, with attribution.
+  - Nekoei's code is MIT; keep the notice on anything copied. Nekoei's data is CC BY-NC and is not used.
+- **Privacy:** Renewvia's anonymisation is labelled "(draft)", and its customer tables hold personal data (notes.md:138-155). Rule (charter condition 7):
+  - Only site-level VRM telemetry and site metadata are used.
+  - No customer, SparkMeter or payment table is loaded, copied or released.
+  - Village names and coordinates are not republished.
+  - Any personal data found means a RED alert and work stops.
+- **Dual use:** none.
 
 ## Decisions for the author
 0. Confirm or edit the as-received wording, which was drafted for you.
@@ -94,6 +107,10 @@ Items 1-3 failing means re-running G0.
 2. Accept the standard class, conditional on the data test; if the test fails, G0 is re-run.
 3. Confirm the venue plan (SEGAN, Energy and AI as backup, IEEE Transactions on Smart Grid as stretch). Agree to open the SEGAN guide yourself before G3.
 4. Data access: confirm zenodo.org is allowed in Settings, or attach `vrmgeneration.parquet`.
+5. **Close two refutation gaps** (charter checklist item 2). The revised question above is copied verbatim, so it can only change through your approval note or a dated revision. Suggested wording (`G0_charter.md` section 6):
+   - (b) Replace "if the certified inner policy's held-out fuel is not below load-following's for both inner policies" with "if neither certified inner policy's held-out fuel is below load-following's". A SAC-only failure is then reported as a finding.
+   - (a) Append "; the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more fuel beyond the same margin".
+   - Say "accept both refutation edits" in your approval to adopt them.
 
 ## Commands
 - Approve: `/canlabs-research-os:lab-gate approve G0 <your conditions>`
