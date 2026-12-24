@@ -15,7 +15,7 @@ Status of conditions 1-6 as found in the repository at drafting (summary, not ve
 | Cond. | Subject | Status at drafting | Evidence |
 |---|---|---|---|
 | 1 | Real-data go/no-go, licence and DUA | PARTIAL: items 2, 4, 6 pass; item 3 (reconstruction) and item 4 (censoring) are now fixed rules in section 6 (V7, V8); the licence and "no data-use agreement" are not yet re-read on the Zenodo record page with a quote | `results/datacheck/DATACHECK.md:9`; `lit/sources.csv:7` (licence read at "abstract" level) |
-| 2 | Numbers in PROTOCOL | Done in this file (POWER.md numbers integrated), except the four author decisions (section "Open decisions for G1") and the pre-G1 fuel-variance re-estimate (4.5) | sections 2, 4, 5 |
+| 2 | Numbers in PROTOCOL | Done in this file (POWER.md numbers integrated), except the author decisions (section "Open decisions for G1"); the pre-G1 fuel-variance re-estimate is done (4.5) | sections 2, 4, 5 |
 | 3 | Refutation completed | Done: author accepted both edits; approved question in `.lab/QUESTION.md` | `.lab/gates/G0_novelty.md:117-120` |
 | 4 | Theory before G1 | Done; "proved (in the simulation model, under the stated assumptions)" for P1(i), P1(ii), P2(a), P2(b) intersection, P2-T | `theory/REVIEW_P1P2.md:215-223` |
 | 5 | Prior work | Hussain opened and compared, no G0 trigger; Costilla C-c and zhou2026finite per TASKS.md T8 (done; not re-opened by me) | `theory/hussain_compare.md:3`; `lit/sources.csv:46` |
@@ -118,7 +118,7 @@ clauses ("the same margin").
 
 | Clause (verbatim fragment) | Operational test (held-out stage; the evaluation stage applies the same rule and is reported at G2) |
 |---|---|
-| "the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α" | Per κ cell × {SAC, MPC}, primary certificate (window-level ACI, intersection rule, α = 0.10, primary sites): k = Σ_δ Y_δ over n usable held-out site-days; refuted if the raw CP_lower(k, n; 0.95) > α (at n = 287: k ≥ 38; POWER.md §2.1). The approved 95% level is kept per cell (no correction); disclosed family-wise false-refutation probability at the boundary p = α, per inner-policy class over 4 κ cells (1.2, 1.0, 0.8, κ_low): ≤ 0.1834 (α 0.10, n 287) and ≤ 0.1526 (α 0.05, n 561) (union bound, POWER.md §2.5 and Appendix). Secondary: the same at α = 0.05 on the 8-site pool (SAC) |
+| "the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α" | Per κ cell × {SAC, MPC}, primary certificate (window-level ACI, intersection rule, α = 0.10, primary sites): k = Σ_δ Y_δ over n usable held-out site-days; refuted if the raw CP_lower(k, n; 0.95) > α (at n = 287: k ≥ 38; POWER.md §2.1). The approved 95% level is kept per cell (no correction); disclosed family-wise false-refutation probability at the boundary p = α, per inner-policy class over 4 κ cells (1.2, 1.0, 0.8, κ_low): ≤ 0.1834 (α 0.10, n 287) and ≤ 0.1526 (α 0.05, n 561) (union bound, POWER.md §2.5 and Appendix). Across both inner-policy classes at α 0.10 (8 cells: 4 κ × {SAC, MPC}), by the same union-bound method from POWER.md's per-cell boundary rate 0.0458 (Appendix): ≤ 8 × 0.0458 = 0.3664 (protocol-architect arithmetic). The α 0.05 pool test is SAC only, so its bound stays 0.1526. Secondary: the same at α = 0.05 on the 8-site pool (SAC) |
 | "if any held-out day whose realised errors stay inside the issued bounds shows an avoidable shortfall" | Every certified arm (all bound types, both α, all κ, d, inner policies including the stress policies of 4.1): refuted if any held-out site-day has S_δ ≤ q^used_δ and A_δ > τ_A. Days bypassed by rule R5 (F all day) are covered trivially |
 | "if neither certified inner policy's held-out fuel is below load-following's" | Per κ cell: refuted if neither SAC (pooled over d) nor MPC (d = 3) is Holm-significantly below LF (Q2 row; POWER.md §4) |
 | "if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1" | At each κ < 1 cell (κ 0.8 and κ_low): refuted if the rollout shield's observed avoidable-shortfall day count ≤ the certificate's and the one-sided (1 − 0.05/4) upper bound of (F^roll − F^cert) < −m |
@@ -249,7 +249,7 @@ Every cell named here is in the grid of 4.1 and in the budget of section 8.
   F1-F3 below being in this protocol (they are). With no envelope, R4 is also undefined; turning it on would
   require defining ū and widening the score to the whole day (`theory/REVIEW_P1P2.md:200-202`), which enlarges err days and so
   q_δ, at no safety gain (safety holds without R4, `theory/P1_P2_sketch.md:290-291`).
-- **Fallback design (pre-specified; used only if F1 or F2 cannot be met by the implementation):** receding 24 h window with the P2-T terminal R̄, rule R6, the wide tail term
+- **Fallback design (pre-specified; used only on a systematic F2 failure, i.e. vintage horizons shorter than 24 h; with F3, an F1 failure costs fuel only and needs no fallback, derivation-checker note, `theory/REVIEW_P1P2.md` last section):** receding 24 h window with the P2-T terminal R̄, rule R6, the wide tail term
   over the whole day, and **R4 on**, so that P2(b) rests on no unenforced assumption. The choice is recorded in the G1 packet; no
   other part of this protocol changes.
 - **Rules kept**: R1 (reject a candidate whose window clips at s_max), R2 (de-duplicate, F tried last), R5 (q_δ = +∞ ⇒ bypass, F all
@@ -290,8 +290,9 @@ Every cell named here is in the grid of 4.1 and in the budget of section 8.
   development day; no reset at the held-out start** (POWER.md §3: both γ below α/(1−α), synthetic q = +∞ share ≤ 0.0084). α_{d1} (the level on
   the first held-out day, known before the block opens) is recorded per site, and the deterministic block bound
   α + (α_{d1} + γ)/(nγ) and the all-days Prop. 4.1 bound are reported beside the CP result. Theory follow-up (not a protocol
-  change; statistician's open issue 1, POWER.md §3 last sentence): the theory-lead checks this observed-α_{d1} form of the block
-  bound (the sketch's identity with Lemma 4.1 applied only to α_{d2+1}) before G2; until then the paper quotes the worst-case form.
+  change; statistician's open issue 1, POWER.md §3 last sentence): the observed-α_{d1} form of the block bound is **confirmed by the
+  derivation-checker** (`theory/REVIEW_P1P2.md` last section): it follows from the identity Σ err = nα + (α_{d1} − α_{d2+1})/γ and
+  α_{d2+1} ≥ −γ (Lemma 4.1 lower half, kept by R5). The paper may quote it; the worst-case form is reported beside it.
 - **Rollout shield**: per site, r_up = largest 5-min rise of x and N_max = largest x on usable calibration days; worst case
   ub_i = min(N_max, n_{t−1} + (i+1)·c·r_up), i = 0..W−1, n_{t−1} the last measured net load. Candidate ladder as the certificate's;
   a candidate is admitted iff the F-rollout from its next state over W steps has no shortfall in excess of F applied now
@@ -524,8 +525,8 @@ from MEASURED pilot rates, ±50% per `results/pilot/sac_timing.md:34`; re-projec
 | Forecaster fit, vintages, validation suite, one 139 s data build | ASSUMED | 1.5 |
 | **Total** | INFERENCE, ±50% | **33.3** |
 **Budget flag:** adding the κ = 0.8 cell (4-cell family of POWER.md v2) raises the projection from 25.2 h (`feasibility.md`, 3 κ) to
-33.3 h, above the 24-30 h planning range. Unless the Director or author accepts about 33 h before G1, V20 applies the cut order below
-at the first re-projection.
+33.3 h, above the 24-30 h planning range. **Accepted by the Director, 2026-12-24.** V20 still re-projects with measured rates, and the
+cut order below applies only if that re-projection exceeds the accepted level (about 33 h).
 **Cuts recorded** (sac_timing cut order, `results/pilot/sac_timing.md:96-100`, and charter checklist item 13): adopted (a) train
 unshielded, shield at deployment; (b) train_freq 4; (c) 15-min CE-MPC; (d) two parallel single-thread jobs; charter cut 1 (d at 2
 levels). SAC seeds raised to 10 for the confirmatory arms (POWER.md §6); the secondary arms use seeds 101-105 only. Recorded
@@ -533,7 +534,7 @@ reductions of the positive-control arm: CE-MPC on one bound and α (window-level
 only; hourly re-solve instead of every 15 min; MPC evaluation stage on the first 14 operating days of June 2024; unshielded MPC
 on the evaluation stage only. Rollout c tuned on the last 31 calibration operating days. Not cut: α at 2 levels, 3 bound types,
 held-out size.
-**If V20 projects > 30 h**, cut in this order, each as a dated deviation confirmed by the statistician, before any scored run:
+**If V20 projects above the accepted level (about 33 h)**, cut in this order, each as a dated deviation confirmed by the statistician, before any scored run:
 (1) W = 3d sensitivity arms dropped; (2) SAC seeds 10 → 5 (charter order item 2; POWER.md §6 then applies its 5-seed rows: Q2
 SAC MDD 8.10-8.40% instead of 6.15-6.54% of LF fuel, POWER.md v2 §4); (3) α 2 → 1 (keep α 0.10; the 8-site pool runs are then dropped); (4) bound types 3 → 2
 (drop split conformal; keep constant ε and window-level ACI). Items (1), (3), (4) save evaluation time only (training is
@@ -625,10 +626,10 @@ per-policy rates with a Bonferroni rule).
 ## Sign-off (before freeze; the Director records the final status in the G1 packet)
 | Role | Scope | Status | Evidence |
 |---|---|---|---|
-| statistician | sections 4-5 | SIGNED (POWER.md 2026-12-24 version 2), conditional on the author's G1 choices: sizing C1-C3 (POWER.md assumes the recommended one), α set and pool, M, γ | `analysis/POWER.md:3`, sign-off line before the Appendix; numbers integrated in 4.5 (statistician re-check of the integration: PENDING) |
+| statistician | sections 4-5 | SIGNED (POWER.md 2026-12-24 version 2), conditional on the author's G1 choices: sizing C1-C3 (POWER.md assumes the recommended one), α set and pool, M, γ | `analysis/POWER.md:3`, sign-off line before the Appendix; numbers integrated in 4.5; integration re-check **PASS** (`analysis/POWER.md`, last line) |
 | theory-lead | 4.3, V6 | CONFIRMED V6c (a), (b), (c), with F1, F2 and the R7 reporting condition | `theory/P1_P2_sketch.md` §7 |
-| derivation-checker | 4.3, V6c | CONFIRMED (third pass), conditional on F1-F3 being written into PROTOCOL (done in 4.3); re-read of this text: PENDING | `theory/REVIEW_P1P2.md`, "Third pass (V6c)" |
-| experiment-lead | sections 3, 6, 8 (feasibility, plant ratios, budget) | SIGNED WITH CHANGES C1-C10, 2026-12-24; C4-C10 adopted verbatim; C1-C3 written in as the recommended path, pending author decision (Open decisions 5-7); re-projection 25.2 h | `results/pilot/feasibility.md`, `results/pilot/fuel_variance.md` |
+| derivation-checker | 4.3, V6c | CONFIRMED (third pass), conditional on F1-F3 being written into PROTOCOL (done in 4.3); protocol text check **PASS** (`theory/REVIEW_P1P2.md`, last section) | `theory/REVIEW_P1P2.md`, "Third pass (V6c)" |
+| experiment-lead | sections 3, 6, 8 (feasibility, plant ratios, budget) | SIGNED WITH CHANGES C1-C10, 2026-12-24; C4-C10 adopted verbatim; C1-C3 written in as the recommended path, pending author decision (Open decisions 5-7); re-projection 25.2 h (3 κ), 33.3 h with the 4th κ cell, accepted by the Director 2026-12-24 | `results/pilot/feasibility.md`, `results/pilot/fuel_variance.md` |
 | author | Open decisions 1-7, choices P1-P5 | PENDING (at G1) | `.lab/GATE_LOG.md` |
 The Deviations section stays last so that it can be appended after G1.
 

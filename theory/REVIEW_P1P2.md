@@ -262,3 +262,14 @@ algorithm as implemented in `theory/check_p1p2.py`. The `experiments/` shield st
 **"Proved" list.** Unchanged: P1(i), P1(ii), P2(a), P2(b) under the intersection rule (within a day), and P2-T. For the
 protocol's fixed-end design they hold with A-D3 vacuous, R4 off, and R7 added. This is conditional on F1 and F2, or on the F3
 rule, being written into PROTOCOL before G1.
+
+---------------------------------------------------------------------------------------------------------------------------
+Protocol text check (commit e09971a), 2026-12-24: **PASS**.
+What I checked: PROTOCOL.md:236-272 (§4.3), V6 (444-455), V18 (477-479), V21 (483-487) and line 67, against the third pass.
+- These all match what I countersigned: the intersection rule with vintages issued ≤ t, the fixed end at de, R4 off, R1, R2, R5,
+  R7 with its reporting condition, F1 (including clock alignment), F2, the F3 rule, tol_p, and C near de.
+- The line references to this file (:200-202, :210, :222-223) point at the right text.
+- Non-blocking note 1 (line 252): the fallback design is triggered "if F1 or F2 cannot be met". With F3 in place, an F1 failure
+  costs only fuel and needs no fallback; only a systematic F2 failure (horizon < 24 h) does. Wording only.
+- Non-blocking note 2 (lines 290-293): I checked the observed-α_{d1} block bound α + (α_{d1}+γ)/(nγ). It follows from the
+  identity Σ err = nα + (α_{d1} − α_{d2+1})/γ and α_{d2+1} ≥ −γ (Lemma 4.1 lower half, kept by R5). It is valid.

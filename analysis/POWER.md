@@ -543,3 +543,5 @@ lag-1; cv_c (policy-by-shield SD, SAC) ASSUMED 0.005 / 0.02 / 0.08; S = 5 / 10. 
 
    compute (sac_timing.md, design B, tf4, N=5e5): 5 seeds 6.4 h, 10 seeds 12.8 h (feasibility.md re-projects the full budget to 25.2 h with 10 seeds)
 ```
+
+Integration check of PROTOCOL.md at commit e09971a (2026-12-24, statistician): PASS. Every POWER.md v2 number in §4.5, §5.1-5.4, the Q1-Q3 rows and clause table (lines 107-123), Open decisions 2-4 and the budget lines (SAC 80 runs 17.1 h = 12.8 x 80/60) matches, and the decision rules match my intent. Two minor non-blocking notes: (1) line 18 still lists the pre-G1 fuel-variance re-estimate as pending, but §4.5 (line ~352) records it as done; (2) line 121 discloses the Q1 familywise false-refutation rate per inner-policy class over 4 κ cells. Q1 is decided per κ x {SAC, MPC} (8 cells), so the union bound across both classes is twice the stated value; state this or keep the per-class wording explicit.
