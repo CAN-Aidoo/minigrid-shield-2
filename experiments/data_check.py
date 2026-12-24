@@ -1,8 +1,8 @@
 """Real-data go/no-go check (G0_novelty.md items 1-4). Site-level VRM telemetry only; no customer tables.
 Site names are replaced by codes S01..; the name map is written to data/raw/ (gitignored) and never released."""
 import sys, json, numpy as np, pandas as pd, pyarrow.parquet as pq
-SRC = sys.argv[1] if len(sys.argv) > 1 else "data/raw/vrmgeneration.parquet"
-OUT = "results/datacheck"
+SRC = next((x for x in sys.argv[1:] if not x.startswith("--")), "data/raw/vrmgeneration.parquet")
+OUT = "results/datacheck" if "--include-heldout" in sys.argv else "results/datacheck/dev_only"
 import os; os.makedirs(OUT, exist_ok=True)
 names = pq.ParquetFile(SRC).schema_arrow.names
 pv_cols = [n for n in names if (n.startswith("Solar_Charger_") and n.endswith("_PV_power")) or
@@ -16,6 +16,13 @@ for c in cols[2:]:
     if c != "Generator_start_stop_Generator_state":
         df[c] = pd.to_numeric(df[c], errors="coerce")
 df["t"] = pd.to_datetime(df["timestamp_local"], errors="coerce")
+# Held-out filter (G1 charter condition 4). This script first ran on 2026-12-24 before the held-out rule existed and then read all
+# dates (counts only; disclosed in PROTOCOL.md). From now on it drops held-out rows unless --include-heldout is passed after G2.
+# Note: uses the raw logger clock; the clock jump of 2024-03-11 is corrected in experiments/data_prep.py, not here.
+HELDOUT_START = pd.Timestamp("2024-09-01 00:00")
+if "--include-heldout" not in sys.argv:
+    df = df[df["t"] < HELDOUT_START - pd.Timedelta(hours=3)].copy()   # 3 h margin covers the uncorrected clock offset
+    assert (df["t"] < HELDOUT_START).all()
 sites = sorted(df["Project_Name"].dropna().unique())
 codes = {s: f"S{i+1:02d}" for i, s in enumerate(sites)}
 json.dump(codes, open("data/raw/site_codes_PRIVATE.json", "w"), indent=1)
