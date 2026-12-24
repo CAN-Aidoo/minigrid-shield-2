@@ -221,3 +221,44 @@ A second mode, "rand_adv", gave a wide err rate of 1.0: every shortfall was caug
 
 P2(b) for the latest rule is a negative result: state it as "fails, by counterexample", not as proved. All of these are about the
 algorithm as implemented in `theory/check_p1p2.py`. The `experiments/` shield still needs the code check of sketch §4 item 5.
+
+---------------------------------------------------------------------------------------------------------------------------
+## Third pass (V6c), 2026-12-24 (sketch §7; script sha256 prefix `46c9d1b067b96ebf`)
+
+**Own re-derivation, from the statements in sketch §7 and PROTOCOL §4.3.**
+- (a) The day is [12:00, 12:00). Vintages are issued at 00, 06, 12 and 18 h with a 24 h horizon [τ, τ+288). So the vintage issued
+  at ds covers [ds, de) exactly, and every later vintage on the day ends after de.
+  - Each certificate's window is [t0+1, de) with terminal s_min. That window lies inside the horizon of every vintage usable at t0.
+    So ū is never used, 𝓡_δ needs no tail term, and no step is stale. Part A.1 then holds with (C1) alone.
+  - Recursive feasibility: the window [t+2, de) keeps its terminal, and intersection makes u^eff non-increasing. The new R* is
+    therefore ≤ the old r_{t+2}, and lower c's cannot create a clip.
+  - F passes C. F's power test passes within tol_p. At t = de−1 the window is empty and R* = s_min.
+  - **CONFIRM.**
+- (b) A-D3 concerns the step a receding window adds at its far end. A fixed-end window adds none, so A-D3 is vacuous and R4 is not
+  needed. **CONFIRM.**
+- (c) Lemma 4.1 needs α > 1 ⇒ err = 1 (R7 books err = 1) and α < 0 ⇒ err = 0 (R5). These keep α ∈ [−γ, 1+γ], and Prop. 4.1 holds
+  for the booked err.
+  - The link 1{A > τ} ≤ err holds on R7 days trivially and on other days via P1(i).
+  - Clause 2 needs only P1(i) under the issued bound u = n̂ (q^used = 0).
+  - I agree with the reporting condition: report the ACI err rate and the issued-bound miss rate separately, and count R7 days.
+  - **CONFIRM.**
+
+**Tests.**
+1. Re-ran `check_p1p2.py`; the hash matches and the V6c lines reproduce (`/tmp/dc/rerun3.txt`).
+2. Independent check, `/tmp/dc/v6c.py`, written from scratch with its own recursion and F step. Over 19,886 feasible random
+   cases, under the intersection rule (bounds only lowered), F started from R* − TOL_S gave 0 reserve failures, 0 new clips and
+   0 power failures at tol_p. With the old 1e-9 kW tolerance it would fail 1,305 times, so D4's rule is needed.
+3. Clock combinatorics on 5-min steps, counting certificate steps with no covering vintage. The design gives 0. A latency of
+   ℓ steps gives ℓ uncovered steps (the first ℓ steps of the day). A missing 12:00 vintage gives 72 (until the 18:00 vintage).
+
+**Further missing assumption / rule (new).**
+- **F3:** the case where the 12:00 vintage is missing, or is late. F2 says only that a missing lead "counts as a vintage failure";
+  it does not say what the shield then does.
+- Proposed rule: on steps of day δ before a vintage covering [t, de) is usable, apply F (the controller then equals F0_δ, and
+  nothing relies on a tail). With this rule F1 is no longer needed as an assumption: it becomes the same rule, and latency costs
+  only fuel. The alternative is to declare such days unusable, pre-specified at G1.
+- F1 should also say *aligned*: issue times in the same local clock as ds (no DST or time-zone offset).
+
+**"Proved" list.** Unchanged: P1(i), P1(ii), P2(a), P2(b) under the intersection rule (within a day), and P2-T. For the
+protocol's fixed-end design they hold with A-D3 vacuous, R4 off, and R7 added. This is conditional on F1 and F2, or on the F3
+rule, being written into PROTOCOL before G1.
