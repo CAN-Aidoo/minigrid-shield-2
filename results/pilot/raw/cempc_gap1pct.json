@@ -1,0 +1,38 @@
+{
+ "label": "PILOT",
+ "time_limit_s": 20.0,
+ "mip_rel_gap": 0.01,
+ "n_states_available": 48,
+ "load_start": 1.015625,
+ "cfg": {
+  "15min_24h": {
+   "step_min": 15,
+   "N": 96,
+   "binaries": true,
+   "n": 26,
+   "median_s": 1.7122235724999655,
+   "mean_s": 1.9449704721922934,
+   "p95_s": 4.289903044500022,
+   "max_s": 5.642575165999915,
+   "time_limit_hits": 0,
+   "no_incumbent": 0,
+   "solves_per_day": 96,
+   "s_per_day": 186.0
+  },
+  "5min_6h": {
+   "step_min": 5,
+   "N": 72,
+   "binaries": true,
+   "n": 17,
+   "median_s": 0.3537773810000999,
+   "mean_s": 3.057267394705899,
+   "p95_s": 12.133192268400125,
+   "max_s": 13.285046238000177,
+   "time_limit_hits": 0,
+   "no_incumbent": 0,
+   "solves_per_day": 288,
+   "s_per_day": 880.0
+  }
+ },
+ "load_end": 1.0
+}

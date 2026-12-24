@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """PILOT timing only: certainty-equivalent MPC solve time (predecessor RobustMPC MILP with ub = nhat, i.e. eps = 0), synthetic DEV days.
-States are taken along a load-following rollout. usage: python -B bench_cempc.py BUDGET_SECONDS"""
+States are taken along a load-following rollout. usage: python -B bench_cempc.py BUDGET_SECONDS [MIP_GAP OUTNAME CFG,CFG]"""
 import json, os, sys, time
 from common import OUT
 import numpy as np
@@ -19,12 +19,15 @@ for seed in (0, 1, 2, 3):
     while not done:
         if env.t % 24 == 0: states.append((seed, env.t, env.soc, env.gen_on, env.rem, env.scn.nhat))
         _, _, _, done, _ = env.step(lf.act(env), decoded=True)
+GAP = float(sys.argv[2]) if len(sys.argv) > 2 else 1e-3
+OUTNAME = sys.argv[3] if len(sys.argv) > 3 else "cempc"
+if len(sys.argv) > 4: CFG = {k: CFG[k] for k in sys.argv[4].split(",")}
 order = np.random.default_rng(0).permutation(len(states))
-res = {"label": "PILOT", "time_limit_s": 20.0, "mip_rel_gap": 1e-3, "n_states_available": len(states), "load_start": os.getloadavg()[0], "cfg": {}}
+res = {"label": "PILOT", "time_limit_s": 20.0, "mip_rel_gap": GAP, "n_states_available": len(states), "load_start": os.getloadavg()[0], "cfg": {}}
 T0 = time.perf_counter()
 for i, (name, (k, N, relax)) in enumerate(CFG.items()):
     p = base.but(dt_h=k / 12, steps_per_day=288 // k, d_steps=max(1, int(np.ceil(3 / k))), horizon=N)
-    mpc = RobustMPC(N=N, time_limit=20.0, gap=1e-3, relax=relax)
+    mpc = RobustMPC(N=N, time_limit=20.0, gap=GAP, relax=relax)
     ts, lim, noinc, t0 = [], 0, 0, time.perf_counter()
     for j in order:
         seed, t, soc, on, rem, nhat = states[j]
@@ -38,4 +41,4 @@ for i, (name, (k, N, relax)) in enumerate(CFG.items()):
                             solves_per_day=288 // k, s_per_day=float(a.mean() * 288 // k))
     print(name, res["cfg"][name], flush=True)
 res["load_end"] = os.getloadavg()[0]
-json.dump(res, open(os.path.join(OUT, "cempc.json"), "w"), indent=1)
+json.dump(res, open(os.path.join(OUT, OUTNAME + ".json"), "w"), indent=1)
