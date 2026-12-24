@@ -9,3 +9,4 @@ AMBER 2026-12-24 research-director measured load is censored during outages (zer
 AMBER 2026-12-24 theory-lead ACI day-level guarantee is vacuous on 60-150 held-out days unless gamma >~ 0.3; Q1 must rest on the CP test, gamma fixed at G1 theory/P1_P2_sketch.md:122
 AMBER 2026-12-24 simulation-engineer logger clock jump (2024-03-11) uncorrected in the P0 data check; its hour-of-day statements are approximate results/datacheck/DATACHECK.md:16
 AMBER 2026-12-24 research-director P0 data check (2026-12-24, before the held-out rule was set at G0) computed site summaries over all dates incl. >= 2024-09-01 (counts, completeness, zero-load shares, maxima; no model fit); disclose in PROTOCOL experiments/data_check.py:14
+AMBER 2026-12-24 derivation-checker D1: older-vintage certificates use the tail bound inside the latest horizon, so a shortfall day can have a covered score; P1(ii)/P2(a) not 'proved' until D1, D2 fixed theory/P1_P2_sketch.md:154
