@@ -1,0 +1,13 @@
+{
+ "label": "PILOT",
+ "algo": "env",
+ "units": 0,
+ "train_freq": 1,
+ "shield": 1,
+ "threads": 1,
+ "load_start": 0.89111328125,
+ "steps": 222967,
+ "wall_s": 20.00007987500004,
+ "steps_per_s": 11148.305476454982,
+ "load_end": 0.9228515625
+}
