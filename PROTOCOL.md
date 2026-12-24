@@ -14,8 +14,8 @@ cited next to it. None is a result.
 Status of conditions 1-6 as found in the repository at drafting (summary, not verbatim; the Director confirms in the G1 packet):
 | Cond. | Subject | Status at drafting | Evidence |
 |---|---|---|---|
-| 1 | Real-data go/no-go, licence and DUA | PARTIAL: items 2, 4, 6 pass; item 3 (reconstruction) and item 4 (censoring) are now fixed rules in section 6 (V7, V8); the licence and "no data-use agreement" are not yet re-read on the Zenodo record page with a quote | `results/datacheck/DATACHECK.md:9`; `lit/sources.csv:7` (licence read at "abstract" level) |
-| 2 | Numbers in PROTOCOL | Done in this file (POWER.md numbers integrated), except the author decisions (section "Open decisions for G1"); the pre-G1 fuel-variance re-estimate is done (4.5) | sections 2, 4, 5 |
+| 1 | Real-data go/no-go, licence and DUA | Done for G1: items 2, 4, 6 pass; items 3 (reconstruction) and 4 (censoring) are fixed rules in section 6 (V7, V8); the licence is quoted from the Zenodo record page ("Creative Commons Attribution Share Alike 4.0 International"; no data-use agreement shown on the page; stored copy of 2026-12-19); the author re-confirms in his own browser before G4 | `results/datacheck/DATACHECK.md:9`; `lit/sources.csv` row renewvia2026licence |
+| 2 | Numbers in PROTOCOL | Done in this file (POWER.md v2 numbers integrated; the pre-G1 fuel-variance re-estimate is done, 4.5), except the author decisions (section "Open decisions for G1") | sections 2, 4, 5 |
 | 3 | Refutation completed | Done: author accepted both edits; approved question in `.lab/QUESTION.md` | `.lab/gates/G0_novelty.md:117-120` |
 | 4 | Theory before G1 | Done; "proved (in the simulation model, under the stated assumptions)" for P1(i), P1(ii), P2(a), P2(b) intersection, P2-T | `theory/REVIEW_P1P2.md:215-223` |
 | 5 | Prior work | Hussain opened and compared, no G0 trigger; Costilla C-c and zhou2026finite per TASKS.md T8 (done; not re-opened by me) | `theory/hussain_compare.md:3`; `lit/sources.csv:46` |
@@ -118,7 +118,7 @@ clauses ("the same margin").
 
 | Clause (verbatim fragment) | Operational test (held-out stage; the evaluation stage applies the same rule and is reported at G2) |
 |---|---|
-| "the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α" | Per κ cell × {SAC, MPC}, primary certificate (window-level ACI, intersection rule, α = 0.10, primary sites): k = Σ_δ Y_δ over n usable held-out site-days; refuted if the raw CP_lower(k, n; 0.95) > α (at n = 287: k ≥ 38; POWER.md §2.1). The approved 95% level is kept per cell (no correction); disclosed family-wise false-refutation probability at the boundary p = α, per inner-policy class over 4 κ cells (1.2, 1.0, 0.8, κ_low): ≤ 0.1834 (α 0.10, n 287) and ≤ 0.1526 (α 0.05, n 561) (union bound, POWER.md §2.5 and Appendix). Across both inner-policy classes at α 0.10 (8 cells: 4 κ × {SAC, MPC}), by the same union-bound method from POWER.md's per-cell boundary rate 0.0458 (Appendix): ≤ 8 × 0.0458 = 0.3664 (protocol-architect arithmetic). The α 0.05 pool test is SAC only, so its bound stays 0.1526. Secondary: the same at α = 0.05 on the 8-site pool (SAC) |
+| "the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α" | Per κ cell × {SAC, MPC}, primary certificate (window-level ACI, intersection rule, α = 0.10, primary sites): k = Σ_δ Y_δ over n usable held-out site-days; refuted if the raw CP_lower(k, n; 0.95) > α (at n = 287: k ≥ 38; POWER.md §2.1). The approved 95% level is kept per cell (no correction); disclosed family-wise false-refutation probability at the boundary p = α, per inner-policy class over 4 κ cells (1.2, 1.0, 0.8, κ_low): ≤ 0.1834 (α 0.10, n 287) and ≤ 0.1526 (α 0.05, n 561) (union bound, POWER.md §2.5 and Appendix). Across both inner-policy classes at α 0.10 (8 cells: 4 κ × {SAC, MPC}), by the same union-bound method from POWER.md's per-cell boundary rate 0.0458 (Appendix): ≤ 8 × 0.0458 = 0.3664 (protocol-architect arithmetic). The α 0.05 pool test is SAC only, so its bound stays 0.1526. These are independent-day figures; **[D7 PENDING: statistician's Markov Monte Carlo per-cell false-refutation rate at p = α, φ = 0.371, n = 287 and 561, and the 8-cell figure, to be inserted here before the freeze]**. Secondary: the same at α = 0.05 on the 8-site pool (SAC) |
 | "if any held-out day whose realised errors stay inside the issued bounds shows an avoidable shortfall" | Every certified arm (all bound types, both α, all κ, d, inner policies including the stress policies of 4.1): refuted if any held-out site-day has S_δ ≤ q^used_δ and A_δ > τ_A. Days bypassed by rule R5 (F all day) are covered trivially |
 | "if neither certified inner policy's held-out fuel is below load-following's" | Per κ cell: refuted if neither SAC (pooled over d) nor MPC (d = 3) is Holm-significantly below LF (Q2 row; POWER.md §4) |
 | "if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1" | At each κ < 1 cell (κ 0.8 and κ_low): refuted if the rollout shield's observed avoidable-shortfall day count ≤ the certificate's and the one-sided (1 − 0.05/4) upper bound of (F^roll − F^cert) < −m |
@@ -143,7 +143,7 @@ experiment-lead adds `experiments/requirements.txt` with exact pins (including t
 Predecessor simulator reused read-only from `/home/claude/minigrid-shield/experiments/sim` (repository HEAD d6f1d1a at drafting);
 the copied or adapted files are hashed (SHA-256) in every run manifest (`experiments/provenance.py`). Nekoei code read at
 https://github.com/chandar-lab/SCU_RL_MicroGrid commit 7324010711222793acf6c6d70c9e4b06973aa12d (not vendored; MIT notice kept on
-any copied line). The scored code is the commit frozen at G1 (filled by gate.py) plus later dated deviations only.
+any copied line). Scored code = the commit at which V1-V21 pass, recorded with its hash and `results/validation.json` as a dated entry under Deviations before the first scored run; it implements this protocol, and any later change is a dated deviation.
 **Hardware** (MEASURED, `results/pilot/sac_timing.md:7`): cloud workspace, 2 vCPU Intel Xeon @ 2.10 GHz, 7 GB RAM, no GPU.
 Firmware not exposed. No instruments.
 **Data** (MEASURED, `results/datacheck/DATACHECK.md:2-4`): `vrmgeneration.parquet` from doi:10.5281/zenodo.22149102, SHA-256
@@ -526,7 +526,7 @@ from MEASURED pilot rates, ±50% per `results/pilot/sac_timing.md:34`; re-projec
 | **Total** | INFERENCE, ±50% | **33.3** |
 **Budget flag:** adding the κ = 0.8 cell (4-cell family of POWER.md v2) raises the projection from 25.2 h (`feasibility.md`, 3 κ) to
 33.3 h, above the 24-30 h planning range. **Accepted by the Director, 2026-12-24.** V20 still re-projects with measured rates, and the
-cut order below applies only if that re-projection exceeds the accepted level (about 33 h).
+cut order below applies only if a re-projection exceeds the trigger of 36.6 h (= the projected total 33.3 h + 10%).
 **Cuts recorded** (sac_timing cut order, `results/pilot/sac_timing.md:96-100`, and charter checklist item 13): adopted (a) train
 unshielded, shield at deployment; (b) train_freq 4; (c) 15-min CE-MPC; (d) two parallel single-thread jobs; charter cut 1 (d at 2
 levels). SAC seeds raised to 10 for the confirmatory arms (POWER.md §6); the secondary arms use seeds 101-105 only. Recorded
@@ -534,11 +534,11 @@ reductions of the positive-control arm: CE-MPC on one bound and α (window-level
 only; hourly re-solve instead of every 15 min; MPC evaluation stage on the first 14 operating days of June 2024; unshielded MPC
 on the evaluation stage only. Rollout c tuned on the last 31 calibration operating days. Not cut: α at 2 levels, 3 bound types,
 held-out size.
-**If V20 projects above the accepted level (about 33 h)**, cut in this order, each as a dated deviation confirmed by the statistician, before any scored run:
+**If any re-projection exceeds 36.6 h** (the projected total 33.3 h + 10%), cut in this order, each as a dated deviation confirmed by the statistician, before any scored run:
 (1) W = 3d sensitivity arms dropped; (2) SAC seeds 10 → 5 (charter order item 2; POWER.md §6 then applies its 5-seed rows: Q2
 SAC MDD 8.10-8.40% instead of 6.15-6.54% of LF fuel, POWER.md v2 §4); (3) α 2 → 1 (keep α 0.10; the 8-site pool runs are then dropped); (4) bound types 3 → 2
 (drop split conformal; keep constant ε and window-level ACI). Items (1), (3), (4) save evaluation time only (training is
-unshielded). Never cut: held-out site-days of the confirmatory arms, the κ levels.
+unshielded). Never cut: held-out site-days of the confirmatory arms, the κ levels. Once a scored run has started, no arm, seed, cell or site-day is cut; an overrun slips the schedule.
 **Stopping**: never stop early for good results; never add seeds or days after seeing results. Stop and raise RED if any held-out
 file is read before G2, a scored result predates the G1 commit, a headline number does not reproduce from `make all`, or PII is
 found (condition 7). Crash rules: 5.6.

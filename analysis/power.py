@@ -323,6 +323,42 @@ def section_dependence(rows, N):
     return d
 
 
+def section_d7(N):
+    hdr("3b. D7 (G1 charter): MARKOV MONTE CARLO OF THE RAW-CP FALSE-REFUTATION RATE AT p = alpha, AND Q1-OVERALL SUPPORT")
+    PHI = phi_plan()
+    R = 100_000
+    seed = SEED + 7
+    rng = np.random.default_rng(seed)
+    print(f"two-state Markov days per site (stationary P(1) = p, lag-1 corr phi = {PHI:.4f}); {R:,} replicates; seed {seed};")
+    print("site blocks: n split as evenly as possible over the sites; decision = raw one-sided 95% CP lower bound > alpha.")
+    out = {}
+    for a, n, S in [(0.10, int(round(N["Pp"])), 4), (0.05, int(round(N["Ap"])), N["nsite"])]:
+        lens = [n // S + (1 if i < n % S else 0) for i in range(S)]
+        kr = k_refute_min(n, a)
+        ks_adj, _ = oc_eff(n, 0, a, deff(n / S, 0, PHI))
+        K_ref = np.zeros(R, dtype=int)
+        K_sup = np.zeros(R, dtype=int)
+        for L in sorted(set(lens)):
+            c = lens.count(L)
+            K_ref += markov_binary(rng, R, c, L, a, PHI).sum(axis=(1, 2))
+            K_sup += markov_binary(rng, R, c, L, a / 2, PHI).sum(axis=(1, 2))
+        pr = float(np.mean(K_ref >= kr))
+        se = np.sqrt(pr * (1 - pr) / R)
+        ps = float(np.mean(K_sup <= ks_adj))
+        ses = np.sqrt(ps * (1 - ps) / R)
+        ind = oc(n, a, a)[2]
+        out[a] = pr
+        print(f"\n alpha = {a}, n = {n} (site blocks {lens}): refute iff k >= {kr}")
+        print(f"   per-cell false refutation at p = alpha: Markov {pr:.4f} (MC SE {se:.4f}); independent-days exact {ind:.4f}")
+        for cells in (4, 8):
+            print(f"   {cells} cells: union bound {min(1, cells * pr):.4f} (MC SE {cells * se:.4f}); if cells independent "
+                  f"{1 - (1 - pr) ** cells:.4f}  [independent-days union bound {min(1, cells * ind):.4f}]")
+        print(f"   per-cell P(support, effective-n rule, support iff k <= {ks_adj}) at p = alpha/2: Markov {ps:.4f} "
+              f"(MC SE {ses:.4f}); all-8-cells support lies between {ps ** 8:.4f} (independent cells) and {ps:.4f} "
+              f"(identical cells)")
+    print("   (8 cells = 4 kappa x {SAC, MPC}; the alpha 0.05 secondary test is SAC only, 4 cells, shown with 8 for completeness)")
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # 4. ACI parameters
 # ----------------------------------------------------------------------------------------------------------------------
@@ -552,6 +588,7 @@ def main():
     rows, N = section_counts()
     section_q1(N)
     section_dependence(rows, N)
+    section_d7(N)
     section_aci(N)
     res = section_q2(rows, N)
     section_q3(N, res)
