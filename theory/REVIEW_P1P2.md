@@ -177,3 +177,47 @@ Discrepancies (reported, not resolved):
 | P2-T terminal condition T1-T3, closed form | **AGREE** | Least fixed point = two-period recursion (MEASURED, 500 envelopes, diff 0); T2 necessary, T1 aligns the generator term. |
 
 "Proved" should not be written for P1(ii) or P2(a) until D1 and D2 are fixed in the text (and D3 for P2(b) intersection).
+
+---------------------------------------------------------------------------------------------------------------------------
+## Second pass, 2026-12-24 (after sketch §6 "Revision", script sha256 prefix `ae65b015933783ba`)
+
+**Own re-derivation of the D1 fix (done before running the new tests).** Only day-δ certificates matter for A_δ (Part A, Step 1).
+A certificate issued at t0 uses ū_h only where its bound array has no vintage value:
+- latest rule: h ≥ end_{v(t0)};
+- intersection rule (vintages issued ≤ t0, live on δ): h ≥ max end over those vintages.
+Both thresholds are ≥ min_{v live on δ} end_v, so the tail term over h ≥ min end_v covers every ū-reliance. Under R4 the clip makes
+ū relied on at every h, so the term must cover the whole day; the same holds on D6 switch days (window to the day end). This is
+the revision's rule (§6.1, code `check_p1p2.py:426`). It is also minimal: before min end_v, without R4, no certificate uses ū.
+The "live" set must exclude vintages superseded before ds; the code does (`live` filtered to τ ≥ the vintage live at ds).
+
+**Tests.** (1) Re-ran `python3 -I theory/check_p1p2.py` (hash matches). All §6.9 figures reproduced (`/tmp/dc/rerun.txt`).
+(2) Independent adversarial test, `/tmp/dc/d1adv.py`. It is a patched copy of the script's continuous simulator with a new
+x-mode "pre_minend": x hugs every live vintage, and exceeds ū only before the shortest live horizon. Settings: 240 site-days per
+cell, random κ ∈ {0.4, 0.5, 0.6}, d ∈ {1, 2}, Lv ∈ {8, 12, 20}, k ∈ {2, 4}, q_δ ∈ {0.5, 1, 2}, upward revisions, D6 on.
+MEASURED results:
+- Without R4, both rules: 0 days with A > τ; wide err rate 0.0. So the wide set is not over-wide here, and the start of the
+  tail term at min end_v is correct.
+- With R4, latest: 159 days with A > τ; 0 of them had wide err = 0; 159 had narrow err = 0.
+- With R4, intersection: 151 days with A > τ; 0 of them had wide err = 0; 151 had narrow err = 0.
+- So whole-day coverage under R4 is necessary, and it is sufficient.
+A second mode, "rand_adv", gave a wide err rate of 1.0: every shortfall was caught, but the mode is uninformative about cost.
+
+| Item | Status | Note |
+|---|---|---|
+| D1 wide tail term | **CLOSED** | Re-derived independently and tested independently (above). Requires the whole day under R4 or D6, as written. |
+| D2 rule R5 (q=+∞ ⇒ F all day) | **CLOSED** | Lemma 4.1's err = 0 at α < 0 now holds by rule. Line 97 is withdrawn. Reproduced: 47/31/42 q=∞ days, 0 with A > τ or err. |
+| D3 assumption A-D3 / optional R4 | **CLOSED** | P2(b) for intersection is conditional on A-D3, which nothing enforces unless R4 is on. The protocol must fix R4 on/off at G1. Reproduced: 111 vs 0 forced steps. |
+| D4 tol_p = 1e-9 + TOL_S·η_d/dt | **CLOSED** | My arithmetic: tol_p = 1.24e-8 kW. Day budget with the C slack included: 288·((tol_p + 1e-9)·dt + 1e-9·η_d) = 5.95e-7 kWh < τ_A = 1e-6 kWh. The margin shrinks if dt or T change: recheck for the real data step. |
+| D5 within day; vintages issued ≤ t | **CLOSED** | The text and the code agree. |
+| D6 rule R6 (day-end window, s_min) | **CLOSED** | This matches A.1: no stale steps, and the wide term covers the whole day. Reproduced: 72 switch days, 0 with A > τ. |
+| D7 deferred harm | **CLOSED as a limitation** | It is not bounded. A descriptive metric or a terminal-SoC target is a G1 design choice. |
+
+**Final line.** These may be called "proved (in the simulation model, under the stated assumptions)":
+- **P1(i)**;
+- **P1(ii)**;
+- **P2(a)**;
+- **P2(b) for the intersection rule**, within a day, under A-D3 or R4, up to tol_p;
+- **P2-T**.
+
+P2(b) for the latest rule is a negative result: state it as "fails, by counterexample", not as proved. All of these are about the
+algorithm as implemented in `theory/check_p1p2.py`. The `experiments/` shield still needs the code check of sketch §4 item 5.
