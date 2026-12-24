@@ -12,3 +12,4 @@ Class: standard · Limit: 35 instances, 6 concurrent
 | 2026-12-24 | P1 | research-director | ml-systems-engineer (Sonnet) | 1 | T7 SAC timing + Nekoei code |
 | 2026-12-24 | P1 | research-director | literature-scout (Sonnet) | 1 | T8 Hussain, Costilla, Zhou |
 | 2026-12-24 | P1 | research-director | venue-strategist (Sonnet) | 1 | T9 venue re-screen |
+| 2026-12-24 | P1 | research-director | specialist: derivation-checker (Opus) | 1 | blind re-derivation of P1/P2 |

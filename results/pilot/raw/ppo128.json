@@ -1,0 +1,14 @@
+{
+ "label": "PILOT",
+ "algo": "ppo",
+ "units": 128,
+ "train_freq": 1,
+ "shield": 0,
+ "threads": 1,
+ "load_start": 2.05517578125,
+ "steps": 118784,
+ "wall_s": 59.52701793699998,
+ "steps_per_s": 1995.4636418325917,
+ "updates_per_s": 38.97389925454281,
+ "load_end": 2.0166015625
+}
