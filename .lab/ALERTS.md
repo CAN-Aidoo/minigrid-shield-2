@@ -6,3 +6,4 @@ AMBER 2026-12-24 research-director real-data usability untested (Renewvia downlo
 AMBER 2026-12-24 charter-steward refutation clause lacks a κ≥1 "only where" refutation and "both inner policies" is ambiguous .lab/gates/G0_novelty.md:16
 AMBER 2026-12-24 charter-steward CC BY-SA share-alike conflicts with Charter item 1 data licence; ruling needed lit/landscape.md:40
 AMBER 2026-12-24 research-director measured load is censored during outages (zero AC consumption 22-43% of samples at generator sites, mostly at night with low SoC) results/datacheck/DATACHECK.md:16
+AMBER 2026-12-24 theory-lead ACI day-level guarantee is vacuous on 60-150 held-out days unless gamma >~ 0.3; Q1 must rest on the CP test, gamma fixed at G1 theory/P1_P2_sketch.md:122

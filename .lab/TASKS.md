@@ -5,7 +5,7 @@
 | T2 | P0 | Venue options: .lab/gates/venue.md | venue-strategist | >= 5 venues with sourced CFP, review model, cost, deadline | done |
 | T3 | P0 | Novelty: .lab/gates/G0_novelty.md | novelty-analyst | verdict GO/REVISE/STOP with closest prior work opened | done |
 | T4 | P0 | G0 packet + charter verdict | research-director, charter-steward | packet lint-clean, charter verdict file | done (awaiting G0) |
-| T5 | P1 | Theory sketches P1 (probabilistic soundness, window-level bound) and P2 (re-issued forecasts, recursive feasibility, terminal condition): theory/P1_P2_sketch.md | theory-lead | both stated with assumptions; proof sketch or explicit failure; closed-form status stated | running |
+| T5 | P1 | Theory sketches P1 (probabilistic soundness, window-level bound) and P2 (re-issued forecasts, recursive feasibility, terminal condition): theory/P1_P2_sketch.md | theory-lead | both stated with assumptions; proof sketch or explicit failure; closed-form status stated | done (closed form kept) |
 | T6 | P1 | Data pipeline + available-PV reconstruction + load-censoring rule + site selection on pre-held-out dates only: experiments/data_prep.py, results/pilot/data_prep.md | simulation-engineer | reconstruction out-of-sample error reported on unflagged dev days; censoring rule; no held-out date read | running |
 | T7 | P1 | SAC timing pilot (torch CPU + SB3) on development data; Nekoei code feasibility: results/pilot/sac_timing.md | ml-systems-engineer | steps/s measured; full-grid cost estimate; Nekoei shield logic located in code | running |
 | T8 | P1 | Open Hussain 2018 and compare with R*; re-verify Costilla C-c; add zhou2026finite: lit/, theory/hussain_compare.md | literature-scout | each item opened with quote or UNVERIFIED with link | done |
