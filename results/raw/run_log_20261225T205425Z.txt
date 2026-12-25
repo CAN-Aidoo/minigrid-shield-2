@@ -2,3 +2,27 @@ D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d
 remaining train: 38
 start T_k0.4_d3_s110 20:54:28
 start T_k0.8_d6_s105 20:54:28
+done T_k0.4_d3_s110
+end T_k0.4_d3_s110 1348s
+start T_k1.2_d6_s106 21:16:56
+done T_k0.8_d6_s105
+end T_k0.8_d6_s105 1357s
+start T_k1.0_d3_s110 21:17:05
+done T_k1.2_d6_s106
+end T_k1.2_d6_s106 1232s
+start T_k0.4_d3_s103 21:37:28
+done T_k1.0_d3_s110
+end T_k1.0_d3_s110 1251s
+start T_k0.8_d3_s104 21:37:56
+done T_k0.4_d3_s103
+end T_k0.4_d3_s103 1347s
+start T_k1.2_d6_s109 21:59:55
+done T_k0.8_d3_s104
+end T_k0.8_d3_s104 1351s
+start T_k1.0_d3_s105 22:00:27
+done T_k1.2_d6_s109
+end T_k1.2_d6_s109 1137s
+start T_k0.4_d3_s102 22:18:52
+done T_k1.0_d3_s105
+end T_k1.0_d3_s105 1133s
+start T_k0.4_d3_s105 22:19:20
