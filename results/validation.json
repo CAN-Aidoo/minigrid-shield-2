@@ -1,12 +1,12 @@
 {
  "protocol": "PROTOCOL.md section 6 (frozen at G1, commit 8a4c5c1)",
- "started_utc": "2026-12-25T01:46:28+00:00",
- "finished_utc": "2026-12-25T02:05:53+00:00",
- "wall_min": 19.4,
+ "started_utc": "2026-12-25T02:15:33+00:00",
+ "finished_utc": "2026-12-25T02:32:10+00:00",
+ "wall_min": 16.6,
  "host": "vm",
- "git_commit": "96953b9d2a55dbc5b08828a6dc43a838db396712",
+ "git_commit": "f5e1b262f484799f3959f7812221216140546126",
  "git_dirty": true,
- "code_sha256": "2f52fa82a5af5068f4dc34ba1b7f70de2dcdf50ff34227c71422a093246ed5ea",
+ "code_sha256": "171112d7a2c1f4c5dab35b79f7e91e1e2cb0ae1cead644c19c94a7a19a37aae5",
  "data_sha256": "aaf1534a359bc2b0ab931fcdb0c96fd5ce9884fa7ae9e92fafba4754b7736f95",
  "heldout_unlock": false,
  "checks": {
@@ -101,7 +101,7 @@
    },
    "tolerance": "0 held-out rows; all artefacts < 2024-06-01 12:00; heldout/ = README.md only",
    "evidence": "",
-   "wall_s": 0.8
+   "wall_s": 0.9
   },
   "v5": {
    "status": "PASS",
@@ -400,7 +400,7 @@
    },
    "tolerance": "(a) 0; (b) >= 1 and within 10% of script; (c) 0; (d) 0 mismatches, 1e-9 kWh; (e) 0 on 3,000 pairs",
    "evidence": "theory/check_p1p2.py tests re-run with experiments/mgs plant, reserve, commitment C and certify substituted",
-   "wall_s": 367.8
+   "wall_s": 287.7
   },
   "v7": {
    "status": "PASS",
@@ -486,7 +486,7 @@
    },
    "tolerance": "quality floor per primary site: e_nMAE <= 0.10, |bias| <= 0.05, p_nMAE <= 0.50 on >= 50 tail-test calibration days; a failing primary site is reported, kept and flagged (V7 text: 'a quality floor, not a test')",
    "evidence": "frozen pipeline tail test (5-fold by day, seed 0), scored on calendar days < 2024-06-01; the same code on all development days reproduces results/pilot/reconstruction_error.csv",
-   "wall_s": 64.6
+   "wall_s": 66.9
   },
   "v8": {
    "status": "PASS",
@@ -622,7 +622,7 @@
    },
    "tolerance": "U^F0 <= U^C + 1e-9 kWh; hand cases exact to 1e-9 kWh",
    "evidence": "5 calibration site-days x 4 primary sites = 20 site-days per kappa, d 3, each policy unshielded",
-   "wall_s": 23.1
+   "wall_s": 18.2
   },
   "v11": {
    "status": "PASS",
@@ -654,7 +654,7 @@
    },
    "tolerance": "exact; 0 mismatches",
    "evidence": "hand cases follow results/pilot/nekoei_shield_notes.md:35-46 (stop/none gated, next safer command, rollout of start-next + max discharge); predecessor ff_shield_action_literal (H = W) at c = 1 on random states with W uniform in [d + 1, 288] (the predecessor indexes ub[d] in condition C, so W <= d is outside its domain)",
-   "wall_s": 14.3
+   "wall_s": 15.1
   },
   "v12": {
    "status": "PASS",
@@ -674,19 +674,19 @@
     },
     "c": {
      "solves": 480,
-     "timeouts": 20,
-     "timeout_share": 0.041666666666666664,
+     "timeouts": 13,
+     "timeout_share": 0.027083333333333334,
      "no_incumbent": 0,
-     "mean_solve_s": 1.6113666960333177,
-     "p95_solve_s": 4.755744040299916,
-     "max_solve_s": 5.011733660999198,
+     "mean_solve_s": 1.400130003460409,
+     "p95_solve_s": 4.060377299200443,
+     "max_solve_s": 5.01813194999977,
      "per_kappa": {
       "1.2": {
        "site": "S06",
        "solves": 120,
-       "limit_hits": 0,
+       "limit_hits": 4,
        "no_incumbent": 0,
-       "mean_s": 1.2099986590416392,
+       "mean_s": 1.181393834958332,
        "horizon_blocks": [
         76,
         96
@@ -695,9 +695,9 @@
       "1.0": {
        "site": "S08",
        "solves": 120,
-       "limit_hits": 9,
+       "limit_hits": 1,
        "no_incumbent": 0,
-       "mean_s": 2.315243701433341,
+       "mean_s": 1.855336811241697,
        "horizon_blocks": [
         76,
         96
@@ -706,9 +706,9 @@
       "0.8": {
        "site": "S12",
        "solves": 120,
-       "limit_hits": 11,
+       "limit_hits": 8,
        "no_incumbent": 0,
-       "mean_s": 2.189039211191653,
+       "mean_s": 1.8787516119166032,
        "horizon_blocks": [
         76,
         96
@@ -719,7 +719,7 @@
        "solves": 120,
        "limit_hits": 0,
        "no_incumbent": 0,
-       "mean_s": 0.7311852124666378,
+       "mean_s": 0.6850377557250037,
        "horizon_blocks": [
         76,
         96
@@ -728,7 +728,7 @@
      }
     },
     "d": {
-     "max_planned_soc_violation_kWh": 1.3749001936957939e-12
+     "max_planned_soc_violation_kWh": 8.988365607365267e-13
     },
     "parts_pass": {
      "a": true,
@@ -739,7 +739,7 @@
    },
    "tolerance": "(a) MPC fuel < LF fuel; (b) 1e-3 L; (c) timeouts <= 5% and an incumbent on every solve; (d) 1e-6 kWh",
    "evidence": "15-min MILP, gap 1e-2, 5 s limit, hourly re-solve; (a) n-hat = truth for both; (c) OOF vintages, certificate split alpha 0.10",
-   "wall_s": 1307.6
+   "wall_s": 1123.3
   },
   "v13": {
    "status": "PASS",
@@ -869,7 +869,7 @@
    },
    "tolerance": "0 differences; 0 own-fold rows",
    "evidence": "causal series after the issue index replaced by noise; re-predicted with the issuing model",
-   "wall_s": 6.6
+   "wall_s": 4.2
   },
   "v15": {
    "status": "PASS",
@@ -941,7 +941,7 @@
    },
    "tolerance": "tol_p exact; budget < tau_A; 0 failures in >= 10,000 feasible states",
    "evidence": "random feasible windows at the 4 primary sites' plants; SoC set to R* - TOL_S; F applied",
-   "wall_s": 1.5
+   "wall_s": 1.8
   },
   "v19": {
    "status": "PASS",
@@ -951,27 +951,27 @@
    },
    "tolerance": "1e-9",
    "evidence": "score from the shield's logged vintage arrays vs an independent loop over stored vintages and the sigma table; 20 calibration days x 4 primary sites",
-   "wall_s": 1.0
+   "wall_s": 1.2
   },
   "v20": {
    "status": "PASS",
    "measured": {
     "rows_h": {
-     "sac_training": 13.86,
-     "ce_mpc": 10.58,
-     "evaluation_primary": 6.76,
-     "pool_8_site": 0.85,
-     "rollout_c_tuning": 1.16,
+     "sac_training": 12.53,
+     "ce_mpc": 9.19,
+     "evaluation_primary": 4.3,
+     "pool_8_site": 0.54,
+     "rollout_c_tuning": 0.74,
      "forecaster_fit_and_validation": 1.5
     },
-    "total_h": 34.71,
+    "total_h": 28.79,
     "trigger_h": 36.6,
     "measured_rates": {
-     "sac_env_steps_per_s_per_job": 391.7,
-     "sac_aggregate_2_jobs": 804.5,
-     "shielded_eval_with_sac_inference_steps_per_s": 2840.0,
-     "unshielded_eval_with_sac_steps_per_s": 3372.6,
-     "mpc_mean_solve_s": 1.611
+     "sac_env_steps_per_s_per_job": 436.9,
+     "sac_aggregate_2_jobs": 889.9,
+     "shielded_eval_with_sac_inference_steps_per_s": 4469.1,
+     "unshielded_eval_with_sac_steps_per_s": 5686.0,
+     "mpc_mean_solve_s": 1.4
     }
    },
    "tolerance": "re-projected total <= 36.6 h (section 8 trigger) or the cut order applies",
@@ -998,7 +998,7 @@
    },
    "tolerance": "0 violations; 0 missing leads; uncovered steps exactly 0 / 3 / 72",
    "evidence": "all calibration and evaluation operating days of the 9 sites (vintage timing only; no outcome computed on evaluation days); clock combinatorics on 20 calibration days of S06",
-   "wall_s": 1.0
+   "wall_s": 0.9
   }
  },
  "n_pass": 20,

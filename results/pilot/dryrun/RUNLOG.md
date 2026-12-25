@@ -1,0 +1,3 @@
+- 2026-12-25T02:12:44+00:00 T_k0.4_d3_s101: done, seed used 101, 0 failures
+- 2026-12-25T02:13:08+00:00 C_k0.4_d3_W4_a0.1: c = 3.0 (none qualified: True)
+- 2026-12-25T02:14:57+00:00 E_calibration_dryrun_S08_k0.4_d3: 16 arms written (16 total)

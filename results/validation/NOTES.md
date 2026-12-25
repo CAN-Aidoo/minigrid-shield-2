@@ -50,3 +50,9 @@ Each row is the §8 row rescaled by (assumed rate / measured rate).
 - No ACI run on evaluation days.
 - `experiments/run.py` holds the cell plan (`--plan`), the arm list of §4.1 and the D4 guard. The per-cell execution loop that writes `results/raw/` still has to be written in P3 before the first scored run.
 - No specialists were spawned: no agent-spawning tool was available in this session, so `.lab/BUDGET.md` has no new line.
+
+## Run 3 (after the run.py execution loop was added; run.py is part of the hashed code)
+- Code sha256 `171112d7a2c1f4c5dab35b79f7e91e1e2cb0ae1cead644c19c94a7a19a37aae5`: 20 PASS / 1 FAIL (V9 at S14 only, DP-3).
+- V12(c): 2.7% timeouts.
+- V20: 28.79 h. Run 2 gave 34.71 h on the same simulation code, so the measured rates vary between runs.
+- This hash is the one the D4 entry must carry.
