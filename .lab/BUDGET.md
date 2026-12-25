@@ -18,3 +18,4 @@ Class: standard · Limit: 35 instances, 6 concurrent
 | 2026-12-24 | P1 | research-director | experiment-lead (Opus) | 1 | feasibility sign-off + dev-day fuel variance pilot |
 | 2026-12-24 | P1 | research-director | charter-steward (Opus) | 1 | G1 charter verdict |
 | 2026-12-25 | P2 | research-director | experiment-lead (Opus) | 1 | T11 build + validation (may spawn up to 4 specialists) |
+| 2026-12-25 | P3 | research-director | specialist: run-worker (Sonnet) | 1 | T12 supervise make run-scored |
