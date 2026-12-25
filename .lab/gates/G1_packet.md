@@ -1,8 +1,8 @@
 # G1 Protocol frozen: Does the reserve certificate pay for itself on real mini-grid data?
-Date: 2026-12-24   Paper class: standard   Budget used: 15/35 (agent instances; BUDGET.md)   Commit: 59060ed (PROTOCOL.md committed and pushed 2026-12-24T19:40:46Z)
-Decision requested: **record your 7 decisions and approve G1** (freeze the protocol), or reject. G1 must come before any scored result; nothing scored exists yet.
+Date: 2026-12-24   Paper class: standard   Budget used: 15/35 (agent instances; BUDGET.md)   Commits: 59060ed reviewed by the charter (commit time 2026-12-24T19:40:46Z); current draft eb15562 (pushed 2026-12-25T00:04:26Z, push output recorded)
+Decision requested: **record your 8 decisions and approve G1** (freeze the protocol), or reject. G1 must come before any scored result; nothing scored exists yet.
 Read these first: this file, `.lab/gates/G1_charter.md`, `PROTOCOL.md` (sections 1-2, 4, "Open decisions for G1"), `analysis/POWER.md` §§2-5, `results/pilot/feasibility.md`.
-Charter steward verdict: see `.lab/gates/G1_charter.md` (pending at time of writing; this line is updated when it reports)
+Charter steward verdict: **APPROVE-FOR-HUMAN with conditions 1-10** (`.lab/gates/G1_charter.md` §8). Condition 1 now also covers decision 8, which was added after the charter review because of D7 (see below)
 Open alerts (verbatim from `.lab/ALERTS.md`):
 - AMBER 2026-12-24 literature-scout near neighbours (Nekoei 2512.01046, Looney 2610.40078, Vemula 2611.34779) narrow the novelty claim lit/landscape.md:84
 - AMBER 2026-12-24 venue-strategist follow-up must have little overlap with the predecessor letter and preprint (doi:10.31224/9162); cite and disclose .lab/gates/venue.md:21
@@ -26,7 +26,7 @@ Open alerts (verbatim from `.lab/ALERTS.md`):
 ## What is frozen
 - **Approved question** (verbatim, `.lab/QUESTION.md`):
 > On measured load and reconstructed available PV from Renewvia mini-grids, feeding a simulated battery-diesel plant at generator-to-peak-net-load ratios κ above, at and below 1, does a closed-form reserve certificate driven by re-issued day-ahead forecasts with an hour-varying, window-level adaptive conformal error bound keep the day-level avoidable-shortfall rate at or below its target α while letting a SAC dispatcher (and a certainty-equivalent MPC positive control) burn less fuel than load-following, and does it beat a re-implemented Nekoei-style 9-minute worst-case-ramp rollout shield, calibrated on the same days, only where that shield's short window cannot see the deficit (κ < 1); it is refuted if the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α, if any held-out day whose realised errors stay inside the issued bounds shows an avoidable shortfall, if neither certified inner policy's held-out fuel is below load-following's, or if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1; the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more fuel beyond the same margin.
-- **PROTOCOL.md:** nine sections plus an append-only Deviations section, 640 lines.
+- **PROTOCOL.md:** nine sections plus an append-only Deviations section, 660 lines.
   - Discriminating design (§4.2): seven contrasts, each sampled in the grid.
   - Refutation clauses (§2.3): copied verbatim, each with an operational test.
   - The margin is a marked placeholder until you decide it (Open decision 3).
@@ -63,18 +63,33 @@ Under the "latest only" rule, feasibility fails, as shown by counterexample.
   - α 0.05 on the 8-site pool: answerable (0.915).
 - **Q2:** the MPC arm can detect differences of 3.2-3.9% of load-following fuel. The SAC arm has only 0.52-0.59 power for a 5% saving, so Q2 rests mainly on MPC.
 - **Q3:** a 5% margin is reachable, with power 0.94-0.99.
-- **Honest caveat:** Q1 keeps the approved 95% level in each cell. Across all 8 Q1 cells (4 κ × SAC and MPC), the chance of at least one false refutation when the true rate equals α is at most 0.37 (union bound). The paper will report this.
+- **Day dependence breaks the plain test (POWER.md §2.6, Markov days, φ 0.371, 100,000 replicates).** The plain Clopper-Pearson rule falsely refutes at 0.123 per cell (it should be 0.05). Across 8 cells the union bound is 0.98; if the cells were independent, the rate would be 0.65. Even when the true rate is α/2, overall support across the 8 cells lies between 0.021 and 0.62. My earlier "at most 0.37" assumed independent days and is withdrawn. This is why decision 8 exists.
+- **Q3 caveat:** if seed-by-shield spread is large (cv_c ≈ 0.08), power at the 5% margin falls to 0.33.
+- **Load-following is not shortfall-free:** under the recommended sizing it has avoidable-shortfall days on 328-330 of 846 calibration days at κ 0.4. Tables report this beside fuel (charter condition 8).
 
 ## Decisions for the author (recommended first; full text and alternatives in PROTOCOL.md "Open decisions for G1")
-1. **Comparator window** (this changes the approved word "9-minute"): W = d + 1 steps, the structural analogue of Nekoei's 9 minutes (the longest generator blockage plus one step), with W = 3d as a pre-registered sensitivity. Alternative: simulate a 1-minute plant with interpolated data.
+1. **Comparator window** (this changes the approved word "9-minute"): W = d + 1 steps, the structural analogue of Nekoei's 9 minutes (the longest generator blockage plus one step), with W = 3d as a pre-registered sensitivity.
+   - Alternative: simulate a 1-minute plant with interpolated data.
+   - Rejected: the literal reading, W = 2 steps (about 9 minutes at 5-minute steps). That is shorter than the generator start itself, so the rollout shield could never see a start completing and would be a strawman.
 2. **α and site pool:** α = 0.10 confirmatory on the 4 primary sites; α = 0.05 secondary on the 8-site pool (SAC only). Alternative: α = 0.05 confirmatory on the primary sites, which is underpowered.
 3. **Fuel margin m:** 5% of mean load-following fuel per site-day, in the same κ cell and stage. Alternative: 4%.
+   - Which way it cuts: a larger m makes clause 4 harder to trigger (the rollout shield must be cheaper by more than m), so it favours the certificate. It also makes the "only where" clause harder to trigger, which favours the rollout shield. Since m is the same in both clauses, it cannot be tuned toward one side.
 4. **"Reaches the certificate's avoidable-shortfall rate":** read as observed day counts. Alternative: a Clopper-Pearson / bootstrap reading, which makes the clause almost unrefutable.
 5. **C1, sizing basis:** the 99.9th percentile of 5-minute means, instead of the maximum. Alternative: keep the maximum, which leaves Q2 and Q3 close to degenerate.
 6. **C2, battery:** 2 hours × load. Alternative: 4 hours, with Q3 at κ_low then expected to be inconclusive.
 7. **C3, κ_low ladder:** {0.8 … 0.3}, default 0.3 (the pilot gives 0.4). Alternative: {0.8 … 0.5}, under which no level qualified in the pilot.
 
 Decisions 5-7 were chosen after a calibration-day pilot that measured shortfall and fuel. The protocol discloses this in full.
+
+8. **Q1 refutation rule under day dependence** (new; POWER.md §2.7; Markov days, α 0.10, n 287):
+
+   | Option | False refutations per cell | 8 cells, union bound | P(refute \| 2α) |
+   |---|---|---|---|
+   | A: plain CP (literal wording) | 0.120 | 0.96 | 0.98 |
+   | **B: same 95% CP on the effective sample (n/DEFF, k/DEFF)** | **0.039** | 0.31 | **0.94** |
+   | C: B plus Bonferroni over 8 cells | 0.006 | 0.049 | 0.78 |
+
+   **Recommended: B.** It needs one recorded wording clarification: "one-sided 95% Clopper-Pearson lower bound" is computed on the dependence-adjusted effective sample. A keeps the literal wording but refutes a working certificate too often. C changes the 95% level and loses power. All three options refute a true rate of 3α with probability ≥ 0.998.
 
 Also listed for transparency, and yours to flip:
 - P1: operating day 12:00-12:00.
@@ -91,5 +106,5 @@ Also listed for transparency, and yours to flip:
 After that, PROTOCOL.md is append-only, and any change is a dated deviation.
 
 ## Commands
-- Approve (recommended options): `approve G1 with decisions 1-7 as recommended (W = d+1 with 3d sensitivity; alpha 0.10 primary on 4 sites, 0.05 secondary on 8-site pool; m = 5% of LF fuel; observed counts; C1, C2, C3 as proposed) and choices P1-P5 as written`
+- Approve (recommended options): `approve G1 with charter conditions 1-10 and decisions 1-8 as recommended (W = d+1 with 3d sensitivity; alpha 0.10 primary on 4 sites, 0.05 secondary on 8-site pool; m = 5% of LF fuel; observed counts; C1, C2, C3 as proposed; refutation rule B, CP on the effective sample) and choices P1-P5 as written`
 - Reject: `reject G1 <reason>`
