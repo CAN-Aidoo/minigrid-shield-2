@@ -272,8 +272,81 @@ def reconstruct(g, days):
     return stats, res
 
 
-def prepare(src=SRC):
-    """Return ({code: 5-min frame}, {code: day table}, {code: info}) for development data."""
+# ---------------------------------------------------------------- causal series (PROTOCOL C6, added in P2)
+CAUSAL_DAYS = 28          # past-only envelope window (days before the current day), as the pilot's last4w_tail test
+CAUSAL_REQ_DAYS = 14      # a phase/charger is required if it reported on any of the previous 14 days (trailing window)
+
+
+def envelope_past(M, days=CAUSAL_DAYS):
+    """Q_ENV quantile of M (days x 288, NaN = flagged/missing) over the previous `days` days only (never the current or a
+    later day), pooled over +/- ENV_HALF_SLOTS slots; NaN where fewer than ENV_MIN_N values."""
+    n = len(M)
+    stack = np.stack([np.roll(M, k, axis=1) for k in range(-ENV_HALF_SLOTS, ENV_HALF_SLOTS + 1)])
+    E = np.full_like(M, np.nan)
+    for d in range(1, n):
+        v = np.sort(stack[:, max(0, d - days):d].reshape(-1, 288), axis=0)   # NaN sorts last
+        c = (~np.isnan(v)).sum(axis=0)
+        i = np.clip(np.round(Q_ENV * (c - 1)).astype(int), 0, None)
+        q = v[i, np.arange(288)]
+        E[d] = np.where(c >= ENV_MIN_N, q, np.nan)
+    return E
+
+
+def causal_series(d, pv):
+    """Past-only ("causal") 5-min load and available PV (W), the only versions a forecaster or policy may read
+    (PROTOCOL section 3). The value of bin t uses rows of bins <= t only:
+      - 5-min bin means, forward fill <= FFILL_SLOTS bins (past only);
+      - a phase/charger is required if it reported on any of the previous CAUSAL_REQ_DAYS days (trailing window);
+      - load: censored slots are left missing: every near-zero reading (< NEAR_ZERO_W) is set missing, because whether it
+        is an outage is only known later; nothing is imputed;
+      - PV: curtailment flags and the envelope use the previous CAUSAL_DAYS days only; the clear-sky index of a flagged slot is
+        the running ratio over the day's unflagged daylight slots up to that slot (>= 6 slots), else the median index of the
+        previous CAUSAL_DAYS days."""
+    d = d.set_index("timestamp_local")
+    cols = SOC + LOAD + pv
+    idx = pd.date_range(d.index.min().floor("D"), HELDOUT, freq="5min", inclusive="left")
+    g = d[cols].resample("5min").mean().reindex(idx).ffill(limit=FFILL_SLOTS)
+    day = g.index.floor("D")
+
+    def total(parts):
+        has = g[parts].notna().groupby(day).any().astype(float)
+        has = has.shift(1).rolling(CAUSAL_REQ_DAYS, min_periods=1).max().fillna(0.0)
+        req = has.reindex(day).to_numpy() > 0
+        ok = (g[parts].notna().to_numpy() | ~req).all(axis=1) & req.any(axis=1)
+        return g[parts].sum(axis=1, min_count=1).where(ok)
+
+    load = total(LOAD)
+    load = load.where(load >= NEAR_ZERO_W)
+    P = total(pv).to_numpy(float).reshape(-1, 288)
+    S = g[SOC[0]].fillna(g[SOC[1]]).to_numpy(float).reshape(-1, 288)
+    full = S >= SOC_FULL
+    E0 = envelope_past(np.where(full, np.nan, P))
+    rowmax = np.where(np.isfinite(E0).any(axis=1), np.nanmax(np.where(np.isfinite(E0), E0, -np.inf), axis=1), np.nan)
+    with np.errstate(invalid="ignore"):
+        daylight = E0 > 0.05 * rowmax[:, None]
+        flag = daylight & (full | ((S >= SOC_HIGH) & ~full & (P < PLATEAU * E0)))
+    E = envelope_past(np.where(flag, np.nan, P))
+    u = daylight & ~flag & ~np.isnan(P) & ~np.isnan(E)
+    cnum = np.cumsum(np.where(u, P, 0.0), axis=1)
+    cden = np.cumsum(np.where(u, E, 0.0), axis=1)
+    cn = np.cumsum(u, axis=1)
+    kday = np.where((cn[:, -1] >= 6) & (cden[:, -1] > 0), cnum[:, -1] / np.where(cden[:, -1] > 0, cden[:, -1], 1), np.nan)
+    kmed = np.full(len(P), np.nan)
+    for i in range(1, len(P)):
+        w = kday[max(0, i - CAUSAL_DAYS):i]
+        if np.isfinite(w).any():
+            kmed[i] = np.nanmedian(w)
+    krun = np.where((cn >= 6) & (cden > 0), cnum / np.where(cden > 0, cden, 1), kmed[:, None])
+    krun = np.clip(np.where(np.isfinite(krun), krun, 1.0), 0.05, 1.5)
+    with np.errstate(invalid="ignore"):
+        avail = np.where(flag & np.isfinite(E), np.fmax(P, krun * E), P)
+    avail = np.where(np.isnan(P), np.nan, avail)
+    return pd.DataFrame({"load_causal_W": load.to_numpy(float), "pv_causal_W": avail.ravel()}, index=idx)
+
+
+def prepare(src=SRC, causal=False):
+    """Return ({code: 5-min frame}, {code: day table}, {code: info}) for development data.
+    causal=True adds the past-only columns load_causal_W, pv_causal_W (PROTOCOL C6); the truth columns are unchanged."""
     df, pv = load_dev(src)
     frames, tables, info = {}, {}, {}
     for code in sorted(df["site"].unique()):
@@ -287,6 +360,11 @@ def prepare(src=SRC):
         donors = impute_load(g, days)
         stats, res = reconstruct(g, days)
         days["usable"] = days["complete"] & (days["outage_h"] <= IMPUTE_MAX_H) & (donors >= 3)
+        if causal:
+            c = causal_series(d, sp)
+            assert (c.index == g.index).all()
+            g["load_causal_W"] = c["load_causal_W"].to_numpy()
+            g["pv_causal_W"] = c["pv_causal_W"].to_numpy()
         frames[code], tables[code] = g, days
         info[code] = dict(clock=clock, stats=stats, recon=res, n_pv=len(sp), donor_days=donors)
     return frames, tables, info
