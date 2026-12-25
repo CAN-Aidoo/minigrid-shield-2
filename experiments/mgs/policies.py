@@ -95,11 +95,19 @@ def decode(a):
 
 
 class SACPolicy:
-    """Wraps a trained SB3 SAC model; deterministic actions."""
+    """Wraps a trained SB3 SAC model; deterministic actions. `act` calls the actor directly under no_grad and applies SB3's
+    own unscale formula (the same torch operations as SAC.predict without its per-call overhead); equality with
+    SAC.predict is asserted by validation (V16 record) and experiments/tests/test_sac_fastpath.py."""
     name = "SAC"
     def __init__(self, model):
-        self.model = model
+        import torch
+        self.model = model; self._torch = torch
+        self.lo = model.action_space.low; self.hi = model.action_space.high
     def reset(self): pass
+    def action(self, o):
+        th = self._torch
+        with th.no_grad():
+            a = self.model.actor(th.as_tensor(o[None]), deterministic=True).cpu().numpy().reshape((-1, 3))
+        return (self.lo + (0.5 * (a + 1.0) * (self.hi - self.lo)))[0]
     def act(self, v):
-        a, _ = self.model.predict(obs_vector(v), deterministic=True)
-        return decode(a)
+        return decode(self.action(obs_vector(v)))

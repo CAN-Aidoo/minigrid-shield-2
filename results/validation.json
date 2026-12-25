@@ -1,0 +1,1006 @@
+{
+ "protocol": "PROTOCOL.md section 6 (frozen at G1, commit 8a4c5c1)",
+ "started_utc": "2026-12-25T01:46:28+00:00",
+ "finished_utc": "2026-12-25T02:05:53+00:00",
+ "wall_min": 19.4,
+ "host": "vm",
+ "git_commit": "96953b9d2a55dbc5b08828a6dc43a838db396712",
+ "git_dirty": true,
+ "code_sha256": "2f52fa82a5af5068f4dc34ba1b7f70de2dcdf50ff34227c71422a093246ed5ea",
+ "data_sha256": "aaf1534a359bc2b0ab931fcdb0c96fd5ce9884fa7ae9e92fafba4754b7736f95",
+ "heldout_unlock": false,
+ "checks": {
+  "v1": {
+   "status": "PASS",
+   "measured": {
+    "max_bus_residual_kW": 3.552713678800501e-15,
+    "max_battery_ledger_kWh": 1.0769163338864018e-14,
+    "steps": 23040,
+    "days": 80
+   },
+   "tolerance": "1e-9 kW per step; 1e-7 kWh per day",
+   "evidence": "random actions on 5 calibration site-days x 4 sites x kappa {0.4,1.0} x d {3,6}",
+   "wall_s": 0.7
+  },
+  "v2": {
+   "status": "PASS",
+   "measured": {
+    "violations": 0,
+    "cases": 6
+   },
+   "tolerance": "exact",
+   "evidence": "command at t from off: g = 0 on t..t+d-1, g > 0 from t+d",
+   "wall_s": 0.0
+  },
+  "v3": {
+   "status": "PASS",
+   "measured": {
+    "hash_run1": "7e6ca2474e32714b478c2a6cd7760a01277e66213cf35081b4f30cac7454a543",
+    "hash_run2": "7e6ca2474e32714b478c2a6cd7760a01277e66213cf35081b4f30cac7454a543",
+    "site_days": 10
+   },
+   "tolerance": "bit-identical",
+   "evidence": "random policy under certificate + LF under rollout shield, S08, 10 calibration site-days, run twice",
+   "wall_s": 0.3
+  },
+  "v4": {
+   "status": "PASS",
+   "measured": {
+    "raises_on_heldout": true,
+    "passes_dev": true,
+    "unlock_without_G2_raises": true,
+    "unlock_flag_set": false,
+    "max_grid_ts": "2024-08-31 23:55:00",
+    "raw_rows_read_ge_heldout": 0,
+    "rows_moved_across_heldout_by_clock_fix": 0,
+    "artefact_max_target_ts": {
+     "S06:forecaster": "2024-06-01 11:55:00",
+     "S06:sigma": "2024-06-01 11:55:00",
+     "S06:levels": "2024-06-01 11:55:00",
+     "S06:sizing": "2024-06-01 11:55:00",
+     "S08:forecaster": "2024-05-14 17:20:00",
+     "S08:sigma": "2024-05-14 17:20:00",
+     "S08:levels": "2024-05-13 11:55:00",
+     "S08:sizing": "2024-05-13 11:55:00",
+     "S12:forecaster": "2024-05-14 18:20:00",
+     "S12:sigma": "2024-05-14 18:20:00",
+     "S12:levels": "2024-05-13 11:55:00",
+     "S12:sizing": "2024-05-13 11:55:00",
+     "S15:forecaster": "2024-05-14 20:55:00",
+     "S15:sigma": "2024-05-14 20:55:00",
+     "S15:levels": "2024-05-13 11:55:00",
+     "S15:sizing": "2024-05-13 11:55:00",
+     "S07:forecaster": "2024-06-01 11:55:00",
+     "S07:sigma": "2024-06-01 11:55:00",
+     "S07:levels": "2024-06-01 11:55:00",
+     "S07:sizing": "2024-06-01 11:55:00",
+     "S09:forecaster": "2024-05-14 17:35:00",
+     "S09:sigma": "2024-05-14 17:35:00",
+     "S09:levels": "2024-05-13 11:55:00",
+     "S09:sizing": "2024-05-13 11:55:00",
+     "S10:forecaster": "2024-05-14 17:55:00",
+     "S10:sigma": "2024-05-14 17:55:00",
+     "S10:levels": "2024-05-13 11:55:00",
+     "S10:sizing": "2024-05-13 11:55:00",
+     "S11:forecaster": "2024-05-15 13:05:00",
+     "S11:sigma": "2024-05-15 13:05:00",
+     "S11:levels": "2024-05-14 11:55:00",
+     "S11:sizing": "2024-05-14 11:55:00",
+     "S13:forecaster": "2024-05-14 16:15:00",
+     "S13:sigma": "2024-05-14 16:15:00",
+     "S13:levels": "2024-05-13 11:55:00",
+     "S13:sizing": "2024-05-13 11:55:00",
+     "design:kappa_low": "2024-06-01 11:55:00",
+     "rollout_c_tuning_window_end": "2024-06-01 11:55:00",
+     "sac_env_days_end": "2024-06-01 11:55:00"
+    },
+    "artefacts_not_before_cal_end": [],
+    "heldout_dir": [
+     "README.md"
+    ]
+   },
+   "tolerance": "0 held-out rows; all artefacts < 2024-06-01 12:00; heldout/ = README.md only",
+   "evidence": "",
+   "wall_s": 0.8
+  },
+  "v5": {
+   "status": "PASS",
+   "measured": {
+    "max_rel_err": 5.315561016124382e-16,
+    "cases": 1000
+   },
+   "tolerance": "1e-6 relative",
+   "evidence": "R* (P_g = 0, eps = 0, eta_d = 1, dt = 1 h, 0 <= D_k <= P_inv, no clipping, n+1 terms) vs Eq. (13) in energy units",
+   "wall_s": 0.0
+  },
+  "v6": {
+   "status": "PASS",
+   "measured": {
+    "a_sound_violations": {
+     "P1i": 0,
+     "P2_intersection": 0,
+     "P2_latest": 0,
+     "R5_drift": 0,
+     "R5_regime": 0,
+     "D6_D2": 0
+    },
+    "b_expected_failures_real_vs_script": {
+     "P1i_EF_outside_bound": [
+      300,
+      300
+     ],
+     "P2_EF_latest_only_cover": [
+      74,
+      74
+     ],
+     "P1ii_EF_per_step_bounds": [
+      1.0,
+      1.0
+     ]
+    },
+    "c_fixed_end_and_R7": {
+     "fixed_end_A_days": 0,
+     "fixed_end_forced_after_first": 0,
+     "R7_clause2": 0,
+     "R7_shortfall_without_err": 0,
+     "R7_stress_inside_with_A": 0
+    },
+    "d_mismatch_vs_script": 0,
+    "d_mismatch_cached_vs_direct": 0,
+    "d_max_Rstar_diff_kWh": 0.0,
+    "e_monotone_violations": 0,
+    "e_pairs": 3000,
+    "identical_to_script_outputs": true,
+    "script": {
+     "P1i_sound": {
+      "episodes": 1500,
+      "violations": 0,
+      "max_A_kWh": 0.0,
+      "admitted_steps": 143857
+     },
+     "P1i_EF_outside_bound": {
+      "episodes": 300,
+      "broke": 300,
+      "max_A_kWh": 271.9962860520528
+     },
+     "P1i_monotone_in_eps_k": {
+      "pairs": 3000,
+      "violations": 0
+     },
+     "P1ii_aci_drift": {
+      "days": 600,
+      "alpha": 0.1,
+      "gamma": 0.05,
+      "shift": "drift",
+      "err_rate": 0.1,
+      "shortfall_day_rate": 0.005,
+      "shortfall_without_err": 0,
+      "prop41_gap": 0.0,
+      "prop41_bound": 0.03166666666666667,
+      "worst_block_excess_count": 6.399999999999999,
+      "block_bound": 22.0,
+      "q_inf_days": 47,
+      "q_inf_days_with_A_or_err": 0
+     },
+     "P1ii_aci_regime": {
+      "days": 600,
+      "alpha": 0.05,
+      "gamma": 0.01,
+      "shift": "regime",
+      "err_rate": 0.04833333333333333,
+      "shortfall_day_rate": 0.0033333333333333335,
+      "shortfall_without_err": 0,
+      "prop41_gap": 0.0016666666666666705,
+      "prop41_bound": 0.16,
+      "worst_block_excess_count": 5.9,
+      "block_bound": 102.0,
+      "q_inf_days": 31,
+      "q_inf_days_with_A_or_err": 0
+     },
+     "P1ii_EF_per_step_bounds": {
+      "days": 1000,
+      "per_step_alpha": 0.1,
+      "window_miss_rate": 1.0
+     },
+     "P2_reissue": {
+      "latest": {
+       "episodes": 800,
+       "violations": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 48,
+       "forced_steps_at_reissue_steps": 29
+      },
+      "intersection": {
+       "episodes": 800,
+       "violations": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 0,
+       "forced_steps_at_reissue_steps": 0
+      }
+     },
+     "P2_EF_latest_only_cover": {
+      "episodes": 600,
+      "broke": 74,
+      "max_A_kWh": 52.489760659577215
+     },
+     "REV_D6_D2_switch_and_qinf": {
+      "site_days": 200,
+      "days_A_gt_tau": 0,
+      "max_A_kWh": 0.0,
+      "A_days_with_narrow_err0": 0,
+      "A_days_with_wide_err0": 0,
+      "wide_err_rate": 0.0,
+      "switch_days": 72,
+      "qinf_days": 42,
+      "forced_after_first": 362,
+      "days_ending_below_F0_soc": 118
+     },
+     "V6c_fixed_end_window": {
+      "intersection": {
+       "site_days": 800,
+       "days_A_gt_tau": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 0,
+       "forced_at_reissue_steps": 0
+      },
+      "latest": {
+       "site_days": 800,
+       "days_A_gt_tau": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 73,
+       "forced_at_reissue_steps": 24
+      }
+     },
+     "V6c_R7": {
+      "days": 600,
+      "R7_days": 1,
+      "R5_days": 27,
+      "alpha_range": [
+       -0.035,
+       1.005
+      ],
+      "gamma": 0.05,
+      "err_rate": 0.13,
+      "one_sided_bound": 0.135,
+      "shortfall_days": 11,
+      "shortfall_without_err": 0,
+      "clause2_violations": 0,
+      "R5_days_with_A": 0
+     },
+     "V6c_R7_stress": {
+      "R7_days": 300,
+      "days_inside_q_used": 150,
+      "inside_days_with_A": 0,
+      "outside_days_with_A": 150
+     }
+    },
+    "real_code": {
+     "P1i_sound": {
+      "episodes": 1500,
+      "violations": 0,
+      "max_A_kWh": 0.0,
+      "admitted_steps": 143857
+     },
+     "P1i_EF_outside_bound": {
+      "episodes": 300,
+      "broke": 300,
+      "max_A_kWh": 271.9962860520528
+     },
+     "P1i_monotone_in_eps_k": {
+      "pairs": 3000,
+      "violations": 0
+     },
+     "P1ii_aci_drift": {
+      "days": 600,
+      "alpha": 0.1,
+      "gamma": 0.05,
+      "shift": "drift",
+      "err_rate": 0.1,
+      "shortfall_day_rate": 0.005,
+      "shortfall_without_err": 0,
+      "prop41_gap": 0.0,
+      "prop41_bound": 0.03166666666666667,
+      "worst_block_excess_count": 6.399999999999999,
+      "block_bound": 22.0,
+      "q_inf_days": 47,
+      "q_inf_days_with_A_or_err": 0
+     },
+     "P1ii_aci_regime": {
+      "days": 600,
+      "alpha": 0.05,
+      "gamma": 0.01,
+      "shift": "regime",
+      "err_rate": 0.04833333333333333,
+      "shortfall_day_rate": 0.0033333333333333335,
+      "shortfall_without_err": 0,
+      "prop41_gap": 0.0016666666666666705,
+      "prop41_bound": 0.16,
+      "worst_block_excess_count": 5.9,
+      "block_bound": 102.0,
+      "q_inf_days": 31,
+      "q_inf_days_with_A_or_err": 0
+     },
+     "P1ii_EF_per_step_bounds": {
+      "days": 1000,
+      "per_step_alpha": 0.1,
+      "window_miss_rate": 1.0
+     },
+     "P2_reissue": {
+      "latest": {
+       "episodes": 800,
+       "violations": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 48,
+       "forced_steps_at_reissue_steps": 29
+      },
+      "intersection": {
+       "episodes": 800,
+       "violations": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 0,
+       "forced_steps_at_reissue_steps": 0
+      }
+     },
+     "P2_EF_latest_only_cover": {
+      "episodes": 600,
+      "broke": 74,
+      "max_A_kWh": 52.489760659577215
+     },
+     "REV_D6_D2_switch_and_qinf": {
+      "site_days": 200,
+      "days_A_gt_tau": 0,
+      "max_A_kWh": 0.0,
+      "A_days_with_narrow_err0": 0,
+      "A_days_with_wide_err0": 0,
+      "wide_err_rate": 0.0,
+      "switch_days": 72,
+      "qinf_days": 42,
+      "forced_after_first": 362,
+      "days_ending_below_F0_soc": 118
+     },
+     "V6c_fixed_end_window": {
+      "intersection": {
+       "site_days": 800,
+       "days_A_gt_tau": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 0,
+       "forced_at_reissue_steps": 0
+      },
+      "latest": {
+       "site_days": 800,
+       "days_A_gt_tau": 0,
+       "max_A_kWh": 0.0,
+       "forced_steps_after_first_admission": 73,
+       "forced_at_reissue_steps": 24
+      }
+     },
+     "V6c_R7": {
+      "days": 600,
+      "R7_days": 1,
+      "R5_days": 27,
+      "alpha_range": [
+       -0.035,
+       1.005
+      ],
+      "gamma": 0.05,
+      "err_rate": 0.13,
+      "one_sided_bound": 0.135,
+      "shortfall_days": 11,
+      "shortfall_without_err": 0,
+      "clause2_violations": 0,
+      "R5_days_with_A": 0
+     },
+     "V6c_R7_stress": {
+      "R7_days": 300,
+      "days_inside_q_used": 150,
+      "inside_days_with_A": 0,
+      "outside_days_with_A": 150
+     }
+    }
+   },
+   "tolerance": "(a) 0; (b) >= 1 and within 10% of script; (c) 0; (d) 0 mismatches, 1e-9 kWh; (e) 0 on 3,000 pairs",
+   "evidence": "theory/check_p1p2.py tests re-run with experiments/mgs plant, reserve, commitment C and certify substituted",
+   "wall_s": 367.8
+  },
+  "v7": {
+   "status": "PASS",
+   "measured": {
+    "per_site": {
+     "S06": {
+      "tail_days": 56,
+      "e_nmae": 0.02029647177525209,
+      "e_bias": -0.008646490827674177,
+      "p_nmae": 0.3961497608643532,
+      "meets_floor": true,
+      "role": "primary"
+     },
+     "S08": {
+      "tail_days": 41,
+      "e_nmae": 0.034182542551373214,
+      "e_bias": -0.016130080116627955,
+      "p_nmae": 0.40371222666327833,
+      "meets_floor": false,
+      "role": "primary"
+     },
+     "S12": {
+      "tail_days": 193,
+      "e_nmae": 0.03642614497555263,
+      "e_bias": -0.027328168902372954,
+      "p_nmae": 0.2284756865801924,
+      "meets_floor": true,
+      "role": "primary"
+     },
+     "S15": {
+      "tail_days": 122,
+      "e_nmae": 0.04571688890128283,
+      "e_bias": -0.03536876130542193,
+      "p_nmae": 0.30573659130030223,
+      "meets_floor": true,
+      "role": "primary"
+     },
+     "S07": {
+      "tail_days": 11,
+      "e_nmae": 0.0545594091524417,
+      "e_bias": -0.040211634064545386,
+      "p_nmae": 0.3741569599977059,
+      "meets_floor": false,
+      "role": "secondary (reported only)"
+     },
+     "S09": {
+      "tail_days": 7,
+      "e_nmae": 0.11219633195058677,
+      "e_bias": -0.11219633195058677,
+      "p_nmae": 0.8027393242833848,
+      "meets_floor": false,
+      "role": "secondary (reported only)"
+     },
+     "S10": {
+      "tail_days": 30,
+      "e_nmae": 0.08919410902990656,
+      "e_bias": -0.027061596115432823,
+      "p_nmae": 0.6787462408155382,
+      "meets_floor": false,
+      "role": "secondary (reported only)"
+     },
+     "S11": {
+      "tail_days": 8,
+      "e_nmae": 0.11957669374250711,
+      "e_bias": -0.09183201039388703,
+      "p_nmae": 0.5765307464147621,
+      "meets_floor": false,
+      "role": "secondary (reported only)"
+     },
+     "S13": {
+      "tail_days": 165,
+      "e_nmae": 0.0475235167021088,
+      "e_bias": -0.031157985526046275,
+      "p_nmae": 0.3147194546602262,
+      "meets_floor": true,
+      "role": "secondary (reported only)"
+     }
+    },
+    "primary_sites_flagged": [
+     "S08"
+    ],
+    "all_dev_days_tail_test_reproduces_pilot": true
+   },
+   "tolerance": "quality floor per primary site: e_nMAE <= 0.10, |bias| <= 0.05, p_nMAE <= 0.50 on >= 50 tail-test calibration days; a failing primary site is reported, kept and flagged (V7 text: 'a quality floor, not a test')",
+   "evidence": "frozen pipeline tail test (5-fold by day, seed 0), scored on calendar days < 2024-06-01; the same code on all development days reproduces results/pilot/reconstruction_error.csv",
+   "wall_s": 64.6
+  },
+  "v8": {
+   "status": "PASS",
+   "measured": {
+    "cell_differences_vs_censoring_csv": 0,
+    "outage_slots_with_raw_zero_as_demand": 0,
+    "latest_grid_ts": "2024-08-31 23:55:00",
+    "donor_rows_ge_heldout": 0
+   },
+   "tolerance": "0 differences; 0 donor slots >= 2024-09-01; 0 zeros used as demand",
+   "evidence": "data_prep.main re-run into the cache directory with the cached prepare(); donors come from the grid, which ends < HELDOUT",
+   "wall_s": 0.0
+  },
+  "v9": {
+   "status": "FAIL",
+   "measured": {
+    "offsets_equal_clock_csv": true,
+    "centroid_shift": {
+     "S01": {
+      "diff_h": 0.136,
+      "n_before": 29,
+      "n_after": 29
+     },
+     "S02": {
+      "diff_h": 0.0428,
+      "n_before": 29,
+      "n_after": 30
+     },
+     "S03": {
+      "diff_h": -0.1774,
+      "n_before": 30,
+      "n_after": 29
+     },
+     "S04": {
+      "diff_h": -0.1048,
+      "n_before": 12,
+      "n_after": 22
+     },
+     "S05": {
+      "diff_h": -0.0275,
+      "n_before": 24,
+      "n_after": 20
+     },
+     "S06": {
+      "diff_h": -0.1863,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S07": {
+      "diff_h": 0.0377,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S08": {
+      "diff_h": -0.4958,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S09": {
+      "diff_h": -0.1668,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S10": {
+      "diff_h": -0.0029,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S11": {
+      "diff_h": 0.0911,
+      "n_before": 30,
+      "n_after": 25
+     },
+     "S12": {
+      "diff_h": -0.2189,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S13": {
+      "diff_h": 0.3687,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S14": {
+      "diff_h": null,
+      "n_before": 0,
+      "n_after": 7
+     },
+     "S15": {
+      "diff_h": -0.1694,
+      "n_before": 30,
+      "n_after": 30
+     },
+     "S16": {
+      "diff_h": -0.1657,
+      "n_before": 30,
+      "n_after": 30
+     }
+    }
+   },
+   "tolerance": "offsets exact; |shift| <= 0.5 h at every site",
+   "evidence": "daily PV energy centroid as in data_prep.correct_clock (15-min means of the corrected 5-min grid, days with > 30 bins), mean of the 30 days before vs after 2024-03-11",
+   "wall_s": 0.2
+  },
+  "v10": {
+   "status": "PASS",
+   "measured": {
+    "site_days_runs": 400,
+    "max_UF0_minus_UC_kWh": 0.0,
+    "violations": 0,
+    "hand_cases": {
+     "F_itself": {
+      "measured": 0.0,
+      "known": 0.0
+     },
+     "never_on_empty_battery": {
+      "measured": 35.625,
+      "known": 35.625
+     },
+     "never_on_1kWh": {
+      "measured": 35.05,
+      "known": 35.05
+     }
+    },
+    "hand_max_err_kWh": 0.0,
+    "policies": [
+     "LF",
+     "CC",
+     "never_on",
+     "random",
+     "SAC"
+    ]
+   },
+   "tolerance": "U^F0 <= U^C + 1e-9 kWh; hand cases exact to 1e-9 kWh",
+   "evidence": "5 calibration site-days x 4 primary sites = 20 site-days per kappa, d 3, each policy unshielded",
+   "wall_s": 23.1
+  },
+  "v11": {
+   "status": "PASS",
+   "measured": {
+    "hand_cases": [
+     {
+      "case": "stop_ok_full_battery",
+      "level": 0,
+      "expected": 0
+     },
+     {
+      "case": "stop_rejected_empty_battery_keep_running",
+      "level": 2,
+      "expected": 2
+     },
+     {
+      "case": "stay_off_rejected_start_admitted",
+      "level": 2,
+      "expected": 2
+     },
+     {
+      "case": "stay_off_ok_full_battery",
+      "level": 0,
+      "expected": 0
+     }
+    ],
+    "mismatches": 0,
+    "states": 10000
+   },
+   "tolerance": "exact; 0 mismatches",
+   "evidence": "hand cases follow results/pilot/nekoei_shield_notes.md:35-46 (stop/none gated, next safer command, rollout of start-next + max discharge); predecessor ff_shield_action_literal (H = W) at c = 1 on random states with W uniform in [d + 1, 288] (the predecessor indexes ub[d] in condition C, so W <= d is outside its domain)",
+   "wall_s": 14.3
+  },
+  "v12": {
+   "status": "PASS",
+   "measured": {
+    "a": {
+     "mpc_fuel_L": 4.637431781658931,
+     "lf_fuel_L": 7.498888059210538,
+     "mpc_U_kWh": 4.369421491290382e-14,
+     "lf_U_kWh": 0.0,
+     "site": "S08",
+     "days": 10
+    },
+    "b": {
+     "milp_objective_L": 0.2002105263157895,
+     "enumeration_optimum_L": 0.2002105263157894,
+     "abs_diff_L": 1.1102230246251565e-16
+    },
+    "c": {
+     "solves": 480,
+     "timeouts": 20,
+     "timeout_share": 0.041666666666666664,
+     "no_incumbent": 0,
+     "mean_solve_s": 1.6113666960333177,
+     "p95_solve_s": 4.755744040299916,
+     "max_solve_s": 5.011733660999198,
+     "per_kappa": {
+      "1.2": {
+       "site": "S06",
+       "solves": 120,
+       "limit_hits": 0,
+       "no_incumbent": 0,
+       "mean_s": 1.2099986590416392,
+       "horizon_blocks": [
+        76,
+        96
+       ]
+      },
+      "1.0": {
+       "site": "S08",
+       "solves": 120,
+       "limit_hits": 9,
+       "no_incumbent": 0,
+       "mean_s": 2.315243701433341,
+       "horizon_blocks": [
+        76,
+        96
+       ]
+      },
+      "0.8": {
+       "site": "S12",
+       "solves": 120,
+       "limit_hits": 11,
+       "no_incumbent": 0,
+       "mean_s": 2.189039211191653,
+       "horizon_blocks": [
+        76,
+        96
+       ]
+      },
+      "0.4": {
+       "site": "S15",
+       "solves": 120,
+       "limit_hits": 0,
+       "no_incumbent": 0,
+       "mean_s": 0.7311852124666378,
+       "horizon_blocks": [
+        76,
+        96
+       ]
+      }
+     }
+    },
+    "d": {
+     "max_planned_soc_violation_kWh": 1.3749001936957939e-12
+    },
+    "parts_pass": {
+     "a": true,
+     "b": true,
+     "c": true,
+     "d": true
+    }
+   },
+   "tolerance": "(a) MPC fuel < LF fuel; (b) 1e-3 L; (c) timeouts <= 5% and an incumbent on every solve; (d) 1e-6 kWh",
+   "evidence": "15-min MILP, gap 1e-2, 5 s limit, hourly re-solve; (a) n-hat = truth for both; (c) OOF vintages, certificate split alpha 0.10",
+   "wall_s": 1307.6
+  },
+  "v13": {
+   "status": "PASS",
+   "measured": {
+    "cases": [
+     {
+      "case": "LF off, ample battery",
+      "command": [
+       0.0,
+       0.3333333333333333,
+       1.0
+      ],
+      "expected": [
+       0.0,
+       0.3333333333333333,
+       1.0
+      ]
+     },
+     {
+      "case": "LF off, usable < need -> on",
+      "command": [
+       1.0,
+       0.6666666666666666,
+       1.0
+      ],
+      "expected": [
+       1.0,
+       0.6666666666666666,
+       1.0
+      ]
+     },
+     {
+      "case": "LF on, run < min_run -> stays on",
+      "command": [
+       1.0,
+       0.3333333333333333,
+       1.0
+      ],
+      "expected": [
+       1.0,
+       0.3333333333333333,
+       1.0
+      ]
+     },
+     {
+      "case": "CC off, ample battery",
+      "command": [
+       0.0,
+       1.0,
+       1.0
+      ],
+      "expected": [
+       0.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "case": "CC on, SoC < 0.8 cap -> on at full power",
+      "command": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "expected": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "case": "CC on, SoC >= 0.8 cap, LF stop rule -> off",
+      "command": [
+       0.0,
+       1.0,
+       1.0
+      ],
+      "expected": [
+       0.0,
+       1.0,
+       1.0
+      ]
+     }
+    ],
+    "mismatches": 0
+   },
+   "tolerance": "exact",
+   "evidence": "3 situations each for LF and CC",
+   "wall_s": 0.0
+  },
+  "v14": {
+   "status": "PASS",
+   "measured": {
+    "vintages_tested": 100,
+    "vintages_changed": 0,
+    "stored_vs_recomputed_max_abs": 0.0,
+    "fold_rows_from_own_fold_or_span": {
+     "S06": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "S08": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "S12": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "S15": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "tolerance": "0 differences; 0 own-fold rows",
+   "evidence": "causal series after the issue index replaced by noise; re-predicted with the issuing model",
+   "wall_s": 6.6
+  },
+  "v15": {
+   "status": "PASS",
+   "measured": {
+    "blocks": 187830,
+    "max_identity_err": 1.7763568394002505e-14,
+    "alpha_out_of_range": 0,
+    "R7_days": 1,
+    "R7_err_not_1": 0,
+    "R5_days": 30,
+    "R5_err_not_0": 0,
+    "sim_R5_days": 15,
+    "sim_R5_max_A": 0.0,
+    "sim_R5_fuel_equals_F0_path": true
+   },
+   "tolerance": "alpha in [-g, 1+g]; identity 1e-9 on every block; R5: A = 0, err = 0; R7: err = 1",
+   "evidence": "ACI run over the calibration score streams of the 4 primary sites x 2 alpha (first 30 scores as initial buffer) and two synthetic streams that force R7 and R5 days; R5 days simulated with never-on inside the certificate",
+   "wall_s": 0.1
+  },
+  "v16": {
+   "status": "PASS",
+   "measured": {
+    "max_abs_fuel_diff_L": 0.0,
+    "inference_fastpath_equals_SAC_predict": true,
+    "fuel_run1": [
+     5.189524991649119,
+     7.779975529450927,
+     6.969975944036995,
+     6.945123452551667,
+     6.795111916854984
+    ],
+    "fuel_run2": [
+     5.189524991649119,
+     7.779975529450927,
+     6.969975944036995,
+     6.945123452551667,
+     6.795111916854984
+    ],
+    "steps": 100000,
+    "seed": 101
+   },
+   "tolerance": "|delta| <= 1e-9 L",
+   "evidence": "two SB3 SAC trainings, seed 101, 1e5 env steps, kappa 1.0, d 3, run concurrently in separate processes; evaluation fuel on 5 calibration days of S08 (unshielded)",
+   "wall_s": 0.0
+  },
+  "v17": {
+   "status": "PASS",
+   "measured": {
+    "max_err_vs_exact_coefficient_L": 0.0,
+    "coefficient": 0.2631578947368421,
+    "coefficient_rounded_5dp": 0.26316,
+    "max_diff_vs_literal_0_26316_L": 9.70268213684733e-06,
+    "site_days": 10
+   },
+   "tolerance": "1e-9 L (coefficient a/eta_c = 0.25/0.95, printed as 0.26316; see DEVIATION_PROPOSALS.md DP-2)",
+   "evidence": "LF on 10 calibration site-days of S15, kappa 0.8, d 3",
+   "wall_s": 0.1
+  },
+  "v18": {
+   "status": "PASS",
+   "measured": {
+    "tol_p_kW": 1.2400000000000002e-08,
+    "code_uses_tol_p": true,
+    "budget_kWh": 5.952e-07,
+    "tau_A": 1e-06,
+    "states": 10000,
+    "F_power_test_failures_tol_p": 0,
+    "F_power_test_failures_1e9kW": 807
+   },
+   "tolerance": "tol_p exact; budget < tau_A; 0 failures in >= 10,000 feasible states",
+   "evidence": "random feasible windows at the 4 primary sites' plants; SoC set to R* - TOL_S; F applied",
+   "wall_s": 1.5
+  },
+  "v19": {
+   "status": "PASS",
+   "measured": {
+    "days": 80,
+    "max_abs_diff": 0.0
+   },
+   "tolerance": "1e-9",
+   "evidence": "score from the shield's logged vintage arrays vs an independent loop over stored vintages and the sigma table; 20 calibration days x 4 primary sites",
+   "wall_s": 1.0
+  },
+  "v20": {
+   "status": "PASS",
+   "measured": {
+    "rows_h": {
+     "sac_training": 13.86,
+     "ce_mpc": 10.58,
+     "evaluation_primary": 6.76,
+     "pool_8_site": 0.85,
+     "rollout_c_tuning": 1.16,
+     "forecaster_fit_and_validation": 1.5
+    },
+    "total_h": 34.71,
+    "trigger_h": 36.6,
+    "measured_rates": {
+     "sac_env_steps_per_s_per_job": 391.7,
+     "sac_aggregate_2_jobs": 804.5,
+     "shielded_eval_with_sac_inference_steps_per_s": 2840.0,
+     "unshielded_eval_with_sac_steps_per_s": 3372.6,
+     "mpc_mean_solve_s": 1.611
+    }
+   },
+   "tolerance": "re-projected total <= 36.6 h (section 8 trigger) or the cut order applies",
+   "evidence": "each section 8 row rescaled by (assumed rate / measured rate); SAC rate from the two concurrent V16 trainings (1 thread each, no other job); evaluation rate = slower of certificate and rollout arms with SAC inference (S08, kappa 1.0, d 3); MPC from V12(c)"
+  },
+  "v21": {
+   "status": "PASS",
+   "measured": {
+    "a_timing_violations": 0,
+    "b_missing_or_incomplete_vintages": 0,
+    "vintages_checked": 9444,
+    "c": {
+     "days": 20,
+     "frozen_uncovered": [
+      0
+     ],
+     "latency3_uncovered": [
+      3
+     ],
+     "no_noon_vintage_uncovered": [
+      72
+     ]
+    }
+   },
+   "tolerance": "0 violations; 0 missing leads; uncovered steps exactly 0 / 3 / 72",
+   "evidence": "all calibration and evaluation operating days of the 9 sites (vintage timing only; no outcome computed on evaluation days); clock combinatorics on 20 calibration days of S06",
+   "wall_s": 1.0
+  }
+ },
+ "n_pass": 20,
+ "n_fail": 1
+}

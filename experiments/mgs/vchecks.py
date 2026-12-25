@@ -713,7 +713,10 @@ def sac_train_eval(seed, steps, out_json, model_path=None, kappa=1.0, d=3):
     rro = simulate(site, a["fc"], a["sigT"], p, days, Arm(SACPolicy(model), "roll", W=4, c=1.0,
                                                           roll_fit=dict(N_max=a["size"]["N_max"], r_up=a["size"]["r_up"])))
     e_r = time.perf_counter() - t4
-    json.dump(dict(seed=seed, steps=steps, train_s=el, train_steps_per_s=steps / el,
+    pol = SACPolicy(model); rng = np.random.default_rng(seed)
+    O = rng.normal(0, 1, (5000, 11)).astype(np.float32)
+    fast_eq = bool(all(np.array_equal(model.predict(o, deterministic=True)[0], pol.action(o)) for o in O))
+    json.dump(dict(seed=seed, steps=steps, train_s=el, train_steps_per_s=steps / el, fastpath_equals_predict_5000=fast_eq,
                    fuel=[r["fuel_adj"] for r in rr], eval_unshielded_steps_per_s=len(rr) * C.P / e_un,
                    eval_cert_steps_per_s=len(rc) * C.P / e_c, eval_roll_steps_per_s=len(rro) * C.P / e_r), open(out_json, "w"))
 
@@ -732,7 +735,8 @@ def v16_v20_launch(tmp):
 def v16(tmp):
     a = json.load(open(os.path.join(tmp, "sac1.json"))); b = json.load(open(os.path.join(tmp, "sac2.json")))
     dmax = float(np.max(np.abs(np.array(a["fuel"]) - np.array(b["fuel"]))))
-    return R(dmax <= 1e-9, dict(max_abs_fuel_diff_L=dmax, fuel_run1=a["fuel"], fuel_run2=b["fuel"], steps=a["steps"], seed=a["seed"]),
+    feq = bool(a.get("fastpath_equals_predict_5000")) and bool(b.get("fastpath_equals_predict_5000"))
+    return R(dmax <= 1e-9 and feq, dict(max_abs_fuel_diff_L=dmax, inference_fastpath_equals_SAC_predict=feq, fuel_run1=a["fuel"], fuel_run2=b["fuel"], steps=a["steps"], seed=a["seed"]),
              "|delta| <= 1e-9 L", "two SB3 SAC trainings, seed 101, 1e5 env steps, kappa 1.0, d 3, run concurrently in separate "
              "processes; evaluation fuel on 5 calibration days of S08 (unshielded)")
 
