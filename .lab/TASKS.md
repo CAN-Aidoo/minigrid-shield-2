@@ -10,4 +10,4 @@
 | T7 | P1 | SAC timing pilot (torch CPU + SB3) on development data; Nekoei code feasibility: results/pilot/sac_timing.md | ml-systems-engineer | steps/s measured; full-grid cost estimate; Nekoei shield logic located in code | done (pilot) |
 | T8 | P1 | Open Hussain 2018 and compare with R*; re-verify Costilla C-c; add zhou2026finite: lit/, theory/hussain_compare.md | literature-scout | each item opened with quote or UNVERIFIED with link | done |
 | T9 | P1 | Venue re-screen against the approved question (charter condition 14) | venue-strategist | venue.md updated with changelog; page-count conflict resolved | done |
-| T10 | P1 | PROTOCOL.md (nine sections) + analysis/POWER.md | protocol-architect, statistician | after T5-T8; lint clean; G1 packet | running |
+| T10 | P1 | PROTOCOL.md (nine sections) + analysis/POWER.md | protocol-architect, statistician | after T5-T8; lint clean; G1 packet | done (frozen at G1) |

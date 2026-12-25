@@ -662,3 +662,5 @@ The Deviations section stays last so that it can be appended after G1.
 
 ## Deviations
 <!-- YYYY-MM-DD: what changed, why, which results it affects. Append only. -->
+
+- 2026-12-25 (record, not a deviation): frozen at commit 8a4c5c1 (pushed 2026-12-25T00:26:43Z; `.lab/gates.json` G1 commit 8a4c5c1cb709dc97f1cbe2b5c9bb769f7ac9e987). Line 4's "<filled by gate.py>" was not filled by the tool; this entry is the authoritative freeze reference.
