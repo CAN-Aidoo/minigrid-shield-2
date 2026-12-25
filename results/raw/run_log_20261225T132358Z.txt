@@ -1,0 +1,15 @@
+python3 experiments/run.py --guard && python3 experiments/run.py --scored --all   # D4 guard first; evaluation stage
+D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae
+done T_k0.4_d3_s106
+done T_k1.0_d3_s103
+done T_k1.2_d3_s103
+done T_k0.8_d6_s103
+done T_k0.4_d6_s110
+done T_k1.0_d3_s104
+done T_k1.2_d3_s104
+done T_k1.2_d6_s101
+done T_k0.8_d6_s110
+done T_k0.8_d3_s110
+done T_k0.8_d3_s103
+done T_k1.2_d6_s104
+make: *** [Makefile:6: run-scored] Terminated
