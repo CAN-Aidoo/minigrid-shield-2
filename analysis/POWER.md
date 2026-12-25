@@ -19,6 +19,12 @@ the script from repo files; **ASSUMED** = a planning assumption with a stated ra
   - (5) Q2/Q3 are given at margin M = 5% of LF fuel, together with M_min at power 0.8.
   - (6) The answerability verdict is updated.
   - Unchanged: the decision rules, the ACI section (γ, α₁) and the seed recommendation.
+- **v2.2, 2026-12-25** (Director request): adds §2.7, which quantifies the Q1 refutation-rule options A, B and C for the author's
+  G1 decision (script section 3c; Markov φ 0.371, 100,000 replicates, seed 20261232). It recommends no rule change by itself;
+  the other output is unchanged.
+- **v2.1, 2026-12-24** (G1 charter fix D7): adds §2.6, a Markov Monte Carlo of the raw-CP false-refutation rate at p = α
+  (φ = 0.371, 100,000 replicates, seed 20261231), its family-wise figures, and the Q1-overall support caveat. Script section 3b.
+  This is a disclosure number only; no rule changes. All other output is unchanged.
 - v1, 2026-12-24: first version (borrowed variances).
 
 Data boundary: held-out days were only COUNTED from first/last dates in `results/datacheck/site_summary.csv`. All fuel inputs come
@@ -117,6 +123,69 @@ stand-in: the **largest measured lag-1 of the paired daily fuel difference under
 - Refutation in any of the 4 κ cells is a union. The familywise false-refutation rate at the boundary, n = 287, is ≤ **0.1294**
   (α 0.05) and ≤ **0.1834** (α 0.10) by the union bound (v1, 3 cells: 0.0965 and 0.1294). The approved text fixes 95% per cell, so
   PROTOCOL must disclose these rates.
+
+### 2.6 D7: false refutation and overall support under the dependence model (MEASURED by Monte Carlo; disclosure only)
+**Setup.** Two-state Markov days per site with stationary P(1) = p and lag-1 correlation φ = 0.371. Sites are equal blocks: 4 × ~72
+days for n = 287, 8 × ~70 days for n = 561. The rule is the raw one-sided 95% CP refutation, refute iff k ≥ 38 in both cases.
+100,000 replicates, seed 20261231.
+
+| | α 0.10, n 287 | α 0.05, n 561 |
+|---|---|---|
+| per-cell false refutation at p = α, Markov (MC SE) | **0.1230** (0.0010) | **0.1101** (0.0010) |
+| same, independent days (exact) | 0.0458 | 0.0382 |
+| 4 cells: union bound / if cells independent | 0.4921 / 0.4085 | 0.4406 / 0.3730 |
+| 8 cells (4 κ × SAC, MPC): union bound / if cells independent | **0.9842** / 0.6501 | 0.8811 / 0.6068 (the α 0.05 test is SAC-only, so 4 cells apply) |
+| independent-days union bound, 4 / 8 cells | 0.1834 / 0.3667 | 0.1526 / 0.3052 |
+
+MC SE of each union bound = cells × per-cell SE (0.0042 and 0.0083 at α 0.10).
+
+**Reading.** Under the protocol's own dependence model, the approved raw-CP refutation is roughly three times as likely to fire at
+the boundary as under independence. Across the 8 Q1 cells at α 0.10, a false refutation somewhere is likely (between 0.65 and 0.98
+when the true rate equals α). The κ cells share days, so the true figure lies between the per-cell value and the union bound.
+This is a disclosure: it makes refutation easier, not support.
+
+**Q1-overall support caveat.** At a true rate of α/2, a single cell is supported with probability 0.6155 (α 0.10, Markov MC SE
+0.0015) or 0.6374 (α 0.05, pool), under the effective-n rule. Q1 needs all 8 cells, so P(Q1 overall supported) lies between
+0.0206 (independent cells) and 0.6155 (identical cells). A certificate running at half its target can therefore easily come out
+"inconclusive" overall.
+
+### 2.7 Refutation-rule options for the author's G1 decision (MEASURED by Monte Carlo; independent-days rates are exact)
+The three options:
+- **A.** As written: refute if the raw one-sided 95% CP lower bound is > α.
+- **B.** Refute if the effective-n one-sided 95% CP lower bound, on (k/DEFF, n/DEFF) with DEFF 2.154 / 2.153, is > α. The
+  "supported" side already uses this rule.
+- **C.** B at the Bonferroni level 1 − 0.05/c, where c = 4 cells (one inner-policy class) or c = 8 (4 κ × SAC, MPC). For "any cell
+  refuted", Holm's first step is the same test.
+
+FR = false refutation at p = α. The family columns give the union bound / the value if cells were independent, from the Markov
+per-cell rate.
+
+| α, n | option | refute iff k ≥ | cell FR Markov (SE) | cell FR indep. | 4 cells | 8 cells | P(ref \| 2α) Markov / indep. | P(ref \| 3α) Markov |
+|---|---|---|---|---|---|---|---|---|
+| 0.10, 287 | A | 38 | 0.1203 (0.0010) | 0.0458 | 0.4813 / 0.4012 | 0.9626 / 0.6414 | 0.9819 / 0.9989 | 1.0000 |
+| 0.10, 287 | B | 43 | 0.0392 (0.0006) | 0.0050 | 0.1568 / 0.1478 | 0.3135 / 0.2737 | 0.9362 / 0.9882 | 1.0000 |
+| 0.10, 287 | C /4 | 48 | 0.0106 (0.0003) | 0.0003 | 0.0423 / 0.0417 | 0.0846 / 0.0816 | 0.8387 / 0.9305 | 0.9998 |
+| 0.10, 287 | C /8 | 50 | 0.0061 (0.0002) | 0.0001 | 0.0244 / 0.0242 | 0.0488 / 0.0478 | 0.7829 / 0.8794 | 0.9997 |
+| 0.05, 561 | A | 38 | 0.1120 (0.0010) | 0.0382 | 0.4480 / 0.3782 | 0.8960 / 0.6134 | 0.9704 / 0.9970 | 1.0000 |
+| 0.05, 561 | B | 43 | 0.0372 (0.0006) | 0.0042 | 0.1490 / 0.1409 | 0.2980 / 0.2619 | 0.9083 / 0.9756 | 0.9999 |
+| 0.05, 561 | C /4 | 48 | 0.0102 (0.0003) | 0.0003 | 0.0407 / 0.0401 | 0.0814 / 0.0785 | 0.7917 / 0.8888 | 0.9992 |
+| 0.05, 561 | C /8 | 50 | 0.0057 (0.0002) | 0.0001 | 0.0229 / 0.0227 | 0.0458 / 0.0449 | 0.7294 / 0.8229 | 0.9986 |
+
+Option A here (0.1203) and in §2.6 (0.1230) come from different seeds. They differ by about 2 combined Monte Carlo SEs.
+
+**Wording.**
+- **Only A keeps the approved text "one-sided 95% Clopper-Pearson lower bound" literally true.**
+- B keeps the 95% level and the Clopper-Pearson form, but applies it to the effective sample. That is an interpretation of the
+  approved wording, so the author must record it at G1 as a wording clarification.
+- C changes the level (98.75% or 99.375%). The approved wording no longer holds, so it needs a recorded wording change.
+
+**Reading.**
+- B brings the per-cell rate under dependence to 0.039, close to the nominal 0.05, and keeps power at 2α ≥ 0.908.
+- C /8 is the only option that holds the 8-cell family-wise rate at about 0.05, at the cost of power at 2α of 0.78 (α 0.10) and 0.73
+  (α 0.05).
+- Every option keeps power at 3α ≥ 0.9986.
+- The choice belongs to the author. B is the smallest change that makes the per-cell 95% level honest under the protocol's own
+  dependence model.
 
 ## 3. ACI parameters γ and α₁ (unchanged in v2; the script output for this section is identical)
 **Q1 rests on the CP test of section 2, not on the ACI bound.** The ACI bound concerns err_δ (coverage misses, a superset of shortfall
@@ -242,7 +311,7 @@ Appendix.
 Sign-off for PROTOCOL sections 4-5: statistician, 2026-12-24 (v2). It is conditional on the author's G1 choices: the sizing (C1-C3;
 this document assumes the recommended one), the α set and pool, M, and γ.
 
-## Appendix: full output of `python3 -I analysis/power.py` (v2)
+## Appendix: full output of `python3 -I analysis/power.py` (v2.2)
 ```
 analysis/power.py - minigrid-shield-2 POWER arithmetic (planning only; no result)
 numpy 2.5.3, scipy 1.18.1, python 3.13.18
@@ -371,6 +440,46 @@ Monte Carlo (20,000 reps; two-state Markov days with lag-1 corr phi):
    alpha=0.1 phi=0.500 p=0.100: raw P(sup)=0.1672 P(ref)=0.1613 | adj P(sup)=0.0498 P(ref)=0.0704
    alpha=0.1 phi=0.500 p=0.050: raw P(sup)=0.8396 P(ref)=0.0019 | adj P(sup)=0.6072 P(ref)=0.0004
    alpha=0.1 phi=0.500 p=0.200: raw P(sup)=0.0001 P(ref)=0.9666 | adj P(sup)=0.0000 P(ref)=0.9093
+
+====================================================================================================
+3b. D7 (G1 charter): MARKOV MONTE CARLO OF THE RAW-CP FALSE-REFUTATION RATE AT p = alpha, AND Q1-OVERALL SUPPORT
+====================================================================================================
+two-state Markov days per site (stationary P(1) = p, lag-1 corr phi = 0.3711); 100,000 replicates; seed 20261231;
+site blocks: n split as evenly as possible over the sites; decision = raw one-sided 95% CP lower bound > alpha.
+
+ alpha = 0.1, n = 287 (site blocks [72, 72, 72, 71]): refute iff k >= 38
+   per-cell false refutation at p = alpha: Markov 0.1230 (MC SE 0.0010); independent-days exact 0.0458
+   4 cells: union bound 0.4921 (MC SE 0.0042); if cells independent 0.4085  [independent-days union bound 0.1834]
+   8 cells: union bound 0.9842 (MC SE 0.0083); if cells independent 0.6501  [independent-days union bound 0.3667]
+   per-cell P(support, effective-n rule, support iff k <= 15) at p = alpha/2: Markov 0.6155 (MC SE 0.0015); all-8-cells support lies between 0.0206 (independent cells) and 0.6155 (identical cells)
+
+ alpha = 0.05, n = 561 (site blocks [71, 70, 70, 70, 70, 70, 70, 70]): refute iff k >= 38
+   per-cell false refutation at p = alpha: Markov 0.1101 (MC SE 0.0010); independent-days exact 0.0382
+   4 cells: union bound 0.4406 (MC SE 0.0040); if cells independent 0.3730  [independent-days union bound 0.1526]
+   8 cells: union bound 0.8811 (MC SE 0.0079); if cells independent 0.6068  [independent-days union bound 0.3052]
+   per-cell P(support, effective-n rule, support iff k <= 15) at p = alpha/2: Markov 0.6374 (MC SE 0.0015); all-8-cells support lies between 0.0272 (independent cells) and 0.6374 (identical cells)
+   (8 cells = 4 kappa x {SAC, MPC}; the alpha 0.05 secondary test is SAC only, 4 cells, shown with 8 for completeness)
+
+====================================================================================================
+3c. Q1 REFUTATION RULE OPTIONS (A raw CP; B effective-n CP; C = B + Bonferroni over the Q1 cells)
+====================================================================================================
+Markov days, phi = 0.3711, 100,000 replicates, seed 20261232; independent days: exact binomial.
+C uses one-sided level 1 - 0.05/c with c = 4 (one inner-policy class) or 8 (4 kappa x SAC, MPC); Holm's first step
+is the same test, so for 'any cell refuted' Holm = Bonferroni.
+
+ alpha = 0.1, n = 287, DEFF = 2.154
+   option        refute iff k >=   cell FR Markov (SE)  cell FR indep |  4 cells union/indep (Markov) |  8 cells union/indep (Markov) | P(ref|2a) Markov / indep | P(ref|3a) Markov / indep
+   A raw               38        0.1203 (0.0010)      0.0458   |           0.4813/0.4012       |           0.9626/0.6414       |  0.9819 / 0.9989       |  1.0000 / 1.0000
+   B eff-n             43        0.0392 (0.0006)      0.0050   |           0.1568/0.1478       |           0.3135/0.2737       |  0.9362 / 0.9882       |  1.0000 / 1.0000
+   C eff-n /4          48        0.0106 (0.0003)      0.0003   |           0.0423/0.0417       |           0.0846/0.0816       |  0.8387 / 0.9305       |  0.9998 / 1.0000 (family designed for 4 cells)
+   C eff-n /8          50        0.0061 (0.0002)      0.0001   |           0.0244/0.0242       |           0.0488/0.0478       |  0.7829 / 0.8794       |  0.9997 / 1.0000 (family designed for 8 cells)
+
+ alpha = 0.05, n = 561, DEFF = 2.153
+   option        refute iff k >=   cell FR Markov (SE)  cell FR indep |  4 cells union/indep (Markov) |  8 cells union/indep (Markov) | P(ref|2a) Markov / indep | P(ref|3a) Markov / indep
+   A raw               38        0.1120 (0.0010)      0.0382   |           0.4480/0.3782       |           0.8960/0.6134       |  0.9704 / 0.9970       |  1.0000 / 1.0000
+   B eff-n             43        0.0372 (0.0006)      0.0042   |           0.1490/0.1409       |           0.2980/0.2619       |  0.9083 / 0.9756       |  0.9999 / 1.0000
+   C eff-n /4          48        0.0102 (0.0003)      0.0003   |           0.0407/0.0401       |           0.0814/0.0785       |  0.7917 / 0.8888       |  0.9992 / 1.0000 (family designed for 4 cells)
+   C eff-n /8          50        0.0057 (0.0002)      0.0001   |           0.0229/0.0227       |           0.0458/0.0449       |  0.7294 / 0.8229       |  0.9986 / 1.0000 (family designed for 8 cells)
 
 ====================================================================================================
 4. ACI PARAMETERS gamma AND alpha_1

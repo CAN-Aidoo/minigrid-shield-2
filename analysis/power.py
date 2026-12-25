@@ -359,6 +359,52 @@ def section_d7(N):
     print("   (8 cells = 4 kappa x {SAC, MPC}; the alpha 0.05 secondary test is SAC only, 4 cells, shown with 8 for completeness)")
 
 
+def kr_eff(n, a, D, conf):
+    """smallest raw k with the CP lower bound on (k/D, n/D) at level conf > a (D = 1: raw CP)."""
+    k = np.arange(1, n + 1)
+    lo = stats.beta.ppf(1 - conf, k / D, n / D - k / D + 1)
+    ok = np.nonzero(lo > a)[0]
+    return int(k[ok[0]]) if len(ok) else None
+
+
+def section_options(N):
+    hdr("3c. Q1 REFUTATION RULE OPTIONS (A raw CP; B effective-n CP; C = B + Bonferroni over the Q1 cells)")
+    PHI = phi_plan()
+    R = 100_000
+    seed = SEED + 8
+    rng = np.random.default_rng(seed)
+    print(f"Markov days, phi = {PHI:.4f}, {R:,} replicates, seed {seed}; independent days: exact binomial.")
+    print("C uses one-sided level 1 - 0.05/c with c = 4 (one inner-policy class) or 8 (4 kappa x SAC, MPC); Holm's first step")
+    print("is the same test, so for 'any cell refuted' Holm = Bonferroni.")
+    for a, n, S in [(0.10, int(round(N["Pp"])), 4), (0.05, int(round(N["Ap"])), N["nsite"])]:
+        lens = [n // S + (1 if i < n % S else 0) for i in range(S)]
+        D = deff(n / S, 0, PHI)
+        Ks = {}
+        for mult in (1, 2, 3):
+            K = np.zeros(R, dtype=int)
+            for L in sorted(set(lens)):
+                K += markov_binary(rng, R, lens.count(L), L, mult * a, PHI).sum(axis=(1, 2))
+            Ks[mult] = K
+        print(f"\n alpha = {a}, n = {n}, DEFF = {D:.3f}")
+        print("   option        refute iff k >=   cell FR Markov (SE)  cell FR indep |  4 cells union/indep (Markov) |"
+              "  8 cells union/indep (Markov) | P(ref|2a) Markov / indep | P(ref|3a) Markov / indep")
+        opts = [("A raw", 1.0, 0.95, None), ("B eff-n", D, 0.95, None),
+                ("C eff-n /4", D, 1 - 0.05 / 4, 4), ("C eff-n /8", D, 1 - 0.05 / 8, 8)]
+        for lab, DD, conf, c in opts:
+            kr = kr_eff(n, a, DD, conf)
+            fr = float(np.mean(Ks[1] >= kr))
+            se = np.sqrt(fr * (1 - fr) / R)
+            fri = float(stats.binom.sf(kr - 1, n, a))
+            pw = {m: float(np.mean(Ks[m] >= kr)) for m in (2, 3)}
+            pwi = {m: float(stats.binom.sf(kr - 1, n, m * a)) for m in (2, 3)}
+            fam = []
+            for cells in (4, 8):
+                fam.append(f"{min(1, cells * fr):.4f}/{1 - (1 - fr) ** cells:.4f}")
+            note = "" if c is None else f" (family designed for {c} cells)"
+            print(f"   {lab:12s}  {kr:8d}        {fr:.4f} ({se:.4f})      {fri:.4f}   |  {fam[0]:>22s}       |"
+                  f"  {fam[1]:>22s}       |  {pw[2]:.4f} / {pwi[2]:.4f}       |  {pw[3]:.4f} / {pwi[3]:.4f}{note}")
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # 4. ACI parameters
 # ----------------------------------------------------------------------------------------------------------------------
@@ -589,6 +635,7 @@ def main():
     section_q1(N)
     section_dependence(rows, N)
     section_d7(N)
+    section_options(N)
     section_aci(N)
     res = section_q2(rows, N)
     section_q3(N, res)
