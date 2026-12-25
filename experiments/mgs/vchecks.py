@@ -381,12 +381,20 @@ def v9():
         c = c[q.groupby(day).count() > 30]
         before = c[(c.index >= jump - pd.Timedelta("30D")) & (c.index < jump)]
         after = c[(c.index > jump) & (c.index <= jump + pd.Timedelta("30D"))]
-        if len(before) == 0 or len(after) == 0:
-            cen[s] = dict(diff_h=None, n_before=len(before), n_after=len(after)); ok = False; continue
-        dlt = float(after.mean() - before.mean())
-        cen[s] = dict(diff_h=round(dlt, 4), n_before=len(before), n_after=len(after))
-        ok &= abs(dlt) <= 0.5
-    return R(bool(off_ok) and ok, dict(offsets_equal_clock_csv=bool(off_ok), centroid_shift=cen), "offsets exact; |shift| <= 0.5 h at every site",
+        lit = float(after.mean() - before.mean()) if len(before) and len(after) else None
+        # DV3 (PROTOCOL Deviations 2026-12-25): a window with no qualifying day -> the nearest 30 qualifying days on that side
+        b3 = before if len(before) else c[c.index < jump].tail(30)
+        a3 = after if len(after) else c[c.index > jump].head(30)
+        dv3 = float(a3.mean() - b3.mean()) if len(b3) and len(a3) else None
+        # not a rule: the computation behind the 0.31 h quoted in DP-3/DV3 (nearest 30 qualifying days on BOTH sides)
+        b30 = c[c.index < jump].tail(30); a30 = c[c.index > jump].head(30)
+        both = float(a30.mean() - b30.mean()) if len(b30) and len(a30) else None
+        cen[s] = dict(literal_diff_h=None if lit is None else round(lit, 4), dv3_diff_h=None if dv3 is None else round(dv3, 4),
+                      nearest30_both_sides_diff_h_info=None if both is None else round(both, 4),
+                      n_before=len(before), n_after=len(after), dv3_fallback=bool(len(before) == 0 or len(after) == 0),
+                      dv3_window=(str(b3.index.min().date()), str(a3.index.max().date())) if dv3 is not None else None)
+        ok &= dv3 is not None and abs(dv3) <= 0.5
+    return R(bool(off_ok) and ok, dict(offsets_equal_clock_csv=bool(off_ok), centroid_shift=cen), "offsets exact; |shift| <= 0.5 h at every site (DV3 fallback where a 30-day window has no qualifying day; literal value reported beside it)",
              "daily PV energy centroid as in data_prep.correct_clock (15-min means of the corrected 5-min grid, days with > 30 bins), mean of the 30 days before vs after 2024-03-11")
 
 
@@ -713,12 +721,24 @@ def sac_train_eval(seed, steps, out_json, model_path=None, kappa=1.0, d=3):
     rro = simulate(site, a["fc"], a["sigT"], p, days, Arm(SACPolicy(model), "roll", W=4, c=1.0,
                                                           roll_fit=dict(N_max=a["size"]["N_max"], r_up=a["size"]["r_up"])))
     e_r = time.perf_counter() - t4
+    rf = dict(N_max=a["size"]["N_max"], r_up=a["size"]["r_up"])
+    t5 = time.perf_counter()
+    simulate(site, a["fc"], a["sigT"], p, days, Arm(SACPolicy(model), "cert", "split", 0.10, roll_fit=rf, nekoei=True), lv)
+    e_cn = time.perf_counter() - t5
+    t6 = time.perf_counter()
+    simulate(site, a["fc"], a["sigT"], p, days, Arm(SACPolicy(model), "roll", W=4, c=1.0, roll_fit=rf, nekoei=True))
+    e_rn = time.perf_counter() - t6
+    t7 = time.perf_counter()
+    simulate(site, a["fc"], a["sigT"], p, days, Arm(SACPolicy(model), "ffref", c=1.0, roll_fit=rf, nekoei=True))
+    e_ff = time.perf_counter() - t7
     pol = SACPolicy(model); rng = np.random.default_rng(seed)
     O = rng.normal(0, 1, (5000, 11)).astype(np.float32)
     fast_eq = bool(all(np.array_equal(model.predict(o, deterministic=True)[0], pol.action(o)) for o in O))
     json.dump(dict(seed=seed, steps=steps, train_s=el, train_steps_per_s=steps / el, fastpath_equals_predict_5000=fast_eq,
                    fuel=[r["fuel_adj"] for r in rr], eval_unshielded_steps_per_s=len(rr) * C.P / e_un,
-                   eval_cert_steps_per_s=len(rc) * C.P / e_c, eval_roll_steps_per_s=len(rro) * C.P / e_r), open(out_json, "w"))
+                   eval_cert_steps_per_s=len(rc) * C.P / e_c, eval_roll_steps_per_s=len(rro) * C.P / e_r,
+                   eval_cert_nekoei_steps_per_s=len(rc) * C.P / e_cn, eval_roll_nekoei_steps_per_s=len(rro) * C.P / e_rn,
+                   eval_ffref_nekoei_steps_per_s=len(rro) * C.P / e_ff), open(out_json, "w"))
 
 
 def v16_v20_launch(tmp):

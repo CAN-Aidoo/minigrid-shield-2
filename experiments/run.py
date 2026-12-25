@@ -11,7 +11,8 @@
 Guards (checked before any scored cell, every invocation):
   D4 (G1 charter condition 3): PROTOCOL.md "## Deviations" must hold a code-freeze entry containing the sha256 of the current
   experiments/ code (validate.code_sha(), the working tree), results/validation.json must carry the same hash, and every check
-  that is not PASS there must be named (e.g. "V9") in the Deviations section. Held-out stage: .lab/gates.json G2 "approved"
+  that is not PASS in that final validation must be named (e.g. "V9") in the freeze entry itself (the Deviations bullet that
+  carries the hash). Held-out stage: .lab/gates.json G2 "approved"
   and the separate unlock flag (data.heldout_unlocked()).
 Phases (dependencies): T (SAC training, 80 cells, order default_rng(1224).permutation) -> C (rollout c tuning, 32 cells) ->
   L (policy-free levels per stage, site, alpha; ACI state carried from the evaluation stage into held-out) -> E (evaluation arms
@@ -63,12 +64,25 @@ def d4_guard():
         problems.append(f"validation.json code_sha256 {v.get('code_sha256')} != working tree {sha}")
     if sha not in dev:
         problems.append(f"PROTOCOL.md Deviations has no code-freeze entry with sha256 {sha}")
+    entry = freeze_entry(dev, sha)
     for k, r in v.get("checks", {}).items():
-        if r.get("status") != "PASS" and k.upper() not in dev:
-            problems.append(f"{k.upper()} is {r.get('status')} and not named in the Deviations section")
+        if r.get("status") != "PASS" and k.upper() not in entry:
+            problems.append(f"{k.upper()} is {r.get('status')} in the final validation and not named in the freeze entry")
     if problems:
         raise GuardError("refusing scored run (D4, G1 charter condition 3):\n  " + "\n  ".join(problems))
     return sha
+
+
+def freeze_entry(dev, sha):
+    """The top-level Deviations bullet ("- YYYY-...") that contains the code hash, with its sub-bullets; '' if none."""
+    blocks, cur = [], []
+    for line in dev.splitlines():
+        if line.startswith("- ") and cur:
+            blocks.append("\n".join(cur)); cur = []
+        cur.append(line)
+    blocks.append("\n".join(cur))
+    hits = [b for b in blocks if sha in b]
+    return hits[-1] if hits else ""
 
 
 def heldout_guard():

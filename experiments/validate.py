@@ -58,11 +58,15 @@ def v20(res, sac, t_total_h):
     agg = sum(s["train_steps_per_s"] for s in sac)
     ev_rate = min(min(s["eval_cert_steps_per_s"] for s in sac), min(s["eval_roll_steps_per_s"] for s in sac))
     mpc_s = res["v12"]["measured"]["c"]["mean_solve_s"] if res["v12"]["measured"] else float("nan")
+    # every evaluation arm carries the Nekoei metric (run.py cell_eval, PROTOCOL 2.1); of the 640 SAC runs per stage, 40 are
+    # the full-window reference shield (ffref, 5 seeds x 4 kappa x 2 d), costed at their own measured rate
+    nek = min(min(s["eval_cert_nekoei_steps_per_s"] for s in sac), min(s["eval_roll_nekoei_steps_per_s"] for s in sac))
+    ff = min(s["eval_ffref_nekoei_steps_per_s"] for s in sac)
     rows = dict(
         sac_training=S8["sac_train_h"] * S8["sac_rate_assumed"] / agg,
         ce_mpc=S8["mpc_h"] * mpc_s / S8["mpc_s_assumed"],
-        evaluation_primary=S8["eval_h"] * S8["eval_rate_assumed"] / ev_rate,
-        pool_8_site=S8["pool_h"] * S8["eval_rate_assumed"] / ev_rate,
+        evaluation_primary=S8["eval_h"] * S8["eval_rate_assumed"] * (600 / 640 / nek + 40 / 640 / ff),
+        pool_8_site=S8["pool_h"] * S8["eval_rate_assumed"] / nek,
         rollout_c_tuning=S8["ctune_h"] * S8["eval_rate_assumed"] / ev_rate,
         forecaster_fit_and_validation=max(S8["fit_val_h"], t_total_h))
     tot = sum(rows.values())
@@ -71,11 +75,15 @@ def v20(res, sac, t_total_h):
                               measured_rates=dict(sac_env_steps_per_s_per_job=round(rate_job, 1), sac_aggregate_2_jobs=round(agg, 1),
                                                   shielded_eval_with_sac_inference_steps_per_s=round(ev_rate, 1),
                                                   unshielded_eval_with_sac_steps_per_s=round(min(s["eval_unshielded_steps_per_s"] for s in sac), 1),
+                                                  shielded_eval_with_nekoei_metric_steps_per_s=round(nek, 1),
+                                                  ffref_with_nekoei_metric_steps_per_s=round(ff, 1),
                                                   mpc_mean_solve_s=round(mpc_s, 3))),
                 tolerance=f"re-projected total <= {S8['trigger']} h (section 8 trigger) or the cut order applies",
                 evidence="each section 8 row rescaled by (assumed rate / measured rate); SAC rate from the two concurrent V16 "
-                         "trainings (1 thread each, no other job); evaluation rate = slower of certificate and rollout arms with "
-                         "SAC inference (S08, kappa 1.0, d 3); MPC from V12(c)")
+                         "trainings (1 thread each, no other job); evaluation rows use the slower of certificate and rollout arms "
+                         "with SAC inference AND the Nekoei metric (every arm carries it), with the 40 of 640 SAC runs that are the "
+                         "full-window reference shield at their own rate (S08, kappa 1.0, d 3, 5 days); c tuning without the metric "
+                         "(as run.py); MPC from V12(c)")
 
 
 def report(doc):

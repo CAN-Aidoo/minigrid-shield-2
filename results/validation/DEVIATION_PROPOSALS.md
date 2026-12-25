@@ -46,3 +46,11 @@ on top of git `96953b9` plus uncommitted edits) and `results/validation/REPORT.m
   - (A) No change. The current result is PASS, and §5.6 flags the cells. Recommended.
   - (B) Raise the time limit (a frozen setting) and absorb the budget.
   - (C) Use a deterministic work limit instead of wall time. This needs a HiGHS option that scipy `milp` does not expose (UNVERIFIED).
+
+## Erratum to DP-3 (experiment-lead, 2026-12-25, after DV3 was approved)
+The S14 evidence quoted in DP-3 (0.31 h) compared the nearest 30 qualifying days before the jump with the first 30 qualifying
+days **after** it, which reach beyond the 30-day after-window. The rule as written (and approved as DV3) replaces only a window
+with **no** qualifying day. At S14 the after-window has 7 qualifying days, so DV3 compares the nearest 30 days before with those
+7 days: **0.567 h > 0.5 h, so V9 still fails at S14 under DV3 as worded.** MEASURED in `results/validation.json` v9:
+`dv3_diff_h` is the DV3 value; `nearest30_both_sides_diff_h_info` is the 0.31 h computation, reported for information only and
+not a rule. This needs a decision by the Director and the author; the check reports the approved rule.
