@@ -152,3 +152,20 @@
 - 2026-12-25T23:26:50+00:00 T_k1.0_d6_s106: done, seed used 106, 0 failures
 - 2026-12-25T23:26:52+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
 - 2026-12-25T23:26:52+00:00 phase train: 1 cells to run
+- 2026-12-26T00:29:05+00:00 run-worker: resumed after environment shutdown (~23:27 UTC 25 Dec); 56/192 cells done; cells in flight rerun from scratch with the same seeds
+- 2026-12-26T00:29:09+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T00:29:09+00:00 phase train: 1 cells to run
+- 2026-12-26T00:29:09+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T00:29:09+00:00 phase train: 1 cells to run
+- 2026-12-26T00:47:59+00:00 T_k1.0_d6_s102: done, seed used 102, 0 failures
+- 2026-12-26T00:48:01+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T00:48:01+00:00 phase train: 1 cells to run
+- 2026-12-26T00:48:04+00:00 T_k1.0_d6_s104: done, seed used 104, 0 failures
+- 2026-12-26T00:48:05+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T00:48:05+00:00 phase train: 1 cells to run
+- 2026-12-26T01:07:17+00:00 T_k0.4_d6_s105: done, seed used 105, 0 failures
+- 2026-12-26T01:07:18+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T01:07:18+00:00 phase train: 1 cells to run
+- 2026-12-26T01:07:35+00:00 T_k1.0_d6_s109: done, seed used 109, 0 failures
+- 2026-12-26T01:07:37+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T01:07:37+00:00 phase train: 1 cells to run
