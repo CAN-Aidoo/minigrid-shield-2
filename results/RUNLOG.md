@@ -403,3 +403,43 @@
 - 2026-12-26T16:09:06+00:00 phase eval: 1 cells to run
 - 2026-12-26T16:09:06+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
 - 2026-12-26T16:09:06+00:00 phase eval: 1 cells to run
+- 2026-12-26T16:46:23+00:00 E_evaluation_S15_k1.2_d3: 9 arms written (85 total)
+- 2026-12-26T16:46:27+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T16:46:27+00:00 phase eval: 1 cells to run
+- 2026-12-26T16:54:13+00:00 E_evaluation_S06_k1.2_d3: 70 arms written (85 total)
+- 2026-12-26T16:54:18+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T16:54:18+00:00 phase eval: 1 cells to run
+- 2026-12-26T18:59:05+00:00 E_evaluation_S15_k1.2_d6: 85 arms written (85 total)
+- 2026-12-26T18:59:08+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T18:59:08+00:00 phase eval: 1 cells to run
+- 2026-12-26T19:17:07+00:00 E_evaluation_S15_k0.8_d3: 85 arms written (85 total)
+- 2026-12-26T19:17:10+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T19:17:10+00:00 phase eval: 1 cells to run
+- 2026-12-26T20:55:47+00:00 E_evaluation_S06_k0.4_d6: 85 arms written (85 total)
+- 2026-12-26T20:55:51+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T20:55:51+00:00 phase eval: 1 cells to run
+- 2026-12-26T21:01:47+00:00 E_evaluation_S07_k1.0_d3: 12 arms written (12 total)
+- 2026-12-26T21:01:49+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T21:01:49+00:00 phase eval: 1 cells to run
+- 2026-12-26T21:06:03+00:00 E_evaluation_S07_k1.0_d6: 12 arms written (12 total)
+- 2026-12-26T21:06:04+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T21:06:04+00:00 phase eval: 1 cells to run
+- 2026-12-26T21:32:08+00:00 E_evaluation_S12_k0.4_d6: 85 arms written (85 total)
+- 2026-12-26T21:32:10+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T21:32:10+00:00 phase eval: 1 cells to run
+- 2026-12-26T21:32:24+00:00 E_evaluation_S12_k1.0_d3: 85 arms written (85 total)
+- 2026-12-26T21:32:26+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T21:32:26+00:00 phase eval: 1 cells to run
+- 2026-12-26T21:34:05+00:00 E_evaluation_S13_k1.0_d6: 12 arms written (12 total)
+- 2026-12-26T21:34:07+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T21:34:07+00:00 phase eval: 1 cells to run
+- 2026-12-26T21:34:48+00:00 E_evaluation_S13_k0.8_d6: 12 arms written (12 total)
+- 2026-12-26T21:34:51+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T21:34:51+00:00 phase eval: 1 cells to run
+- 2026-12-26T21:41:48+00:00 E_evaluation_S10_k0.4_d3: 12 arms written (12 total)
+- 2026-12-26T21:41:51+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T21:41:51+00:00 phase eval: 1 cells to run
+- 2026-12-26T23:11:38+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T23:11:38+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T23:11:38+00:00 phase eval: 1 cells to run
+- 2026-12-26T23:11:38+00:00 phase eval: 1 cells to run

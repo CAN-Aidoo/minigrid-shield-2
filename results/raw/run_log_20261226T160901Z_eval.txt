@@ -2,3 +2,49 @@ D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d
 remaining eval: 54 at 16:09:04
 start E_evaluation_S06_k1.2_d3 16:09:04
 start E_evaluation_S15_k1.2_d3 16:09:04
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S15_k1.2_d3
+end E_evaluation_S15_k1.2_d3 2240s
+start E_evaluation_S15_k0.8_d3 16:46:24
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S06_k1.2_d3
+end E_evaluation_S06_k1.2_d3 2710s
+start E_evaluation_S15_k1.2_d6 16:54:14
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S15_k1.2_d6
+end E_evaluation_S15_k1.2_d6 7492s
+start E_evaluation_S06_k0.4_d6 18:59:06
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S15_k0.8_d3
+end E_evaluation_S15_k0.8_d3 9044s
+start E_evaluation_S12_k1.0_d3 19:17:08
+done E_evaluation_S06_k0.4_d6
+end E_evaluation_S06_k0.4_d6 7002s
+start E_evaluation_S07_k1.0_d3 20:55:48
+done E_evaluation_S07_k1.0_d3
+end E_evaluation_S07_k1.0_d3 360s
+start E_evaluation_S07_k1.0_d6 21:01:48
+done E_evaluation_S07_k1.0_d6
+end E_evaluation_S07_k1.0_d6 255s
+start E_evaluation_S12_k0.4_d6 21:06:03
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S12_k0.4_d6
+end E_evaluation_S12_k0.4_d6 1566s
+start E_evaluation_S13_k1.0_d6 21:32:09
+done E_evaluation_S12_k1.0_d3
+end E_evaluation_S12_k1.0_d3 8116s
+start E_evaluation_S13_k0.8_d6 21:32:24
+done E_evaluation_S13_k1.0_d6
+end E_evaluation_S13_k1.0_d6 116s
+start E_evaluation_S10_k0.4_d3 21:34:05
+done E_evaluation_S13_k0.8_d6
+end E_evaluation_S13_k0.8_d6 144s
+start E_evaluation_S15_k0.4_d3 21:34:48
+done E_evaluation_S10_k0.4_d3
+end E_evaluation_S10_k0.4_d3 464s
+start E_evaluation_S08_k1.0_d6 21:41:49
