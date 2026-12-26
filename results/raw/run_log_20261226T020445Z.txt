@@ -8,3 +8,26 @@ start T_k0.8_d3_s108 02:22:55
 done T_k1.0_d6_s101
 end T_k1.0_d6_s101 1094s
 start T_k1.2_d3_s105 02:23:01
+done T_k0.8_d3_s108
+end T_k0.8_d3_s108 1089s
+start T_k1.0_d6_s108 02:41:04
+done T_k1.2_d3_s105
+end T_k1.2_d3_s105 1100s
+start T_k1.2_d3_s102 02:41:21
+done T_k1.0_d6_s108
+end T_k1.0_d6_s108 1106s
+start T_k1.0_d3_s102 02:59:30
+done T_k1.2_d3_s102
+end T_k1.2_d3_s102 1092s
+start T_k0.4_d6_s101 02:59:33
+done T_k1.0_d3_s102
+end T_k1.0_d3_s102 1080s
+start T_k1.2_d6_s108 03:17:30
+done T_k0.4_d6_s101
+end T_k0.4_d6_s101 1108s
+start T_k0.8_d6_s107 03:18:01
+done T_k1.2_d6_s108
+end T_k1.2_d6_s108 1087s
+done T_k0.8_d6_s107
+end T_k0.8_d6_s107 1101s
+batch train exit 0 after 5497s
