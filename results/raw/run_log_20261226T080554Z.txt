@@ -1,0 +1,47 @@
+D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae
+remaining levels: 14 at +5s
+start L_evaluation_S08_a0.05 08:06:00
+start L_evaluation_S08_a0.1 08:06:00
+done L_evaluation_S08_a0.1
+done L_evaluation_S08_a0.05
+end L_evaluation_S08_a0.05 3s
+start L_evaluation_S12_a0.1 08:06:03
+end L_evaluation_S08_a0.1 3s
+start L_evaluation_S12_a0.05 08:06:03
+done L_evaluation_S12_a0.1
+done L_evaluation_S12_a0.05
+end L_evaluation_S12_a0.1 2s
+start L_evaluation_S15_a0.1 08:06:05
+end L_evaluation_S12_a0.05 2s
+start L_evaluation_S15_a0.05 08:06:05
+done L_evaluation_S15_a0.1
+done L_evaluation_S15_a0.05
+end L_evaluation_S15_a0.1 3s
+start L_evaluation_S07_a0.1 08:06:08
+end L_evaluation_S15_a0.05 3s
+start L_evaluation_S07_a0.05 08:06:08
+done L_evaluation_S07_a0.1
+done L_evaluation_S07_a0.05
+end L_evaluation_S07_a0.1 2s
+start L_evaluation_S09_a0.1 08:06:10
+end L_evaluation_S07_a0.05 3s
+start L_evaluation_S09_a0.05 08:06:11
+done L_evaluation_S09_a0.1
+done L_evaluation_S09_a0.05
+end L_evaluation_S09_a0.1 3s
+start L_evaluation_S10_a0.1 08:06:13
+end L_evaluation_S09_a0.05 2s
+start L_evaluation_S10_a0.05 08:06:13
+done L_evaluation_S10_a0.1
+done L_evaluation_S10_a0.05
+end L_evaluation_S10_a0.1 3s
+start L_evaluation_S13_a0.1 08:06:16
+end L_evaluation_S10_a0.05 3s
+start L_evaluation_S13_a0.05 08:06:16
+done L_evaluation_S13_a0.05
+done L_evaluation_S13_a0.1
+end L_evaluation_S13_a0.05 2s
+end L_evaluation_S13_a0.1 2s
+remaining eval: 64 at +24s
+start E_evaluation_S08_k1.2_d3 08:06:19
+start E_evaluation_S06_k1.0_d3 08:06:19
