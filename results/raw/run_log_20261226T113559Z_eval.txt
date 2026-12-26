@@ -23,3 +23,13 @@ start E_evaluation_S15_k1.2_d3 14:24:25
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S12_k1.2_d3
+end E_evaluation_S12_k1.2_d3 7438s
+start E_evaluation_S10_k0.4_d6 14:44:04
+done E_evaluation_S10_k0.4_d6
+end E_evaluation_S10_k0.4_d6 751s
+start E_evaluation_S10_k1.0_d6 14:56:35
+done E_evaluation_S10_k1.0_d6
+end E_evaluation_S10_k1.0_d6 228s
+start E_evaluation_S06_k1.2_d3 15:00:23
