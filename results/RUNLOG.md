@@ -133,3 +133,22 @@
 - 2026-12-25T22:19:20+00:00 T_k1.0_d3_s105: done, seed used 105, 0 failures
 - 2026-12-25T22:19:22+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
 - 2026-12-25T22:19:22+00:00 phase train: 1 cells to run
+- 2026-12-25T22:37:11+00:00 T_k0.4_d3_s102: done, seed used 102, 0 failures
+- 2026-12-25T22:37:38+00:00 T_k0.4_d3_s105: done, seed used 105, 0 failures
+- 2026-12-25T22:43:24+00:00 run-worker: batch ended exit 0, 52/192 cells done
+- 2026-12-25T22:43:35+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-25T22:43:35+00:00 phase train: 1 cells to run
+- 2026-12-25T22:43:35+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-25T22:43:35+00:00 phase train: 1 cells to run
+- 2026-12-25T23:04:33+00:00 T_k0.4_d6_s104: done, seed used 104, 0 failures
+- 2026-12-25T23:04:36+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-25T23:04:36+00:00 phase train: 1 cells to run
+- 2026-12-25T23:04:59+00:00 T_k0.4_d6_s107: done, seed used 107, 0 failures
+- 2026-12-25T23:05:01+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-25T23:05:01+00:00 phase train: 1 cells to run
+- 2026-12-25T23:26:35+00:00 T_k1.2_d3_s101: done, seed used 101, 0 failures
+- 2026-12-25T23:26:37+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-25T23:26:37+00:00 phase train: 1 cells to run
+- 2026-12-25T23:26:50+00:00 T_k1.0_d6_s106: done, seed used 106, 0 failures
+- 2026-12-25T23:26:52+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-25T23:26:52+00:00 phase train: 1 cells to run
