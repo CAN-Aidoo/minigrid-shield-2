@@ -11,3 +11,15 @@ start E_evaluation_S07_k0.8_d3 12:25:32
 done E_evaluation_S07_k0.8_d3
 end E_evaluation_S07_k0.8_d3 874s
 start E_evaluation_S12_k1.2_d3 12:40:06
+done E_evaluation_S06_k0.8_d6
+end E_evaluation_S06_k0.8_d6 6772s
+start E_evaluation_S12_k0.8_d6 13:28:54
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S12_k0.8_d6
+end E_evaluation_S12_k0.8_d6 3331s
+start E_evaluation_S15_k1.2_d3 14:24:25
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
