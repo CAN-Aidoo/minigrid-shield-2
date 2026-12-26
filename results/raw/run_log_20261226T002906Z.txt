@@ -14,3 +14,20 @@ start T_k0.4_d6_s103 01:07:17
 done T_k1.0_d6_s109
 end T_k1.0_d6_s109 1171s
 start T_k1.2_d6_s105 01:07:35
+done T_k0.4_d6_s103
+end T_k0.4_d6_s103 1250s
+start T_k0.8_d6_s102 01:28:07
+done T_k1.2_d6_s105
+end T_k1.2_d6_s105 1233s
+start T_k1.2_d3_s107 01:28:08
+done T_k1.2_d3_s107
+end T_k1.2_d3_s107 1103s
+start T_k0.4_d3_s101 01:46:31
+done T_k0.8_d6_s102
+end T_k0.8_d6_s102 1111s
+start T_k0.8_d3_s107 01:46:38
+done T_k0.4_d3_s101
+end T_k0.4_d3_s101 1072s
+done T_k0.8_d3_s107
+end T_k0.8_d3_s107 1069s
+batch train exit 0 after 5721s
