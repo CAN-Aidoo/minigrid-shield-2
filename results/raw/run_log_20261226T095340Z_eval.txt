@@ -1,0 +1,4 @@
+D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae
+remaining eval: 62 at 09:53:43
+start E_evaluation_S08_k1.2_d6 09:53:43
+start E_evaluation_S06_k0.8_d6 09:53:43
