@@ -1,0 +1,44 @@
+D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae
+remaining ctune: 11 at +3s
+start C_k0.8_d6_W7_a0.05 06:32:07
+start C_k0.8_d6_W18_a0.1 06:32:07
+done C_k0.8_d6_W7_a0.05
+done C_k0.8_d6_W18_a0.1
+end C_k0.8_d6_W7_a0.05 976s
+start C_k0.8_d6_W18_a0.05 06:48:23
+end C_k0.8_d6_W18_a0.1 976s
+start C_k0.4_d3_W4_a0.1 06:48:23
+done C_k0.4_d3_W4_a0.1
+end C_k0.4_d3_W4_a0.1 534s
+start C_k0.4_d3_W4_a0.05 06:57:17
+done C_k0.8_d6_W18_a0.05
+end C_k0.8_d6_W18_a0.05 777s
+start C_k0.4_d3_W9_a0.1 07:01:20
+done C_k0.4_d3_W9_a0.1
+end C_k0.4_d3_W9_a0.1 180s
+start C_k0.4_d3_W9_a0.05 07:04:20
+done C_k0.4_d3_W4_a0.05
+end C_k0.4_d3_W4_a0.05 458s
+start C_k0.4_d6_W7_a0.1 07:04:55
+done C_k0.4_d3_W9_a0.05
+end C_k0.4_d3_W9_a0.05 809s
+start C_k0.4_d6_W7_a0.05 07:17:49
+done C_k0.4_d6_W7_a0.1
+end C_k0.4_d6_W7_a0.1 832s
+start C_k0.4_d6_W18_a0.1 07:18:47
+done C_k0.4_d6_W18_a0.1
+end C_k0.4_d6_W18_a0.1 428s
+start C_k0.4_d6_W18_a0.05 07:25:55
+done C_k0.4_d6_W7_a0.05
+end C_k0.4_d6_W7_a0.05 865s
+done C_k0.4_d6_W18_a0.05
+end C_k0.4_d6_W18_a0.05 396s
+remaining levels: 16 at +3628s
+start L_evaluation_S06_a0.1 07:32:32
+start L_evaluation_S06_a0.05 07:32:32
+done L_evaluation_S06_a0.05
+done L_evaluation_S06_a0.1
+end L_evaluation_S06_a0.05 4s
+start L_evaluation_S08_a0.1 07:32:36
+end L_evaluation_S06_a0.1 4s
+start L_evaluation_S08_a0.05 07:32:36
