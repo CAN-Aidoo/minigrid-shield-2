@@ -1,0 +1,22 @@
+D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae
+remaining ctune: 17 at +4s
+start C_k0.8_d3_W4_a0.1 05:40:44
+start C_k1.0_d6_W18_a0.05 05:40:44
+done C_k0.8_d3_W4_a0.1
+end C_k0.8_d3_W4_a0.1 428s
+start C_k0.8_d3_W4_a0.05 05:47:52
+done C_k1.0_d6_W18_a0.05
+end C_k1.0_d6_W18_a0.05 816s
+start C_k0.8_d3_W9_a0.1 05:54:20
+done C_k0.8_d3_W9_a0.1
+end C_k0.8_d3_W9_a0.1 462s
+start C_k0.8_d3_W9_a0.05 06:02:02
+done C_k0.8_d3_W4_a0.05
+end C_k0.8_d3_W4_a0.05 884s
+start C_k0.8_d6_W7_a0.1 06:02:36
+done C_k0.8_d3_W9_a0.05
+end C_k0.8_d3_W9_a0.05 597s
+start C_k0.8_d6_W7_a0.05 06:11:59
+done C_k0.8_d6_W7_a0.1
+end C_k0.8_d6_W7_a0.1 590s
+start C_k0.8_d6_W18_a0.1 06:12:26

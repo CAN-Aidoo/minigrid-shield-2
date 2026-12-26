@@ -8,3 +8,41 @@ start C_k1.2_d3_W9_a0.1 04:29:05
 done C_k1.2_d3_W4_a0.05
 end C_k1.2_d3_W4_a0.05 647s
 start C_k1.2_d3_W9_a0.05 04:29:06
+done C_k1.2_d3_W9_a0.05
+done C_k1.2_d3_W9_a0.1
+end C_k1.2_d3_W9_a0.05 564s
+start C_k1.2_d6_W7_a0.1 04:38:30
+end C_k1.2_d3_W9_a0.1 565s
+start C_k1.2_d6_W7_a0.05 04:38:30
+done C_k1.2_d6_W7_a0.1
+end C_k1.2_d6_W7_a0.1 542s
+start C_k1.2_d6_W18_a0.1 04:47:32
+done C_k1.2_d6_W7_a0.05
+end C_k1.2_d6_W7_a0.05 895s
+start C_k1.2_d6_W18_a0.05 04:53:25
+done C_k1.2_d6_W18_a0.1
+end C_k1.2_d6_W18_a0.1 445s
+start C_k1.0_d3_W4_a0.1 04:54:57
+done C_k1.2_d6_W18_a0.05
+end C_k1.2_d6_W18_a0.05 986s
+start C_k1.0_d3_W4_a0.05 05:09:51
+done C_k1.0_d3_W4_a0.1
+end C_k1.0_d3_W4_a0.1 981s
+start C_k1.0_d3_W9_a0.1 05:11:18
+done C_k1.0_d3_W4_a0.05
+end C_k1.0_d3_W4_a0.05 928s
+start C_k1.0_d3_W9_a0.05 05:25:19
+done C_k1.0_d3_W9_a0.1
+end C_k1.0_d3_W9_a0.1 924s
+start C_k1.0_d6_W7_a0.1 05:26:42
+done C_k1.0_d3_W9_a0.05
+end C_k1.0_d3_W9_a0.05 381s
+start C_k1.0_d6_W7_a0.05 05:31:40
+done C_k1.0_d6_W7_a0.1
+end C_k1.0_d6_W7_a0.1 332s
+start C_k1.0_d6_W18_a0.1 05:32:14
+done C_k1.0_d6_W7_a0.05
+end C_k1.0_d6_W7_a0.05 522s
+done C_k1.0_d6_W18_a0.1
+end C_k1.0_d6_W18_a0.1 491s
+batch stopped at cutoff in ctune after 4930s

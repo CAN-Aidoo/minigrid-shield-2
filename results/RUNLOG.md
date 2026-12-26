@@ -238,3 +238,61 @@
 - 2026-12-26T04:29:07+00:00 phase ctune: 1 cells to run
 - 2026-12-26T04:29:07+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
 - 2026-12-26T04:29:07+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:38:29+00:00 C_k1.2_d3_W9_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T04:38:30+00:00 C_k1.2_d3_W9_a0.1: c = 0.25 (none qualified: False)
+- 2026-12-26T04:38:32+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:38:32+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:38:32+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:38:32+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:47:31+00:00 C_k1.2_d6_W7_a0.1: c = 0.1 (none qualified: False)
+- 2026-12-26T04:47:35+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:47:35+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:53:25+00:00 C_k1.2_d6_W7_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T04:53:28+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:53:28+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:54:57+00:00 C_k1.2_d6_W18_a0.1: c = 0.1 (none qualified: False)
+- 2026-12-26T04:54:59+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:54:59+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:09:50+00:00 C_k1.2_d6_W18_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T05:09:52+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:09:52+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:11:18+00:00 C_k1.0_d3_W4_a0.1: c = 0.25 (none qualified: False)
+- 2026-12-26T05:11:20+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:11:20+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:25:18+00:00 C_k1.0_d3_W4_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T05:25:21+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:25:21+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:26:42+00:00 C_k1.0_d3_W9_a0.1: c = 0.25 (none qualified: False)
+- 2026-12-26T05:26:44+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:26:44+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:31:40+00:00 C_k1.0_d3_W9_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T05:31:42+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:31:42+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:32:14+00:00 C_k1.0_d6_W7_a0.1: c = 0.25 (none qualified: False)
+- 2026-12-26T05:32:16+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:32:16+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:40:22+00:00 C_k1.0_d6_W7_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T05:40:25+00:00 C_k1.0_d6_W18_a0.1: c = 0.25 (none qualified: False)
+- 2026-12-26T05:40:39+00:00 run-worker: batch ended exit 0, 95/192 cells done
+- 2026-12-26T05:40:45+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:40:45+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:40:45+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:40:45+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:47:52+00:00 C_k0.8_d3_W4_a0.1: c = 0.1 (none qualified: False)
+- 2026-12-26T05:47:55+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:47:55+00:00 phase ctune: 1 cells to run
+- 2026-12-26T05:54:20+00:00 C_k1.0_d6_W18_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T05:54:22+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T05:54:22+00:00 phase ctune: 1 cells to run
+- 2026-12-26T06:02:01+00:00 C_k0.8_d3_W9_a0.1: c = 0.1 (none qualified: False)
+- 2026-12-26T06:02:03+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T06:02:03+00:00 phase ctune: 1 cells to run
+- 2026-12-26T06:02:36+00:00 C_k0.8_d3_W4_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T06:02:38+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T06:02:38+00:00 phase ctune: 1 cells to run
+- 2026-12-26T06:11:59+00:00 C_k0.8_d3_W9_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T06:12:01+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T06:12:01+00:00 phase ctune: 1 cells to run
+- 2026-12-26T06:12:26+00:00 C_k0.8_d6_W7_a0.1: c = 0.25 (none qualified: False)
+- 2026-12-26T06:12:28+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T06:12:28+00:00 phase ctune: 1 cells to run
