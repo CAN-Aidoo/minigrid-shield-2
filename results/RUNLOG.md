@@ -225,3 +225,16 @@
 - 2026-12-26T03:59:08+00:00 T_k1.2_d6_s103: done, seed used 103, 0 failures
 - 2026-12-26T03:59:10+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
 - 2026-12-26T03:59:10+00:00 phase train: 1 cells to run
+- 2026-12-26T04:17:52+00:00 T_k0.8_d3_s101: done, seed used 101, 0 failures
+- 2026-12-26T04:18:05+00:00 T_k1.2_d6_s110: done, seed used 110, 0 failures
+- 2026-12-26T04:18:14+00:00 run-worker: train phase complete, 80/192 cells done; starting ctune
+- 2026-12-26T04:18:20+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:18:20+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:18:20+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:18:20+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:29:04+00:00 C_k1.2_d3_W4_a0.1: c = 0.25 (none qualified: False)
+- 2026-12-26T04:29:06+00:00 C_k1.2_d3_W4_a0.05: c = 0.25 (none qualified: False)
+- 2026-12-26T04:29:07+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:29:07+00:00 phase ctune: 1 cells to run
+- 2026-12-26T04:29:07+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-26T04:29:07+00:00 phase ctune: 1 cells to run
