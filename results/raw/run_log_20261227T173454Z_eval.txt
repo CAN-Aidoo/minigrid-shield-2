@@ -42,3 +42,14 @@ start E_evaluation_S10_k1.2_d6 20:09:16
 done E_evaluation_S10_k1.2_d6
 end E_evaluation_S10_k1.2_d6 778s
 start E_evaluation_S09_k0.4_d3 20:22:14
+done E_evaluation_S06_k1.0_d6
+end E_evaluation_S06_k1.0_d6 8614s
+start E_evaluation_S09_k0.8_d3 20:38:38
+done E_evaluation_S09_k0.4_d3
+end E_evaluation_S09_k0.4_d3 1404s
+start E_evaluation_S09_k1.2_d3 20:45:38
+done E_evaluation_S09_k0.8_d3
+end E_evaluation_S09_k0.8_d3 1174s
+done E_evaluation_S09_k1.2_d3
+end E_evaluation_S09_k1.2_d3 770s
+eval runner finished 20:58:28
