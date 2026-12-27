@@ -30,3 +30,15 @@ start E_evaluation_S13_k1.0_d3 18:10:12
 done E_evaluation_S13_k1.0_d3
 end E_evaluation_S13_k1.0_d3 292s
 start E_evaluation_S06_k1.0_d6 18:15:04
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_evaluation_S12_k0.4_d3
+end E_evaluation_S12_k0.4_d3 6202s
+start E_evaluation_S09_k0.8_d6 19:50:34
+done E_evaluation_S09_k0.8_d6
+end E_evaluation_S09_k0.8_d6 1122s
+start E_evaluation_S10_k1.2_d6 20:09:16
+done E_evaluation_S10_k1.2_d6
+end E_evaluation_S10_k1.2_d6 778s
+start E_evaluation_S09_k0.4_d3 20:22:14
