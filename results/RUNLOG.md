@@ -543,3 +543,24 @@
 - 2026-12-27T17:34:59+00:00 phase eval: 1 cells to run
 - 2026-12-27T17:34:59+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
 - 2026-12-27T17:34:59+00:00 phase eval: 1 cells to run
+- 2026-12-27T17:37:14+00:00 E_evaluation_S13_k0.4_d6: 8 arms written (12 total)
+- 2026-12-27T17:37:18+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-27T17:37:18+00:00 phase eval: 1 cells to run
+- 2026-12-27T17:45:09+00:00 E_evaluation_S09_k1.0_d6: 12 arms written (12 total)
+- 2026-12-27T17:45:12+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-27T17:45:12+00:00 phase eval: 1 cells to run
+- 2026-12-27T18:01:53+00:00 E_evaluation_S08_k0.4_d6: 85 arms written (85 total)
+- 2026-12-27T18:01:55+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-27T18:01:55+00:00 phase eval: 1 cells to run
+- 2026-12-27T18:03:40+00:00 E_evaluation_S08_k1.0_d3: 13 arms written (85 total)
+- 2026-12-27T18:03:43+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-27T18:03:43+00:00 phase eval: 1 cells to run
+- 2026-12-27T18:07:12+00:00 E_evaluation_S13_k0.4_d3: 12 arms written (12 total)
+- 2026-12-27T18:07:14+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-27T18:07:14+00:00 phase eval: 1 cells to run
+- 2026-12-27T18:10:11+00:00 E_evaluation_S07_k1.2_d3: 12 arms written (12 total)
+- 2026-12-27T18:10:14+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-27T18:10:14+00:00 phase eval: 1 cells to run
+- 2026-12-27T18:15:03+00:00 E_evaluation_S13_k1.0_d3: 12 arms written (12 total)
+- 2026-12-27T18:15:05+00:00 scored invocation, stage evaluation, code 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae, 1 cells
+- 2026-12-27T18:15:05+00:00 phase eval: 1 cells to run
