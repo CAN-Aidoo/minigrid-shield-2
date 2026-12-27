@@ -1,0 +1,33 @@
+stage,role,kappa,cls,shield,fuel,n_site_days,mean_delta_L_per_day,lf_mean_L_per_day,pct_of_lf,ci95_lo,ci95_hi,ub95_one_sided,p_boot,holm_p,holm_sig,t_test,t_df,t_stat,p_t,holm_p_t,t_holm_sig,disagree_boot_vs_t,demonstrably_above_lf,kappa_decision,mpc_flag_5_6
+evaluation,confirmatory (Holm family of 8),1.2,SAC,cert_aci_0.10,fuel_adj,262,15.2068,6.26585,242.694,13.7468,16.991,16.6758,1,1,FALSE,t on per-seed means,9,213.244,1,1,FALSE,FALSE,TRUE,refuted,
+evaluation,descriptive (classifier input or unadjusted fuel),1.2,SAC,cert_aci_0.10,fuel_raw,262,15.2359,6.26585,243.158,13.7786,17.0251,16.7035,1,,,t on per-seed means,9,211.365,1,,,,,,
+evaluation,confirmatory (Holm family of 8),1.2,MPC,cert_aci_0.10,fuel_adj,56,19.6641,6.81645,288.48,17.9804,21.3418,21.0963,1,1,FALSE,paired t on site-days,55,8.722,1,1,FALSE,FALSE,TRUE,refuted,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),1.2,MPC,cert_aci_0.10,fuel_raw,56,19.6641,6.81645,288.48,17.954,21.351,21.0968,1,,,paired t on site-days,55,8.70368,1,,,,,,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),1.2,SAC,none,fuel_adj,262,-0.519335,6.26585,-8.28835,-0.718223,-0.301591,-0.336025,9.999e-05,,,t on per-seed means,9,-5.37192,0.000224616,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),1.2,SAC,none,fuel_raw,262,-0.494949,6.26585,-7.89915,-0.697018,-0.272196,-0.309358,9.999e-05,,,t on per-seed means,9,-5.07468,0.000333812,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),1.2,MPC,none,fuel_adj,56,-2.01418,6.81645,-29.5489,-2.12167,-1.90553,-1.92386,9.999e-05,,,paired t on site-days,55,-10.3935,6.8745e-15,,,,,,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),1.2,MPC,none,fuel_raw,56,-2.01418,6.81645,-29.5489,-2.12167,-1.90553,-1.92386,9.999e-05,,,paired t on site-days,55,-10.3935,6.8745e-15,,,,,,TRUE
+evaluation,confirmatory (Holm family of 8),1,SAC,cert_aci_0.10,fuel_adj,262,13.7171,5.84371,234.734,12.1001,15.5781,15.2606,1,1,FALSE,t on per-seed means,9,258.455,1,1,FALSE,FALSE,TRUE,refuted,
+evaluation,descriptive (classifier input or unadjusted fuel),1,SAC,cert_aci_0.10,fuel_raw,262,13.7458,5.84371,235.224,12.1309,15.6044,15.2903,1,,,t on per-seed means,9,256.78,1,,,,,,
+evaluation,confirmatory (Holm family of 8),1,MPC,cert_aci_0.10,fuel_adj,56,17.366,6.35501,273.266,15.8507,18.894,18.6855,1,1,FALSE,paired t on site-days,55,9.8785,1,1,FALSE,FALSE,TRUE,refuted,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),1,MPC,cert_aci_0.10,fuel_raw,56,17.366,6.35501,273.266,15.841,18.8957,18.6934,1,,,paired t on site-days,55,9.88809,1,,,,,,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),1,SAC,none,fuel_adj,262,-0.160786,5.84371,-2.75145,-0.325771,0.00408404,-0.0209338,0.0294971,,,t on per-seed means,9,-2.38478,0.0204529,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),1,SAC,none,fuel_raw,262,-0.136949,5.84371,-2.34354,-0.305257,0.0316974,0.00524629,0.0566943,,,t on per-seed means,9,-2.01501,0.0373607,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),1,MPC,none,fuel_adj,56,-1.64294,6.35501,-25.8527,-1.75023,-1.53417,-1.54961,9.999e-05,,,paired t on site-days,55,-9.65731,9.58408e-14,,,,,,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),1,MPC,none,fuel_raw,56,-1.64294,6.35501,-25.8527,-1.75023,-1.53417,-1.54961,9.999e-05,,,paired t on site-days,55,-9.65731,9.58408e-14,,,,,,TRUE
+evaluation,confirmatory (Holm family of 8),0.8,SAC,cert_aci_0.10,fuel_adj,262,13.5398,5.34105,253.505,11.6581,15.5193,15.1981,1,1,FALSE,t on per-seed means,9,333.964,1,1,FALSE,FALSE,TRUE,refuted,
+evaluation,descriptive (classifier input or unadjusted fuel),0.8,SAC,cert_aci_0.10,fuel_raw,262,13.5677,5.34105,254.027,11.6887,15.555,15.2279,1,,,t on per-seed means,9,334.106,1,,,,,,
+evaluation,confirmatory (Holm family of 8),0.8,MPC,cert_aci_0.10,fuel_adj,56,16.6654,5.80833,286.922,15.4643,17.8696,17.7481,1,1,FALSE,paired t on site-days,55,13.5608,1,1,FALSE,FALSE,TRUE,refuted,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),0.8,MPC,cert_aci_0.10,fuel_raw,56,16.6654,5.80833,286.922,15.4632,17.8713,17.7468,1,,,paired t on site-days,55,13.5989,1,,,,,,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),0.8,SAC,none,fuel_adj,262,0.239303,5.34105,4.48044,0.0474525,0.428851,0.397485,0.992701,,,t on per-seed means,9,3.02024,0.992763,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),0.8,SAC,none,fuel_raw,262,0.260485,5.34105,4.87703,0.0671466,0.449258,0.420174,0.9963,,,t on per-seed means,9,3.30093,0.995392,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),0.8,MPC,none,fuel_adj,56,-1.24794,5.80833,-21.4853,-1.38939,-1.10507,-1.11972,9.999e-05,,,paired t on site-days,55,-7.61442,1.85849e-10,,,,,,TRUE
+evaluation,descriptive (classifier input or unadjusted fuel),0.8,MPC,none,fuel_raw,56,-1.24794,5.80833,-21.4853,-1.38939,-1.10507,-1.11972,9.999e-05,,,paired t on site-days,55,-7.61442,1.85849e-10,,,,,,TRUE
+evaluation,confirmatory (Holm family of 8),0.4,SAC,cert_aci_0.10,fuel_adj,262,9.17086,3.90802,234.668,8.91684,9.41389,9.37448,1,1,FALSE,t on per-seed means,9,259.607,1,1,FALSE,FALSE,TRUE,refuted,
+evaluation,descriptive (classifier input or unadjusted fuel),0.4,SAC,cert_aci_0.10,fuel_raw,262,9.21087,3.90802,235.691,8.96645,9.44367,9.40972,1,,,t on per-seed means,9,260.376,1,,,,,,
+evaluation,confirmatory (Holm family of 8),0.4,MPC,cert_aci_0.10,fuel_adj,56,10.2118,4.2544,240.03,10.054,10.3691,10.3461,1,1,FALSE,paired t on site-days,55,31.3421,1,1,FALSE,FALSE,TRUE,refuted,FALSE
+evaluation,descriptive (classifier input or unadjusted fuel),0.4,MPC,cert_aci_0.10,fuel_raw,56,10.2118,4.2544,240.03,10.0645,10.3598,10.3368,1,,,paired t on site-days,55,32.2555,1,,,,,,FALSE
+evaluation,descriptive (classifier input or unadjusted fuel),0.4,SAC,none,fuel_adj,262,1.6613,3.90802,42.5101,1.42276,1.93694,1.8827,1,,,t on per-seed means,9,12.6274,1,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),0.4,SAC,none,fuel_raw,262,1.68282,3.90802,43.0607,1.4408,1.9608,1.90548,1,,,t on per-seed means,9,12.6606,1,,,,,,
+evaluation,descriptive (classifier input or unadjusted fuel),0.4,MPC,none,fuel_adj,56,-0.195039,4.2544,-4.5844,-0.274963,-0.114392,-0.12376,9.999e-05,,,paired t on site-days,55,-1.83012,0.0363266,,,,,,FALSE
+evaluation,descriptive (classifier input or unadjusted fuel),0.4,MPC,none,fuel_raw,56,-0.195039,4.2544,-4.5844,-0.274963,-0.114392,-0.12376,9.999e-05,,,paired t on site-days,55,-1.83012,0.0363266,,,,,,FALSE

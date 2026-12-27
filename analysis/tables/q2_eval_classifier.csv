@@ -1,0 +1,5 @@
+stage,kappa,classifier,mpc_flag_5_6,SAC_unsh_delta,SAC_unsh_ci_lo,SAC_unsh_ci_hi,SAC_cert_delta,SAC_cert_ci_lo,SAC_cert_ci_hi,SAC_S_unsh_lb95,SAC_G,SAC_G_defined,MPC_unsh_delta,MPC_unsh_ci_lo,MPC_unsh_ci_hi,MPC_cert_delta,MPC_cert_ci_lo,MPC_cert_ci_hi,MPC_S_unsh_lb95,MPC_G,MPC_G_defined
+evaluation,1.2,"certificate costly (SAC, MPC)",TRUE,-0.519335,-0.718223,-0.301591,15.2068,13.7468,16.991,0.336025,30.2813,TRUE,-2.01418,-2.12167,-1.90553,19.6641,17.9804,21.3418,1.92386,10.7628,TRUE
+evaluation,1,certificate costly (MPC),TRUE,-0.160786,-0.325771,0.00408404,13.7171,12.1001,15.5781,0.0209338,86.3128,TRUE,-1.64294,-1.75023,-1.53417,17.366,15.8507,18.894,1.54961,11.5701,TRUE
+evaluation,0.8,certificate costly (MPC),TRUE,0.239303,0.0474525,0.428851,13.5398,11.6581,15.5193,-0.397485,,FALSE,-1.24794,-1.38939,-1.10507,16.6654,15.4643,17.8696,1.11972,14.3543,TRUE
+evaluation,0.4,certificate costly (MPC),FALSE,1.6613,1.42276,1.93694,9.17086,8.91684,9.41389,-1.8827,,FALSE,-0.195039,-0.274963,-0.114392,10.2118,10.054,10.3691,0.12376,53.358,TRUE

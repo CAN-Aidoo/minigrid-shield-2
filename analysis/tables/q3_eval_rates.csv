@@ -1,0 +1,9 @@
+stage,kappa,arm,union_runs,k,n,rate,cp_lower_95,cp_upper_95,alpha,upper_le_alpha
+evaluation,1.2,cert_aci_0.10,20,4,262,0.0152672,0.00523131,0.0345946,0.1,TRUE
+evaluation,1.2,roll_W(d+1)_0.10,20,66,262,0.251908,0.208153,0.299912,0.1,FALSE
+evaluation,1,cert_aci_0.10,20,4,262,0.0152672,0.00523131,0.0345946,0.1,TRUE
+evaluation,1,roll_W(d+1)_0.10,20,38,262,0.145038,0.11049,0.185734,0.1,FALSE
+evaluation,0.8,cert_aci_0.10,20,4,262,0.0152672,0.00523131,0.0345946,0.1,TRUE
+evaluation,0.8,roll_W(d+1)_0.10,20,70,262,0.267176,0.222443,0.31589,0.1,FALSE
+evaluation,0.4,cert_aci_0.10,20,0,262,0,0,0.011369,0.1,TRUE
+evaluation,0.4,roll_W(d+1)_0.10,20,66,262,0.251908,0.208153,0.299912,0.1,FALSE

@@ -1,0 +1,5 @@
+stage,alpha,sites,n_days,phi_dev_calendar_adjacent,pairs_calendar,phi_dev_sequence_adjacent,pairs_sequence,phi_used,phi_used_alt,role
+evaluation,0.1,primary,262,0.0921209,248,0.0818699,258,0.371,0.371,used for Q1 DEFF
+evaluation,0.05,pool8,488,0.0131076,459,0.00848298,480,0.371,0.371,used for Q1 DEFF
+evaluation,0.1,pool8,488,0.02824,459,0.0185207,480,0.371,0.371,descriptive
+evaluation,0.05,primary,262,0.0816759,248,0.0726987,258,0.371,0.371,descriptive

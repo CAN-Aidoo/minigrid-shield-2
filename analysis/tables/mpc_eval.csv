@@ -1,0 +1,41 @@
+stage,kappa,arm,site,solves,timeouts,no_incumbent_or_infeasible,share,flag_gt_5pct
+evaluation,1.2,MPC|none,S06,336,0,0,0,FALSE
+evaluation,1.2,MPC|none,S08,216,30,0,0.138889,TRUE
+evaluation,1.2,MPC|none,S12,336,111,0,0.330357,TRUE
+evaluation,1.2,MPC|none,S15,336,53,0,0.157738,TRUE
+evaluation,1.2,MPC|none,all primary,1224,194,0,0.158497,TRUE
+evaluation,1.2,MPC|cert_aci_0.10,S06,336,1,0,0.00297619,FALSE
+evaluation,1.2,MPC|cert_aci_0.10,S08,216,29,0,0.134259,TRUE
+evaluation,1.2,MPC|cert_aci_0.10,S12,336,113,0,0.33631,TRUE
+evaluation,1.2,MPC|cert_aci_0.10,S15,336,26,0,0.077381,TRUE
+evaluation,1.2,MPC|cert_aci_0.10,all primary,1224,169,0,0.138072,TRUE
+evaluation,1,MPC|none,S06,336,0,0,0,FALSE
+evaluation,1,MPC|none,S08,216,22,0,0.101852,TRUE
+evaluation,1,MPC|none,S12,336,86,0,0.255952,TRUE
+evaluation,1,MPC|none,S15,336,26,0,0.077381,TRUE
+evaluation,1,MPC|none,all primary,1224,134,0,0.109477,TRUE
+evaluation,1,MPC|cert_aci_0.10,S06,336,0,0,0,FALSE
+evaluation,1,MPC|cert_aci_0.10,S08,216,22,0,0.101852,TRUE
+evaluation,1,MPC|cert_aci_0.10,S12,336,79,0,0.235119,TRUE
+evaluation,1,MPC|cert_aci_0.10,S15,336,45,0,0.133929,TRUE
+evaluation,1,MPC|cert_aci_0.10,all primary,1224,146,0,0.119281,TRUE
+evaluation,0.8,MPC|none,S06,336,0,0,0,FALSE
+evaluation,0.8,MPC|none,S08,216,18,0,0.0833333,TRUE
+evaluation,0.8,MPC|none,S12,336,46,0,0.136905,TRUE
+evaluation,0.8,MPC|none,S15,336,24,0,0.0714286,TRUE
+evaluation,0.8,MPC|none,all primary,1224,88,0,0.0718954,TRUE
+evaluation,0.8,MPC|cert_aci_0.10,S06,336,0,0,0,FALSE
+evaluation,0.8,MPC|cert_aci_0.10,S08,216,18,0,0.0833333,TRUE
+evaluation,0.8,MPC|cert_aci_0.10,S12,336,39,0,0.116071,TRUE
+evaluation,0.8,MPC|cert_aci_0.10,S15,336,38,0,0.113095,TRUE
+evaluation,0.8,MPC|cert_aci_0.10,all primary,1224,95,0,0.0776144,TRUE
+evaluation,0.4,MPC|none,S06,336,0,0,0,FALSE
+evaluation,0.4,MPC|none,S08,216,0,0,0,FALSE
+evaluation,0.4,MPC|none,S12,336,1,0,0.00297619,FALSE
+evaluation,0.4,MPC|none,S15,336,1,0,0.00297619,FALSE
+evaluation,0.4,MPC|none,all primary,1224,2,0,0.00163399,FALSE
+evaluation,0.4,MPC|cert_aci_0.10,S06,336,0,0,0,FALSE
+evaluation,0.4,MPC|cert_aci_0.10,S08,216,0,0,0,FALSE
+evaluation,0.4,MPC|cert_aci_0.10,S12,336,0,0,0,FALSE
+evaluation,0.4,MPC|cert_aci_0.10,S15,336,1,0,0.00297619,FALSE
+evaluation,0.4,MPC|cert_aci_0.10,all primary,1224,1,0,0.000816993,FALSE

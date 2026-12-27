@@ -1,0 +1,65 @@
+stage,role,kappa,cls,alpha,site,k_s,n_s,loso_k,loso_n,loso_deff,loso_decision,full_decision,flips
+evaluation,confirmatory,1.2,SAC,0.1,S06,0,88,4,174,2.14732,supported,supported,FALSE
+evaluation,confirmatory,1.2,SAC,0.1,S08,0,43,4,219,2.15396,supported,supported,FALSE
+evaluation,confirmatory,1.2,SAC,0.1,S12,1,54,3,208,2.1526,supported,supported,FALSE
+evaluation,confirmatory,1.2,SAC,0.1,S15,3,77,1,185,2.14924,supported,supported,FALSE
+evaluation,confirmatory,1.2,MPC,0.1,S06,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,1.2,MPC,0.1,S08,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,1.2,MPC,0.1,S12,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,1.2,MPC,0.1,S15,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,1,SAC,0.1,S06,0,88,4,174,2.14732,supported,supported,FALSE
+evaluation,confirmatory,1,SAC,0.1,S08,0,43,4,219,2.15396,supported,supported,FALSE
+evaluation,confirmatory,1,SAC,0.1,S12,2,54,2,208,2.1526,supported,supported,FALSE
+evaluation,confirmatory,1,SAC,0.1,S15,2,77,2,185,2.14924,supported,supported,FALSE
+evaluation,confirmatory,1,MPC,0.1,S06,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,1,MPC,0.1,S08,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,1,MPC,0.1,S12,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,1,MPC,0.1,S15,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.8,SAC,0.1,S06,0,88,4,174,2.14732,supported,supported,FALSE
+evaluation,confirmatory,0.8,SAC,0.1,S08,0,43,4,219,2.15396,supported,supported,FALSE
+evaluation,confirmatory,0.8,SAC,0.1,S12,2,54,2,208,2.1526,supported,supported,FALSE
+evaluation,confirmatory,0.8,SAC,0.1,S15,2,77,2,185,2.14924,supported,supported,FALSE
+evaluation,confirmatory,0.8,MPC,0.1,S06,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.8,MPC,0.1,S08,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.8,MPC,0.1,S12,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.8,MPC,0.1,S15,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.4,SAC,0.1,S06,0,88,0,174,2.14732,supported,supported,FALSE
+evaluation,confirmatory,0.4,SAC,0.1,S08,0,43,0,219,2.15396,supported,supported,FALSE
+evaluation,confirmatory,0.4,SAC,0.1,S12,0,54,0,208,2.1526,supported,supported,FALSE
+evaluation,confirmatory,0.4,SAC,0.1,S15,0,77,0,185,2.14924,supported,supported,FALSE
+evaluation,confirmatory,0.4,MPC,0.1,S06,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.4,MPC,0.1,S08,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.4,MPC,0.1,S12,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,confirmatory,0.4,MPC,0.1,S15,0,14,0,42,2.04569,inconclusive,inconclusive,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S06,0,88,2,400,2.14683,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S08,0,43,2,445,2.15015,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S12,0,54,2,434,2.1494,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S15,0,77,2,411,2.14771,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S07,2,85,0,403,2.14707,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S09,0,86,2,402,2.14699,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S10,0,39,2,449,2.15041,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1.2,SAC,0.05,S13,0,16,2,472,2.15184,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S06,0,88,4,400,2.14683,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S08,0,43,4,445,2.15015,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S12,0,54,4,434,2.1494,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S15,0,77,4,411,2.14771,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S07,4,85,0,403,2.14707,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S09,0,86,4,402,2.14699,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S10,0,39,4,449,2.15041,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",1,SAC,0.05,S13,0,16,4,472,2.15184,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S06,0,88,3,400,2.14683,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S08,0,43,3,445,2.15015,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S12,0,54,3,434,2.1494,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S15,0,77,3,411,2.14771,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S07,3,85,0,403,2.14707,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S09,0,86,3,402,2.14699,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S10,0,39,3,449,2.15041,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.8,SAC,0.05,S13,0,16,3,472,2.15184,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S06,0,88,3,400,2.14683,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S08,0,43,3,445,2.15015,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S12,0,54,3,434,2.1494,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S15,0,77,3,411,2.14771,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S07,3,85,0,403,2.14707,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S09,0,86,3,402,2.14699,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S10,0,39,3,449,2.15041,supported,supported,FALSE
+evaluation,"secondary (alpha 0.05, 8-site pool)",0.4,SAC,0.05,S13,0,16,3,472,2.15184,supported,supported,FALSE

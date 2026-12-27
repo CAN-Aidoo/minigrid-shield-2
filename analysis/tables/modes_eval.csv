@@ -1,0 +1,17 @@
+stage,site,alpha,R5_aci,R7_aci,R5_split,R7_split,R5_const,R7_const,F3_days_any_cert_arm,n_days
+evaluation,S06,0.1,0,0,0,0,0,0,0,88
+evaluation,S08,0.1,17,0,0,0,0,0,0,43
+evaluation,S12,0.1,0,0,0,0,0,0,0,54
+evaluation,S15,0.1,0,0,0,0,0,0,0,77
+evaluation,S07,0.1,0,0,0,0,0,0,0,85
+evaluation,S09,0.1,1,0,0,0,0,0,0,86
+evaluation,S10,0.1,0,0,0,0,0,0,0,39
+evaluation,S13,0.1,0,0,0,0,0,0,0,16
+evaluation,S06,0.05,0,0,0,0,0,0,0,88
+evaluation,S08,0.05,20,0,0,0,0,0,0,43
+evaluation,S12,0.05,0,0,0,0,0,0,0,54
+evaluation,S15,0.05,0,0,0,0,0,0,0,77
+evaluation,S07,0.05,0,0,0,0,0,0,0,85
+evaluation,S09,0.05,8,0,0,0,0,0,0,86
+evaluation,S10,0.05,0,0,0,0,0,0,0,39
+evaluation,S13,0.05,0,0,0,0,0,0,0,16

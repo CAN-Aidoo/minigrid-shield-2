@@ -1,0 +1,10 @@
+arm_type,runs,site_days,covered_days,as_days,covered_as_days,r5_days
+MPC|cert_aci_0.10,16,224,200,0,0,24
+SAC|cert_aci_0.05,640,39040,36800,42,0,2240
+SAC|cert_aci_0.10,320,20960,19040,56,0,1360
+SAC|cert_const_0.05,160,10480,10160,24,0,0
+SAC|cert_const_0.10,160,10480,9840,65,0,0
+SAC|cert_split_0.05,160,10480,8720,0,0,0
+SAC|cert_split_0.10,160,10480,8400,24,0,0
+never_on|cert_aci_0.10,16,1048,952,2,0,68
+random|cert_aci_0.10,16,1048,952,6,0,68
