@@ -17,3 +17,6 @@ start E_evaluation_S06_k1.2_d6 08:07:08
 done E_evaluation_S06_k0.8_d3
 end E_evaluation_S06_k0.8_d3 9673s
 start E_evaluation_S15_k1.0_d3 09:21:54
+done E_evaluation_S06_k1.2_d6
+end E_evaluation_S06_k1.2_d6 8939s
+start E_evaluation_S15_k0.4_d6 10:36:07
