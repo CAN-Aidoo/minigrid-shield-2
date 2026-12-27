@@ -2,3 +2,12 @@ D4 guard PASS, code sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d
 remaining eval: 25 at 13:01:04
 start E_evaluation_S08_k0.8_d6 13:01:04
 start E_evaluation_S08_k0.8_d3 13:01:04
+done E_evaluation_S08_k0.8_d6
+end E_evaluation_S08_k0.8_d6 1846s
+start E_evaluation_S13_k1.2_d3 13:31:50
+done E_evaluation_S13_k1.2_d3
+end E_evaluation_S13_k1.2_d3 229s
+start E_evaluation_S12_k0.8_d3 13:35:39
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
