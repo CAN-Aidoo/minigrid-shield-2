@@ -1,0 +1,53 @@
+D4 guard PASS, code sha256 cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b
+remaining levels: 16 at 16:47:55
+start L_heldout_S06_a0.1 16:47:55
+start L_heldout_S06_a0.05 16:47:55
+done L_heldout_S06_a0.1
+done L_heldout_S06_a0.05
+end L_heldout_S06_a0.1 7s
+start L_heldout_S08_a0.1 16:48:02
+end L_heldout_S06_a0.05 7s
+start L_heldout_S08_a0.05 16:48:02
+done L_heldout_S08_a0.1
+done L_heldout_S08_a0.05
+end L_heldout_S08_a0.1 3s
+start L_heldout_S12_a0.1 16:48:05
+end L_heldout_S08_a0.05 3s
+start L_heldout_S12_a0.05 16:48:05
+done L_heldout_S12_a0.1
+done L_heldout_S12_a0.05
+end L_heldout_S12_a0.1 4s
+end L_heldout_S12_a0.05 4s
+start L_heldout_S15_a0.1 16:48:09
+start L_heldout_S15_a0.05 16:48:09
+done L_heldout_S15_a0.1
+end L_heldout_S15_a0.1 7s
+start L_heldout_S07_a0.1 16:48:16
+done L_heldout_S15_a0.05
+end L_heldout_S15_a0.05 7s
+start L_heldout_S07_a0.05 16:48:16
+done L_heldout_S07_a0.05
+done L_heldout_S07_a0.1
+end L_heldout_S07_a0.05 6s
+start L_heldout_S09_a0.1 16:48:22
+end L_heldout_S07_a0.1 7s
+start L_heldout_S09_a0.05 16:48:23
+done L_heldout_S09_a0.1
+done L_heldout_S09_a0.05
+end L_heldout_S09_a0.1 7s
+start L_heldout_S10_a0.1 16:48:29
+end L_heldout_S09_a0.05 7s
+start L_heldout_S10_a0.05 16:48:30
+done L_heldout_S10_a0.1
+done L_heldout_S10_a0.05
+end L_heldout_S10_a0.1 4s
+start L_heldout_S13_a0.1 16:48:33
+end L_heldout_S10_a0.05 3s
+start L_heldout_S13_a0.05 16:48:33
+done L_heldout_S13_a0.1
+done L_heldout_S13_a0.05
+end L_heldout_S13_a0.1 6s
+end L_heldout_S13_a0.05 7s
+remaining eval: 64 at 16:48:41
+start E_heldout_S08_k1.2_d3 16:48:41
+start E_heldout_S06_k1.0_d3 16:48:41

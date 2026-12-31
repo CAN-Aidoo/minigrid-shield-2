@@ -581,3 +581,39 @@
 - 2026-12-27T20:45:40+00:00 phase eval: 1 cells to run
 - 2026-12-27T20:58:12+00:00 E_evaluation_S09_k0.8_d3: 12 arms written (12 total)
 - 2026-12-27T20:58:28+00:00 E_evaluation_S09_k1.2_d3: 12 arms written (12 total)
+- 2026-12-31T16:47:56+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:47:56+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:47:56+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:47:56+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:03+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:03+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:03+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:03+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:06+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:06+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:06+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:06+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:10+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:10+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:10+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:10+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:17+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:17+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:17+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:17+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:24+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:24+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:24+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:24+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:31+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:31+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:31+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:31+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:34+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:34+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:34+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:34+00:00 phase levels: 1 cells to run
+- 2026-12-31T16:48:42+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:42+00:00 phase eval: 1 cells to run
+- 2026-12-31T16:48:42+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T16:48:42+00:00 phase eval: 1 cells to run
