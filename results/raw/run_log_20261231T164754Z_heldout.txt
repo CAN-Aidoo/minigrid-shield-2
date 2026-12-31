@@ -91,3 +91,22 @@ start E_heldout_S07_k0.8_d3 20:15:45
 done E_heldout_S07_k0.8_d3
 end E_heldout_S07_k0.8_d3 1082s
 start E_heldout_S12_k1.2_d3 20:33:47
+done E_heldout_S06_k0.8_d6
+end E_heldout_S06_k0.8_d6 6314s
+start E_heldout_S12_k0.8_d6 21:44:25
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S12_k0.8_d6
+end E_heldout_S12_k0.8_d6 1144s
+start E_heldout_S15_k1.2_d3 22:03:29
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
