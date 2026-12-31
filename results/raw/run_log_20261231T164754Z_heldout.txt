@@ -51,3 +51,9 @@ end L_heldout_S13_a0.05 7s
 remaining eval: 64 at 16:48:41
 start E_heldout_S08_k1.2_d3 16:48:41
 start E_heldout_S06_k1.0_d3 16:48:41
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S06_k1.0_d3
+end E_heldout_S06_k1.0_d3 8317s
+start E_heldout_S08_k1.2_d6 19:07:18
