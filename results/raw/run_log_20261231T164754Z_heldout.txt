@@ -141,3 +141,12 @@ HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
 HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S15_k1.2_d3
+end E_heldout_S15_k1.2_d3 4739s
+start E_heldout_S15_k0.8_d3 23:22:28
+done E_heldout_S06_k1.2_d3
+end E_heldout_S06_k1.2_d3 3044s
+start E_heldout_S15_k1.2_d6 23:31:34
