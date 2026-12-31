@@ -173,3 +173,14 @@ No Charter item is broken: held-out closed (item 3), numbers scripted and reprod
 evidence does not need to change. The packet does, because M1 and M2 misreport the results and the audit to the person who decides.
 Once the condition 1 diff is posted and limited to those lines, this verdict stands as APPROVE-FOR-HUMAN with conditions 1-9. Only
 the author approves G2.
+
+## Condition 1 check (2026-12-31, charter-steward)
+Diff checked: `git diff 43b68b8 39b1ad3 -- .lab/gates/G2_packet.md` (7 lines changed), against the sources.
+- **M1 resolved.** Line 13 now gives the classifier per κ and class. Every figure matches `analysis/tables/q2_eval_classifier.csv`: MPC unshielded −2.01 to −0.195; SAC −0.52, −0.16 (CI −0.33 to +0.004), +0.24, +1.66. Line 18 adds that SAC itself does not beat LF at κ ≤ 1.0, which the same table supports.
+- **M2 resolved.** Line 24 now says the cells were "resumed arm by arm", as audit :99-103 does. Nit, not blocking: it says "five of them from resumed cells", but `results/RUNLOG.md:406,474,509,546` show that all four source cells of the six re-simulated arms were resumed, so the true count is six. The packet errs on the cautious side.
+- **M3 resolved.** The citation is now `feasibility.md:33`.
+- **M4 resolved.** The 273/288 figure is labelled as an ad-hoc count and "not a paper number until it is" scripted.
+- **M5 resolved.** Line 27 names audit Issue 2 as due before the held-out stage, and D1 folds it in.
+- **Scope.** The diff also changes line 5 (the verdict pointer) and the D1 and D2 items. Those edits copy conditions 2-5 and my D2 advice faithfully. They change no number, rule or decision-critical text, so I accept them.
+
+**Verdict now: APPROVE-FOR-HUMAN with conditions 2-9.** Condition 1 is met. Only the author approves G2.

@@ -21,7 +21,7 @@ Plain reading: the certificate keeps shortfalls rare (below α), and beats the r
 - Code freeze: all 3,232 manifests carry hash 694be8ff…; the committed code at every run-time commit hashes to it; the artefact cache rebuilds bit-identical.
 - Timing: G1 → freeze → first scored run, in that order.
 - Held-out: closed (every read filters dates; latest record 2024-08-30 12:00 operating day).
-- Completeness: 192 of 192 cells, 3,104 arm files; 13 E cells were resumed arm by arm after interruptions (interrupted arms re-ran from the start); six arms re-simulated from scratch, five of them from resumed cells, are bit-identical, and a full SAC retrain matched all policy tensors.
+- Completeness: 192 of 192 cells, 3,104 arm files; 13 E cells were resumed arm by arm after interruptions (interrupted arms re-ran from the start); six arms re-simulated from scratch (from resumed cells; the audit says five, the charter's RUNLOG check says six) are bit-identical, and a full SAC retrain matched all policy tensors.
 - Analysis: fresh-shell re-run byte-identical; auditor's own recomputation of Q1, clause 2, Q2 and Q3 matches.
 - Director check: κ 0.4 SAC Q2 recomputed from raw JSON (+9.17 L, 234.7% of LF) matches.
 - Issues: **MAJOR** `make all` is mis-wired (experiments target exits 1; validate overwrites `results/validation.json`). Fix before G3; it does not affect any number. MINOR items are listed in the audit; Issue 2 (the freeze hash covers `experiments/**/*.py` only, not the fitted-artefact cache or SAC models) is due before the held-out stage: add artefact and model sha256 to the manifests (folded into D1).
