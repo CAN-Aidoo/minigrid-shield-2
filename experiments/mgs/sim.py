@@ -10,6 +10,8 @@ short-window recoverability metric. Shields:
           covering [t, de) is usable;
   'roll'  Nekoei-style rollout shield (window W, coefficient c);
   'ffref' predecessor forecast-free full-window shield (reference, c = 1): rollout shield with W = steps to de."""
+import json
+import os
 import time
 
 import numpy as np
@@ -30,6 +32,38 @@ class Arm:
         self.W = W; self.c = c; self.roll_fit = roll_fit; self.nekoei = nekoei
         self.log_bounds = log_bounds; self.latency = latency; self.missing = tuple(missing_vintages)
         self.name = name or f"{policy.name}|{shield}|{bound}|{alpha}|W{W}|c{c}"
+        self.trace = True          # D2 option A (deviation 2026-12-31): record-only clause-2 trace, certified arms only
+        self.trace_dir = None      # where trace files go (set by run.cell_eval); None -> the trace is kept inside the record
+
+
+TRACE_FIELDS = ("j", "i", "s", "on", "rem", "inner_cmd", "inner_gf", "inner_bc", "cmd", "gf", "bc", "admitted", "level",
+                "load", "pv", "x", "u_eff", "unserved_kW", "fuel_L", "started", "s_next")
+
+
+def write_trace(arm, rec, buf, i0, L, V, x, versions, extra):
+    """Clause-2 case (5.1: "site, day, arm, step, trace saved"): certified arm, covered day, A > tau_A. Record-only: called
+    after the day's numbers are final; it reads the per-step buffer (raw objects, converted here) and writes a file."""
+    rows = []
+    for j, s, on, rem, a, a2, adm, lvl, vi, o in buf:
+        ue = float(versions[vi][1][j - versions[vi][0]]) if vi is not None else None
+        rows.append([j, i0 + j, float(s), bool(on), int(rem), float(a[0]), float(a[1]), float(a[2]), bool(a2[0] > 0.5),
+                     float(a2[1]), float(a2[2]), bool(adm), int(lvl), float(L[j]), float(V[j]), float(x[j]), ue,
+                     float(o[6]), float(o[8]), int(o[9]), float(o[0])])
+    steps = [r[0] for r in rows if r[17] > 0.0]
+    tr = dict(site=rec["site"], ds=str(rec["ds"]), arm=arm.name, A=rec["A"], U=rec["U"], U_F0=rec["U_F0"],
+              start_state=dict(s=rec["s_ds"], on=rec["on_ds"], rem=rec["rem_ds"]), shortfall_steps=steps,
+              fields=list(TRACE_FIELDS), steps=rows, **extra)
+    rec["trace_steps"] = steps
+    if arm.trace_dir is None:
+        rec["trace"] = tr
+        return
+    os.makedirs(arm.trace_dir, exist_ok=True)
+    fn = f"{arm.name.replace('|', '__')}__{str(rec['ds'])[:10]}.json"
+    path = os.path.join(arm.trace_dir, fn)
+    tmp = path + ".tmp"
+    json.dump(tr, open(tmp, "w"), default=str)
+    os.replace(tmp, path)
+    rec["trace_path"] = os.path.relpath(path, C.ROOT)
 
 
 def latest_vintage(fc, i):
@@ -94,6 +128,7 @@ def simulate(site, fc, sigT, p, days, arm, levels=None, view_nh=None):
                         rec["log_ueff"] = np.full(C.P, np.nan)
             vi = -1
             t_ctl = 0.0
+            tbuf = [] if (arm.trace and arm.shield == "cert") else None
             for j in range(C.P):
                 i = i0 + j
                 v.t = i; v.s = s; v.on = on; v.rem = rem; v.tod = i % C.P
@@ -142,6 +177,8 @@ def simulate(site, fc, sigT, p, days, arm, levels=None, view_nh=None):
                 if a2 != tuple(a):
                     interv += 1
                 o = step(p, s, on, rem, a2[0] > 0.5, a2[1], a2[2], L[j], V[j])
+                if tbuf is not None:            # raw references only; converted in write_trace (rare)
+                    tbuf.append((j, s, on, rem, tuple(a), a2, adm, lvl, (vi if (mode != "R5" and vi >= 0) else None), o))
                 s, on, rem = o[0], o[1], o[2]
                 fuel += o[8]; U += o[6] * p.dt; starts += o[9]
                 if arm.nekoei and arm.roll_fit is not None:
@@ -160,6 +197,9 @@ def simulate(site, fc, sigT, p, days, arm, levels=None, view_nh=None):
             for Wn, cnt in nek.items():
                 rec[f"nekoei_W{Wn}_steps"] = cnt
                 rec[f"nekoei_W{Wn}_day_safe"] = int(cnt == C.P)
+            if tbuf is not None and rec["covered"] and rec["AS"]:
+                write_trace(arm, rec, tbuf, i0, L, V, x, versions,
+                            dict(mode=mode, q_used=qu, S=S_day, bound=arm.bound, alpha=arm.alpha))
             recs.append(rec)
     return recs
 

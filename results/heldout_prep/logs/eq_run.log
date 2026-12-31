@@ -1,0 +1,10 @@
+E_evaluation_S06_k1.2_d6 done 9 s
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+E_evaluation_S12_k0.4_d3 done 142 s
+E_evaluation_S08_k1.0_d3 done 15 s
+E_evaluation_S09_k0.8_d6 done 5 s
+
+real	2m54.812s
+user	3m20.907s
+sys	0m2.395s

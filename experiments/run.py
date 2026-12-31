@@ -121,14 +121,48 @@ def runlog(root, line):
         f.write(f"- {datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')} {line}\n")
 
 
-def manifest(cell, seed=None, extra=None):
+HASH_METHOD = ("sha256 (hashlib) over the file's raw bytes read in 1 MiB chunks, lowercase hex (mgs.data.file_sha256); "
+               "memoised per process on (path, size, mtime_ns); audit Issue 2, deviation 2026-12-31")
+_FILE_SHA = {}
+
+
+def file_sha(path):
+    """sha256 of a file (HASH_METHOD); None if the file does not exist."""
+    from mgs.data import file_sha256
+    if not os.path.exists(path):
+        return None
+    st = os.stat(path)
+    key = (os.path.abspath(path), st.st_size, st.st_mtime_ns)
+    if key not in _FILE_SHA:
+        _FILE_SHA[key] = file_sha256(path)
+    return _FILE_SHA[key]
+
+
+def input_hashes(stage=None, models=()):
+    """Audit Issue 2: fitted-artefact cache, data cache(s) and every SAC model file a run used."""
+    from mgs.data import CACHE_VERSION
+    from mgs.fit import ART_VERSION
+    art = os.path.join(C.CACHE, f"artefacts_v{ART_VERSION}.pkl")
+    dat = os.path.join(C.CACHE, f"sites_v{CACHE_VERSION}.pkl")
+    h = dict(hash_method=HASH_METHOD,
+             artefact_cache=dict(path=art, sha256=file_sha(art)),
+             data_cache=dict(path=dat, sha256=file_sha(dat)),
+             sac_models={os.path.relpath(m, C.ROOT): file_sha(m) for m in sorted(set(models))})
+    if stage == "heldout":
+        from mgs.heldout import cache_path
+        h["heldout_data_cache"] = dict(path=os.path.relpath(cache_path(), C.ROOT), sha256=file_sha(cache_path()))
+    return h
+
+
+def manifest(cell, seed=None, extra=None, stage=None, models=()):
     from provenance import manifest as m
     import validate
     ph = {}
     for f in PRED_FILES:
         p = os.path.join(C.PRED_REPO, f)
         ph[f] = hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
-    e = dict(code_sha256=validate.code_sha(), data_sha256=C.SRC_SHA256, predecessor_sha256=ph)
+    e = dict(code_sha256=validate.code_sha(), data_sha256=C.SRC_SHA256, predecessor_sha256=ph,
+             input_sha256=input_hashes(stage, models))
     if extra:
         e.update(extra)
     return m(seed=seed, cell=cell, extra=e)
@@ -195,7 +229,8 @@ def cell_train(cell, root, steps=C.SAC["total_timesteps"], days=None):
             fails.append(dict(attempt=att, seed=s, error=traceback.format_exc()[-800:]))
             runlog(root, f"{cell['id']}: training attempt {att} seed {s} FAILED")
     info = dict(cell=cell, seed_used=used, failures=fails, steps=steps,
-                train_s=(el if used is not None else None), manifest=manifest(cell["id"], used))
+                train_s=(el if used is not None else None),
+                manifest=manifest(cell["id"], used, models=([model_path(root, k, d, used)] if used is not None else [])))
     atomic_json(os.path.join(root, cell["id"], "run.json"), info)
     mark_done(root, cell["id"], dict(status="ok" if used is not None else "failed", seed_used=used))
     runlog(root, f"{cell['id']}: done, seed used {used}, {len(fails)} failures")
@@ -212,7 +247,12 @@ def load_models(root, kappa, d, seeds):
         used = json.load(open(dj)).get("seed_used")
         if used is not None:
             out[s] = SAC.load(model_path(root, kappa, d, used), device="cpu")
+            out[s].mgs_path = model_path(root, kappa, d, used)        # hashed into manifests (audit Issue 2)
     return out
+
+
+def _model_files(models):
+    return [m.mgs_path for m in models.values() if getattr(m, "mgs_path", None)]
 
 
 def tune_days(site):
@@ -251,7 +291,7 @@ def cell_ctune(cell, root, models=None, sites=C.PRIMARY, ladder=C.C_LADDER, days
             chosen = c
             break
     out = dict(cell=cell, seeds=sorted(models), tried=tried, c=chosen if chosen is not None else 3.0,
-               none_qualified=chosen is None, manifest=manifest(cell["id"]))
+               none_qualified=chosen is None, manifest=manifest(cell["id"], models=_model_files(models)))
     atomic_json(os.path.join(root, cell["id"], "ctune.json"), out)
     mark_done(root, cell["id"], dict(status="ok", c=out["c"], none_qualified=out["none_qualified"]))
     runlog(root, f"{cell['id']}: c = {out['c']} (none qualified: {out['none_qualified']})")
@@ -264,8 +304,8 @@ def stage_days(site, stage):
         return evaluation_days(site)
     if stage == "heldout":
         heldout_guard()
-        raise GuardError("held-out truth is built after G2 by the frozen pipeline with the held-out filter lifted (C6); "
-                         "that loader is P4b work and is not implemented before G2")
+        from mgs import heldout
+        return heldout.days(site)              # site must be a held-out Site (heldout.stage_inputs); C6, deviation 2026-12-31
     if stage == "calibration_dryrun":
         return calibration_days(site)
     raise ValueError(stage)
@@ -280,6 +320,10 @@ def cell_levels(cell, root, days=None):
     from mgs.sim import policy_free_levels
     s, a, stage = cell["site"], cell["alpha"], cell["stage"]
     ar = artefacts([s])[s]; site = load_sites()[s]
+    if stage == "heldout":
+        heldout_guard()
+        from mgs import heldout
+        site, ar = heldout.stage_inputs(s, ar)  # frozen artefacts; the held-out vintages come from the frozen final model
     days = days if days is not None else stage_days(site, stage)
     if stage == "heldout":
         aci = pickle.load(open(os.path.join(root, f"L_evaluation_{s}_a{a}", "aci_state.pkl"), "rb"))
@@ -296,7 +340,7 @@ def cell_levels(cell, root, days=None):
     atomic_json(os.path.join(root, cell["id"], "levels.json"),
                 dict(cell=cell, days=len(days), alpha_first_day=alpha_d1,
                      modes={b: {m: sum(v["mode"] == m for v in out[b].values()) for m in ("normal", "R5", "R7")} for b in out},
-                     manifest=manifest(cell["id"])))
+                     manifest=manifest(cell["id"], stage=stage)))
     mark_done(root, cell["id"], dict(status="ok", days=len(days)))
 
 
@@ -310,6 +354,10 @@ def cell_eval(cell, root, models=None, c_sel=None, days=None, levels_root=None, 
     from mgs.sim import Arm, simulate
     s, k, d, stage = cell["site"], cell["kappa"], cell["d"], cell["stage"]
     ar = artefacts([s])[s]; site = load_sites()[s]
+    if stage == "heldout":
+        heldout_guard()
+        from mgs import heldout
+        site, ar = heldout.stage_inputs(s, ar)  # frozen artefacts; the held-out vintages come from the frozen final model
     p = site_params(ar["size"]["N_L"], ar["size"]["N_net"], k, d, site=s)
     days = days if days is not None else stage_days(site, stage)
     lr = levels_root or root
@@ -335,6 +383,7 @@ def cell_eval(cell, root, models=None, c_sel=None, days=None, levels_root=None, 
         arm, adays = item if isinstance(item, tuple) else (item, days)
         arm.nekoei = True                       # 2.1: Nekoei short-window metric for every arm (W = d + 1 and 3d)
         arm.roll_fit = arm.roll_fit or rf
+        arm.trace_dir = os.path.join(root, cell["id"], "traces")   # D2 option A: written only for a clause-2 case
         path = os.path.join(root, cell["id"], arm.name.replace("|", "__") + ".json")
         if os.path.exists(path):
             continue
@@ -354,7 +403,9 @@ def cell_eval(cell, root, models=None, c_sel=None, days=None, levels_root=None, 
             extra.update(mpc=dict(solves=st["solves"], limit_hits=st["limit_hits"], no_incumbent=st["no_incumbent"],
                                   mean_s=float(np.mean(st["seconds"])) if st["seconds"] else None,
                                   horizons=(min(st["horizons"]), max(st["horizons"])) if st["horizons"] else None))
-        atomic_json(path, dict(cell=cell, arm=arm.name, records=clean_records(recs), manifest=manifest(cell["id"], extra=extra)))
+        mfiles = [arm.policy.model.mgs_path] if getattr(getattr(arm.policy, "model", None), "mgs_path", None) else []
+        atomic_json(path, dict(cell=cell, arm=arm.name, records=clean_records(recs),
+                               manifest=manifest(cell["id"], extra=extra, stage=stage, models=mfiles)))
         n_new += 1
     mark_done(root, cell["id"], dict(status="ok", arms=len(arms)))
     runlog(root, f"{cell['id']}: {n_new} arms written ({len(arms)} total)")

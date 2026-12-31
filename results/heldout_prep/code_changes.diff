@@ -1,0 +1,399 @@
+diff --git a/experiments/mgs/data.py b/experiments/mgs/data.py
+index 604c164..826b824 100644
+--- a/experiments/mgs/data.py
++++ b/experiments/mgs/data.py
+@@ -68,13 +68,14 @@ def code_hash():
+ class Site:
+     """One site's development arrays (kW). Index i <-> timestamp t0 + i * 5 min."""
+ 
+-    def __init__(self, code, d):
++    def __init__(self, code, d, allow_heldout=False):
+         self.code = code
+         self.t0 = d["t0"]
+         self.n = len(d["load"])
+         self.ts = pd.date_range(self.t0, periods=self.n, freq="5min")
++        self.allow_heldout = bool(allow_heldout) and heldout_unlocked()   # held-out Site: mgs/heldout.py only, post-G2
+         assert_dev(self.ts[-1:], f"site {code}")
+-        assert self.ts[-1] < C.HELDOUT
++        assert self.ts[-1] < C.HELDOUT or self.allow_heldout
+         self.load = d["load"]; self.pv = d["pv"]                      # truth
+         self.load_c = d["load_c"]; self.pv_c = d["pv_c"]              # causal (policy/forecaster inputs only)
+         self.outage = d["outage"]
+diff --git a/experiments/mgs/sim.py b/experiments/mgs/sim.py
+index 00932d1..74b7e79 100644
+--- a/experiments/mgs/sim.py
++++ b/experiments/mgs/sim.py
+@@ -10,6 +10,8 @@ short-window recoverability metric. Shields:
+           covering [t, de) is usable;
+   'roll'  Nekoei-style rollout shield (window W, coefficient c);
+   'ffref' predecessor forecast-free full-window shield (reference, c = 1): rollout shield with W = steps to de."""
++import json
++import os
+ import time
+ 
+ import numpy as np
+@@ -30,6 +32,38 @@ class Arm:
+         self.W = W; self.c = c; self.roll_fit = roll_fit; self.nekoei = nekoei
+         self.log_bounds = log_bounds; self.latency = latency; self.missing = tuple(missing_vintages)
+         self.name = name or f"{policy.name}|{shield}|{bound}|{alpha}|W{W}|c{c}"
++        self.trace = True          # D2 option A (deviation 2026-12-31): record-only clause-2 trace, certified arms only
++        self.trace_dir = None      # where trace files go (set by run.cell_eval); None -> the trace is kept inside the record
++
++
++TRACE_FIELDS = ("j", "i", "s", "on", "rem", "inner_cmd", "inner_gf", "inner_bc", "cmd", "gf", "bc", "admitted", "level",
++                "load", "pv", "x", "u_eff", "unserved_kW", "fuel_L", "started", "s_next")
++
++
++def write_trace(arm, rec, buf, i0, L, V, x, versions, extra):
++    """Clause-2 case (5.1: "site, day, arm, step, trace saved"): certified arm, covered day, A > tau_A. Record-only: called
++    after the day's numbers are final; it reads the per-step buffer (raw objects, converted here) and writes a file."""
++    rows = []
++    for j, s, on, rem, a, a2, adm, lvl, vi, o in buf:
++        ue = float(versions[vi][1][j - versions[vi][0]]) if vi is not None else None
++        rows.append([j, i0 + j, float(s), bool(on), int(rem), float(a[0]), float(a[1]), float(a[2]), bool(a2[0] > 0.5),
++                     float(a2[1]), float(a2[2]), bool(adm), int(lvl), float(L[j]), float(V[j]), float(x[j]), ue,
++                     float(o[6]), float(o[8]), int(o[9]), float(o[0])])
++    steps = [r[0] for r in rows if r[17] > 0.0]
++    tr = dict(site=rec["site"], ds=str(rec["ds"]), arm=arm.name, A=rec["A"], U=rec["U"], U_F0=rec["U_F0"],
++              start_state=dict(s=rec["s_ds"], on=rec["on_ds"], rem=rec["rem_ds"]), shortfall_steps=steps,
++              fields=list(TRACE_FIELDS), steps=rows, **extra)
++    rec["trace_steps"] = steps
++    if arm.trace_dir is None:
++        rec["trace"] = tr
++        return
++    os.makedirs(arm.trace_dir, exist_ok=True)
++    fn = f"{arm.name.replace('|', '__')}__{str(rec['ds'])[:10]}.json"
++    path = os.path.join(arm.trace_dir, fn)
++    tmp = path + ".tmp"
++    json.dump(tr, open(tmp, "w"), default=str)
++    os.replace(tmp, path)
++    rec["trace_path"] = os.path.relpath(path, C.ROOT)
+ 
+ 
+ def latest_vintage(fc, i):
+@@ -94,6 +128,7 @@ def simulate(site, fc, sigT, p, days, arm, levels=None, view_nh=None):
+                         rec["log_ueff"] = np.full(C.P, np.nan)
+             vi = -1
+             t_ctl = 0.0
++            tbuf = [] if (arm.trace and arm.shield == "cert") else None
+             for j in range(C.P):
+                 i = i0 + j
+                 v.t = i; v.s = s; v.on = on; v.rem = rem; v.tod = i % C.P
+@@ -142,6 +177,8 @@ def simulate(site, fc, sigT, p, days, arm, levels=None, view_nh=None):
+                 if a2 != tuple(a):
+                     interv += 1
+                 o = step(p, s, on, rem, a2[0] > 0.5, a2[1], a2[2], L[j], V[j])
++                if tbuf is not None:            # raw references only; converted in write_trace (rare)
++                    tbuf.append((j, s, on, rem, tuple(a), a2, adm, lvl, (vi if (mode != "R5" and vi >= 0) else None), o))
+                 s, on, rem = o[0], o[1], o[2]
+                 fuel += o[8]; U += o[6] * p.dt; starts += o[9]
+                 if arm.nekoei and arm.roll_fit is not None:
+@@ -160,6 +197,9 @@ def simulate(site, fc, sigT, p, days, arm, levels=None, view_nh=None):
+             for Wn, cnt in nek.items():
+                 rec[f"nekoei_W{Wn}_steps"] = cnt
+                 rec[f"nekoei_W{Wn}_day_safe"] = int(cnt == C.P)
++            if tbuf is not None and rec["covered"] and rec["AS"]:
++                write_trace(arm, rec, tbuf, i0, L, V, x, versions,
++                            dict(mode=mode, q_used=qu, S=S_day, bound=arm.bound, alpha=arm.alpha))
+             recs.append(rec)
+     return recs
+ 
+diff --git a/experiments/run.py b/experiments/run.py
+index 83e611a..6eec0a8 100644
+--- a/experiments/run.py
++++ b/experiments/run.py
+@@ -121,14 +121,48 @@ def runlog(root, line):
+         f.write(f"- {datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')} {line}\n")
+ 
+ 
+-def manifest(cell, seed=None, extra=None):
++HASH_METHOD = ("sha256 (hashlib) over the file's raw bytes read in 1 MiB chunks, lowercase hex (mgs.data.file_sha256); "
++               "memoised per process on (path, size, mtime_ns); audit Issue 2, deviation 2026-12-31")
++_FILE_SHA = {}
++
++
++def file_sha(path):
++    """sha256 of a file (HASH_METHOD); None if the file does not exist."""
++    from mgs.data import file_sha256
++    if not os.path.exists(path):
++        return None
++    st = os.stat(path)
++    key = (os.path.abspath(path), st.st_size, st.st_mtime_ns)
++    if key not in _FILE_SHA:
++        _FILE_SHA[key] = file_sha256(path)
++    return _FILE_SHA[key]
++
++
++def input_hashes(stage=None, models=()):
++    """Audit Issue 2: fitted-artefact cache, data cache(s) and every SAC model file a run used."""
++    from mgs.data import CACHE_VERSION
++    from mgs.fit import ART_VERSION
++    art = os.path.join(C.CACHE, f"artefacts_v{ART_VERSION}.pkl")
++    dat = os.path.join(C.CACHE, f"sites_v{CACHE_VERSION}.pkl")
++    h = dict(hash_method=HASH_METHOD,
++             artefact_cache=dict(path=art, sha256=file_sha(art)),
++             data_cache=dict(path=dat, sha256=file_sha(dat)),
++             sac_models={os.path.relpath(m, C.ROOT): file_sha(m) for m in sorted(set(models))})
++    if stage == "heldout":
++        from mgs.heldout import cache_path
++        h["heldout_data_cache"] = dict(path=os.path.relpath(cache_path(), C.ROOT), sha256=file_sha(cache_path()))
++    return h
++
++
++def manifest(cell, seed=None, extra=None, stage=None, models=()):
+     from provenance import manifest as m
+     import validate
+     ph = {}
+     for f in PRED_FILES:
+         p = os.path.join(C.PRED_REPO, f)
+         ph[f] = hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
+-    e = dict(code_sha256=validate.code_sha(), data_sha256=C.SRC_SHA256, predecessor_sha256=ph)
++    e = dict(code_sha256=validate.code_sha(), data_sha256=C.SRC_SHA256, predecessor_sha256=ph,
++             input_sha256=input_hashes(stage, models))
+     if extra:
+         e.update(extra)
+     return m(seed=seed, cell=cell, extra=e)
+@@ -195,7 +229,8 @@ def cell_train(cell, root, steps=C.SAC["total_timesteps"], days=None):
+             fails.append(dict(attempt=att, seed=s, error=traceback.format_exc()[-800:]))
+             runlog(root, f"{cell['id']}: training attempt {att} seed {s} FAILED")
+     info = dict(cell=cell, seed_used=used, failures=fails, steps=steps,
+-                train_s=(el if used is not None else None), manifest=manifest(cell["id"], used))
++                train_s=(el if used is not None else None),
++                manifest=manifest(cell["id"], used, models=([model_path(root, k, d, used)] if used is not None else [])))
+     atomic_json(os.path.join(root, cell["id"], "run.json"), info)
+     mark_done(root, cell["id"], dict(status="ok" if used is not None else "failed", seed_used=used))
+     runlog(root, f"{cell['id']}: done, seed used {used}, {len(fails)} failures")
+@@ -212,9 +247,14 @@ def load_models(root, kappa, d, seeds):
+         used = json.load(open(dj)).get("seed_used")
+         if used is not None:
+             out[s] = SAC.load(model_path(root, kappa, d, used), device="cpu")
++            out[s].mgs_path = model_path(root, kappa, d, used)        # hashed into manifests (audit Issue 2)
+     return out
+ 
+ 
++def _model_files(models):
++    return [m.mgs_path for m in models.values() if getattr(m, "mgs_path", None)]
++
++
+ def tune_days(site):
+     from mgs.data import calibration_days
+     return [d for d in calibration_days(site) if d["ds"] >= C.C_TUNE_START]
+@@ -251,7 +291,7 @@ def cell_ctune(cell, root, models=None, sites=C.PRIMARY, ladder=C.C_LADDER, days
+             chosen = c
+             break
+     out = dict(cell=cell, seeds=sorted(models), tried=tried, c=chosen if chosen is not None else 3.0,
+-               none_qualified=chosen is None, manifest=manifest(cell["id"]))
++               none_qualified=chosen is None, manifest=manifest(cell["id"], models=_model_files(models)))
+     atomic_json(os.path.join(root, cell["id"], "ctune.json"), out)
+     mark_done(root, cell["id"], dict(status="ok", c=out["c"], none_qualified=out["none_qualified"]))
+     runlog(root, f"{cell['id']}: c = {out['c']} (none qualified: {out['none_qualified']})")
+@@ -264,8 +304,8 @@ def stage_days(site, stage):
+         return evaluation_days(site)
+     if stage == "heldout":
+         heldout_guard()
+-        raise GuardError("held-out truth is built after G2 by the frozen pipeline with the held-out filter lifted (C6); "
+-                         "that loader is P4b work and is not implemented before G2")
++        from mgs import heldout
++        return heldout.days(site)              # site must be a held-out Site (heldout.stage_inputs); C6, deviation 2026-12-31
+     if stage == "calibration_dryrun":
+         return calibration_days(site)
+     raise ValueError(stage)
+@@ -280,6 +320,10 @@ def cell_levels(cell, root, days=None):
+     from mgs.sim import policy_free_levels
+     s, a, stage = cell["site"], cell["alpha"], cell["stage"]
+     ar = artefacts([s])[s]; site = load_sites()[s]
++    if stage == "heldout":
++        heldout_guard()
++        from mgs import heldout
++        site, ar = heldout.stage_inputs(s, ar)  # frozen artefacts; the held-out vintages come from the frozen final model
+     days = days if days is not None else stage_days(site, stage)
+     if stage == "heldout":
+         aci = pickle.load(open(os.path.join(root, f"L_evaluation_{s}_a{a}", "aci_state.pkl"), "rb"))
+@@ -296,7 +340,7 @@ def cell_levels(cell, root, days=None):
+     atomic_json(os.path.join(root, cell["id"], "levels.json"),
+                 dict(cell=cell, days=len(days), alpha_first_day=alpha_d1,
+                      modes={b: {m: sum(v["mode"] == m for v in out[b].values()) for m in ("normal", "R5", "R7")} for b in out},
+-                     manifest=manifest(cell["id"])))
++                     manifest=manifest(cell["id"], stage=stage)))
+     mark_done(root, cell["id"], dict(status="ok", days=len(days)))
+ 
+ 
+@@ -310,6 +354,10 @@ def cell_eval(cell, root, models=None, c_sel=None, days=None, levels_root=None,
+     from mgs.sim import Arm, simulate
+     s, k, d, stage = cell["site"], cell["kappa"], cell["d"], cell["stage"]
+     ar = artefacts([s])[s]; site = load_sites()[s]
++    if stage == "heldout":
++        heldout_guard()
++        from mgs import heldout
++        site, ar = heldout.stage_inputs(s, ar)  # frozen artefacts; the held-out vintages come from the frozen final model
+     p = site_params(ar["size"]["N_L"], ar["size"]["N_net"], k, d, site=s)
+     days = days if days is not None else stage_days(site, stage)
+     lr = levels_root or root
+@@ -335,6 +383,7 @@ def cell_eval(cell, root, models=None, c_sel=None, days=None, levels_root=None,
+         arm, adays = item if isinstance(item, tuple) else (item, days)
+         arm.nekoei = True                       # 2.1: Nekoei short-window metric for every arm (W = d + 1 and 3d)
+         arm.roll_fit = arm.roll_fit or rf
++        arm.trace_dir = os.path.join(root, cell["id"], "traces")   # D2 option A: written only for a clause-2 case
+         path = os.path.join(root, cell["id"], arm.name.replace("|", "__") + ".json")
+         if os.path.exists(path):
+             continue
+@@ -354,7 +403,9 @@ def cell_eval(cell, root, models=None, c_sel=None, days=None, levels_root=None,
+             extra.update(mpc=dict(solves=st["solves"], limit_hits=st["limit_hits"], no_incumbent=st["no_incumbent"],
+                                   mean_s=float(np.mean(st["seconds"])) if st["seconds"] else None,
+                                   horizons=(min(st["horizons"]), max(st["horizons"])) if st["horizons"] else None))
+-        atomic_json(path, dict(cell=cell, arm=arm.name, records=clean_records(recs), manifest=manifest(cell["id"], extra=extra)))
++        mfiles = [arm.policy.model.mgs_path] if getattr(getattr(arm.policy, "model", None), "mgs_path", None) else []
++        atomic_json(path, dict(cell=cell, arm=arm.name, records=clean_records(recs),
++                               manifest=manifest(cell["id"], extra=extra, stage=stage, models=mfiles)))
+         n_new += 1
+     mark_done(root, cell["id"], dict(status="ok", arms=len(arms)))
+     runlog(root, f"{cell['id']}: {n_new} arms written ({len(arms)} total)")
+diff --git a/experiments/mgs/heldout.py b/experiments/mgs/heldout.py
+new file mode 100644
+index 0000000..dea327d
+--- /dev/null
++++ b/experiments/mgs/heldout.py
+@@ -0,0 +1,143 @@
++# SPDX-License-Identifier: MIT
++"""Held-out loader (P4b, after G2; PROTOCOL section 3 splits, C6, 5.7; G2 decision D1; deviation 2026-12-31).
++
++C6 (verbatim): "The held-out truth is built after G2 by the same pipeline with the held-out filter lifted (separate unlock
++flag)." This module adds no data processing of its own:
++  - build_cache() runs the frozen `data_prep.prepare(src, causal=True)` unchanged. The only thing lifted is the held-out cutoff
++    `data_prep.HELDOUT`: the parquet read filter is raised to a far bound, and once the rows are read the grid end is set to the
++    midnight after the last row (the frozen pipeline needs a grid that ends at a midnight). The constant is restored afterwards.
++    The cache is written to heldout/ with the source hash, the data_prep.py hash and the grid end.
++  - forecaster(): the FROZEN final forecaster of the site (fitted on calibration rows only, fit.py) issues the held-out vintages
++    from the held-out causal series. Nothing is refitted; sigma, levels, sizing, r_up, N_max, c and kappa_low are the stored ones.
++Every entry point calls heldout_unlocked() (gates.json G2 approved AND the separate env flag); nothing here runs without both.
++The evaluation-stage code path never imports this module."""
++import copy
++import os
++import pickle
++
++import numpy as np
++import pandas as pd
++
++from . import config as C
++from .data import CACHE_VERSION, HeldoutError, Site, code_hash, file_sha256, heldout_unlocked
++
++HELDOUT_DIR = os.path.join(C.ROOT, "heldout")
++FIRST_DS = C.HELDOUT + pd.Timedelta(hours=C.DAY_START_H)   # section 3: scored from 2024-09-01 12:00; 00:00-12:00 warm-up only
++_READ_BOUND = pd.Timestamp("2100-01-01")                    # lifted read filter (any bound after the end of the file)
++
++
++def _require_unlock(where):
++    if not heldout_unlocked():
++        raise HeldoutError(f"{where}: held-out stage locked (G2 approved in .lab/gates.json AND {C.HELDOUT_UNLOCK_ENV}=1 needed)")
++
++
++def cache_path():
++    return os.path.join(HELDOUT_DIR, f"sites_heldout_v{CACHE_VERSION}.pkl")
++
++
++def build_cache(src=C.SRC, path=None):
++    """The frozen pipeline over all rows (filter lifted). Same per-site layout as data.build_cache (no V8/V9 extras)."""
++    _require_unlock("build_cache")
++    import data_prep as dp
++    sha = file_sha256(src)
++    assert sha == C.SRC_SHA256, "data file hash differs from PROTOCOL section 3"
++    real_load, real_cut = dp.load_dev, dp.HELDOUT
++    end = {}
++
++    def load_lifted(s):
++        dp.HELDOUT = _READ_BOUND
++        df, pv = real_load(s)
++        last = df["timestamp_local"].max()
++        end["grid_end"] = (last + pd.Timedelta("1D")).floor("D")
++        end["last_row"] = last
++        dp.HELDOUT = end["grid_end"]                         # grid end for to_grid / causal_series / the leak asserts
++        return df, pv
++
++    try:
++        dp.load_dev = load_lifted
++        frames, tables, info = dp.prepare(src, causal=True)
++    finally:
++        dp.load_dev, dp.HELDOUT = real_load, real_cut
++    out = dict(meta=dict(src_sha256=sha, data_prep_sha256=code_hash(), version=CACHE_VERSION, stage="heldout",
++                         grid_end=str(end["grid_end"]), last_row=str(end["last_row"]),
++                         built_utc=pd.Timestamp.now(tz="UTC").isoformat()), sites={})
++    for s, g in frames.items():
++        t = tables[s]
++        out["sites"][s] = dict(
++            t0=g.index[0], load=(g["load_imp_W"].to_numpy(float) / 1000), pv=(g["pv_avail_W"].to_numpy(float) / 1000),
++            load_c=(g["load_causal_W"].to_numpy(float) / 1000), pv_c=(g["pv_causal_W"].to_numpy(float) / 1000),
++            outage=g["outage"].to_numpy(bool), usable_days=set(t.index[t["usable"].to_numpy(bool)]))
++    path = path or cache_path()
++    os.makedirs(os.path.dirname(path), exist_ok=True)
++    tmp = path + ".tmp"
++    pickle.dump(out, open(tmp, "wb"), protocol=4)
++    os.replace(tmp, path)
++    return out
++
++
++_HO = None
++
++
++def load_sites(codes=None):
++    """Held-out Site objects (full series, same grid start as the development cache)."""
++    global _HO
++    _require_unlock("load_sites")
++    if _HO is None:
++        p = cache_path()
++        if not os.path.exists(p):
++            build_cache()
++        d = pickle.load(open(p, "rb"))
++        assert d["meta"]["src_sha256"] == C.SRC_SHA256 and d["meta"]["stage"] == "heldout"
++        assert d["meta"]["data_prep_sha256"] == code_hash(), "held-out cache built by another data_prep.py"
++        _HO = {s: Site(s, v, allow_heldout=True) for s, v in d["sites"].items()}
++    codes = codes or list(_HO)
++    return {s: _HO[s] for s in codes}
++
++
++def days(site):
++    """Held-out operating days: ds >= 2024-09-01 12:00 (the straddling day starting 2024-08-31 12:00 is never used)."""
++    _require_unlock("days")
++    assert getattr(site, "allow_heldout", False), "held-out days requested from a development Site"
++    return site.operating_days(start=FIRST_DS)
++
++
++def forecaster(fc, site):
++    """Copy of the frozen forecaster bound to the held-out Site: development vintages kept as stored, every issue at or after
++    2024-09-01 00:00 predicted by the frozen final model (no refit)."""
++    _require_unlock("forecaster")
++    dev = fc.site
++    assert site.code == fc.code and site.t0 == dev.t0, "held-out grid does not extend the development grid"
++    from .forecast import features, issue_indices
++    h = copy.copy(fc)
++    h.site = site
++    h.issues = issue_indices(site)
++    h.vint = dict(fc.vint)
++    new = h.issues[site.ts[h.issues] >= C.HELDOUT]
++    if len(new):
++        X, _ = features(site, new)
++        P = fc.final.predict(X).reshape(len(new), C.HORIZON)
++        for j, i in enumerate(new):
++            h.vint[int(i)] = P[j]
++    return h
++
++
++def stage_inputs(code, ar):
++    """(held-out Site, artefact dict with the held-out-bound forecaster) for one site; all other artefacts as stored."""
++    site = load_sites([code])[code]
++    a = dict(ar)
++    a["fc"] = forecaster(ar["fc"], site)
++    return site, a
++
++
++def boundary_check(code, dev_site):
++    """Diagnostic for the manifest: max |difference| of the causal (policy/forecaster input) series between the development
++    cache and the held-out build on the development range. The causal series is past-only, so 0 is expected; the truth series
++    may differ near 2024-08-31 because its windows are two-sided (C6, disclosed)."""
++    ho = load_sites([code])[code]
++    n = dev_site.n
++    out = {}
++    for k, a, b in (("x_c", dev_site.x_c, ho.x_c[:n]), ("x_truth", dev_site.x, ho.x[:n])):
++        both = np.isfinite(a) & np.isfinite(b)
++        out[k] = dict(max_abs_diff=float(np.max(np.abs(a[both] - b[both]))) if both.any() else 0.0,
++                      nan_pattern_diff=int((np.isfinite(a) != np.isfinite(b)).sum()))
++    return out

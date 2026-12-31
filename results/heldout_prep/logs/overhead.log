@@ -1,0 +1,1 @@
+{"days": 88, "steps": 25344, "on_s": [4.32, 4.047, 4.026], "off_s": [4.078, 4.117, 4.035], "median_on": 4.047, "median_off": 4.078, "overhead_pct": -0.76, "overhead_us_per_step": -1.23, "records_equal_on_vs_off": true}

@@ -1,0 +1,10 @@
+gates G2 approved, flag unset -> heldout_unlocked(): False
+refused: run.heldout_guard() -> GuardError refusing held-out stage: G2 not approved in .lab/gates.json or the unlock flag is unset
+refused: run.stage_days(<any site>, 'heldout') -> GuardError refusing held-out stage: G2 not approved in .lab/gates.json or the unlock flag is unset
+refused: heldout.build_cache() -> HeldoutError build_cache: held-out stage locked (G2 approved in .lab/gates.json AND MGS2_HELDOUT_UNLOCK_POST_G2=1 needed)
+refused: heldout.load_sites() -> HeldoutError load_sites: held-out stage locked (G2 approved in .lab/gates.json AND MGS2_HELDOUT_UNLOCK_POST_G2=1 needed)
+refused: heldout.days(<site>) -> HeldoutError days: held-out stage locked (G2 approved in .lab/gates.json AND MGS2_HELDOUT_UNLOCK_POST_G2=1 needed)
+refused: heldout.forecaster(...) -> HeldoutError forecaster: held-out stage locked (G2 approved in .lab/gates.json AND MGS2_HELDOUT_UNLOCK_POST_G2=1 needed)
+refused: run.cell_levels(L_heldout_S06_a0.1) -> GuardError refusing held-out stage: G2 not approved in .lab/gates.json or the unlock flag is unset
+heldout/ listing unchanged (names only): ['README.md']
+/tmp/eqcheck/ho_should_not_exist exists: False

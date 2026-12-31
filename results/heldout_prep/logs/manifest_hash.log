@@ -1,0 +1,30 @@
+LF {
+ "hash_method": "sha256 (hashlib) over the file's raw bytes read in 1 MiB chunks, lowercase hex (mgs.data.file_sha256); memoised per process on (path, size, mtime_ns); audit Issue 2, deviation 2026-12-31",
+ "artefact_cache": {
+  "path": "/tmp/mgs2_cache/artefacts_v3.pkl",
+  "sha256": "c598c398c553f09d9b55ea5c56d428fac1cadf6b1ee9e7005c3b86d7af5860ce"
+ },
+ "data_cache": {
+  "path": "/tmp/mgs2_cache/sites_v3.pkl",
+  "sha256": "511d6dd3de1b96be970c646dd5f2d7fbc98435adf0c1ac1d92509f5e079900db"
+ },
+ "sac_models": {}
+}
+SAC101|cert_aci_0.10 {
+ "hash_method": "sha256 (hashlib) over the file's raw bytes read in 1 MiB chunks, lowercase hex (mgs.data.file_sha256); memoised per process on (path, size, mtime_ns); audit Issue 2, deviation 2026-12-31",
+ "artefact_cache": {
+  "path": "/tmp/mgs2_cache/artefacts_v3.pkl",
+  "sha256": "c598c398c553f09d9b55ea5c56d428fac1cadf6b1ee9e7005c3b86d7af5860ce"
+ },
+ "data_cache": {
+  "path": "/tmp/mgs2_cache/sites_v3.pkl",
+  "sha256": "511d6dd3de1b96be970c646dd5f2d7fbc98435adf0c1ac1d92509f5e079900db"
+ },
+ "sac_models": {
+  "results/raw/models/sac_k1.2_d6_s101.zip": "251a0d8622ee9179e1b070cf3e52fe9e40c94704c3a34c050f6cba7cd4734251"
+ }
+}
+16 re-simulated manifests; code_sha256 == cc2cca5d... and input_sha256 present in all: True
+independent sha256sum /tmp/mgs2_cache/artefacts_v3.pkl matches manifest: True
+independent sha256sum /tmp/mgs2_cache/sites_v3.pkl matches manifest: True
+independent sha256sum /home/claude/minigrid-shield-2/results/raw/models/sac_k1.2_d6_s101.zip matches manifest: True

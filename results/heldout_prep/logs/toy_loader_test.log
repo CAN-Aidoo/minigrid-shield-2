@@ -1,0 +1,5 @@
+(a) grid_end 2024-10-13 00:00:00 last_row 2024-10-12 23:45:00
+(b) restored: True 2024-09-01 00:00:00
+(c) dev grid end 2024-08-31 23:55:00 | held-out grid end 2024-10-12 23:55:00 | same t0 True | causal x_c equal on dev range True | truth x equal on dev range True | rows >= 2024-09-01 in held-out build 12096
+    held-out days 41 first 2024-09-01 12:00:00 last 2024-10-11 12:00:00 | any < 2024-09-01 12:00: False
+(d) stored vintages kept True | new vintages 168 first new issue 2024-09-01 00:00:00 | all new issues >= 2024-09-01 True | dev vintage recomputed from held-out build equal True | fc.site still dev True

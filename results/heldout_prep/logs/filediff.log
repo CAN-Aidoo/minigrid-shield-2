@@ -1,0 +1,22 @@
+same     ./data_check.py
+same     ./data_prep.py
+same     ./mgs/__init__.py
+same     ./mgs/config.py
+same     ./mgs/conformal.py
+CHANGED  ./mgs/data.py old=cf7028e675cbb522 new=49588e71bb5d54cf
+same     ./mgs/fit.py
+same     ./mgs/forecast.py
+CHANGED  ./mgs/heldout.py old=e3b0c44298fc1c14 new=1fd5a45b417f6600
+same     ./mgs/mpc.py
+same     ./mgs/plant.py
+same     ./mgs/policies.py
+same     ./mgs/reserve.py
+same     ./mgs/rollout.py
+same     ./mgs/sacenv.py
+CHANGED  ./mgs/sim.py old=1bc9dfe78d37217f new=a5a3fff06f26c63c
+same     ./mgs/vchecks.py
+same     ./provenance.py
+CHANGED  ./run.py old=bab3135de979249b new=d826a78592cc91e0
+same     ./tests/test_core.py
+same     ./tests/test_sac_fastpath.py
+same     ./validate.py

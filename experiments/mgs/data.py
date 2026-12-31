@@ -68,13 +68,14 @@ def code_hash():
 class Site:
     """One site's development arrays (kW). Index i <-> timestamp t0 + i * 5 min."""
 
-    def __init__(self, code, d):
+    def __init__(self, code, d, allow_heldout=False):
         self.code = code
         self.t0 = d["t0"]
         self.n = len(d["load"])
         self.ts = pd.date_range(self.t0, periods=self.n, freq="5min")
+        self.allow_heldout = bool(allow_heldout) and heldout_unlocked()   # held-out Site: mgs/heldout.py only, post-G2
         assert_dev(self.ts[-1:], f"site {code}")
-        assert self.ts[-1] < C.HELDOUT
+        assert self.ts[-1] < C.HELDOUT or self.allow_heldout
         self.load = d["load"]; self.pv = d["pv"]                      # truth
         self.load_c = d["load_c"]; self.pv_c = d["pv_c"]              # causal (policy/forecaster inputs only)
         self.outage = d["outage"]

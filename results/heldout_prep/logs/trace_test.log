@@ -1,0 +1,17 @@
+days ['2024-06-01 12:00:00', '2024-06-02 12:00:00', '2024-06-03 12:00:00', '2024-06-04 12:00:00'] stored U>0 covered day index 0
+real tau_A: AS per day [0, 0, 0, 0] covered [True, True, True, True] U [0.0, np.float64(0.0), 0.0, 0.0] trace fields present: False files: False
+{"ds": "2024-06-01 12:00:00", "covered": true, "AS_forced": 1, "other_fields_equal": true, "trace_path": "../../../tmp/eqcheck/traces/never_on__cert_aci_0.10__2024-06-01.json", "trace_steps": [], "n_steps": 288, "sum_unserved_kWh": 0.0, "rec_U": 0.0, "sum_fuel": 7.219061747999886, "rec_fuel_raw": 7.219061747999908, "last_s_next": 7.396095999999903, "rec_s_de": 7.396095999999903, "inline_equal": true, "consistent": true}
+{"ds": "2024-06-02 12:00:00", "covered": true, "AS_forced": 1, "other_fields_equal": true, "trace_path": "../../../tmp/eqcheck/traces/never_on__cert_aci_0.10__2024-06-02.json", "trace_steps": [], "n_steps": 288, "sum_unserved_kWh": 0.0, "rec_U": 0.0, "sum_fuel": 7.334826047999885, "rec_fuel_raw": 7.334826047999907, "last_s_next": 7.396095999999903, "rec_s_de": 7.396095999999903, "inline_equal": true, "consistent": true}
+{"ds": "2024-06-03 12:00:00", "covered": true, "AS_forced": 1, "other_fields_equal": true, "trace_path": "../../../tmp/eqcheck/traces/never_on__cert_aci_0.10__2024-06-03.json", "trace_steps": [], "n_steps": 288, "sum_unserved_kWh": 0.0, "rec_U": 0.0, "sum_fuel": 7.334826047999885, "rec_fuel_raw": 7.334826047999907, "last_s_next": 7.396095999999903, "rec_s_de": 7.396095999999903, "inline_equal": true, "consistent": true}
+{"ds": "2024-06-04 12:00:00", "covered": true, "AS_forced": 1, "other_fields_equal": true, "trace_path": "../../../tmp/eqcheck/traces/never_on__cert_aci_0.10__2024-06-04.json", "trace_steps": [], "n_steps": 288, "sum_unserved_kWh": 0.0, "rec_U": 0.0, "sum_fuel": 7.334826047999885, "rec_fuel_raw": 7.334826047999907, "last_s_next": 7.396095999999903, "rec_s_de": 7.396095999999903, "inline_equal": true, "consistent": true}
+files written: ['never_on__cert_aci_0.10__2024-06-01.json', 'never_on__cert_aci_0.10__2024-06-02.json', 'never_on__cert_aci_0.10__2024-06-03.json', 'never_on__cert_aci_0.10__2024-06-04.json']
+SYNTHETIC TRACE TEST PASS
+--- part 2: toy plant
+factor 1.5 covered A>tau days 0
+factor 2.0 covered A>tau days 0
+factor 3.0 covered A>tau days 0
+TOY PLANT TRACE TEST NO CASE / FAIL
+--- part 3: toy levels q=0, S=0
+factor 1.5 covered A>tau days 10
+{"ds": "2024-06-01 12:00:00", "A": 0.1671107698261887, "U": 0.1671107698261887, "U_F0": 0.0, "tau_A": 1e-06, "trace_path": "../../../tmp/eqcheck/traces/toyq0_1.5_never_on__cert_aci_0.10__2024-06-01.json", "n_shortfall_steps": 24, "first_steps": [175, 176, 177, 178, 179, 180, 181, 182], "first_shortfall_row": {"j": 175, "i": 80095, "s": 1.4882444980777039, "on": true, "rem": 1, "inner_cmd": 0.0, "inner_gf": 0.0, "inner_bc": 1.0, "cmd": true, "gf": 1.0, "bc": 1.0, "admitted": false, "level": 3, "load": 0.363, "pv": 0.0, "x": 0.363, "u_eff": 0.23472454442629223, "unserved_kW": 0.26011160191395516, "fuel_L": 0.006174095999999903, "started": 0, "s_next": 1.4792191999999806}, "sum_unserved_kWh": 0.1671107698261887, "consistent": true}
+TOY LEVELS TRACE TEST PASS

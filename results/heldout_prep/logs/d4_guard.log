@@ -1,0 +1,4 @@
+refusing scored run (D4, G1 charter condition 3):
+  validation.json code_sha256 694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae != working tree fc503d3f36733ed38d577f28619329410655865feeaf127cbfeb3c5b51c1e802
+  PROTOCOL.md Deviations has no code-freeze entry with sha256 fc503d3f36733ed38d577f28619329410655865feeaf127cbfeb3c5b51c1e802
+  V9 is FAIL in the final validation and not named in the freeze entry
