@@ -620,3 +620,15 @@
 - 2026-12-31T19:07:17+00:00 E_heldout_S06_k1.0_d3: 84 arms written (84 total)
 - 2026-12-31T19:07:19+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
 - 2026-12-31T19:07:19+00:00 phase eval: 1 cells to run
+- 2026-12-31T19:59:10+00:00 E_heldout_S08_k1.2_d6: 85 arms written (85 total)
+- 2026-12-31T19:59:12+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T19:59:12+00:00 phase eval: 1 cells to run
+- 2026-12-31T20:01:56+00:00 E_heldout_S08_k1.2_d3: 84 arms written (84 total)
+- 2026-12-31T20:01:59+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T20:01:59+00:00 phase eval: 1 cells to run
+- 2026-12-31T20:15:44+00:00 E_heldout_S10_k1.2_d3: 12 arms written (12 total)
+- 2026-12-31T20:15:48+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T20:15:48+00:00 phase eval: 1 cells to run
+- 2026-12-31T20:33:47+00:00 E_heldout_S07_k0.8_d3: 12 arms written (12 total)
+- 2026-12-31T20:33:50+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2026-12-31T20:33:50+00:00 phase eval: 1 cells to run
