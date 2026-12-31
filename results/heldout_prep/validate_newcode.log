@@ -1,0 +1,32 @@
+V16 trainings (2 x 1e5 steps) ...
+checks on 2 workers ...
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+v1 PASS
+v2 PASS
+v3 PASS
+v4 FAIL
+v5 PASS
+v6 PASS
+v7 PASS
+v8 PASS
+v9 FAIL
+v10 PASS
+v11 PASS
+v12 PASS
+v13 PASS
+v14 PASS
+v15 PASS
+v16 PASS
+v17 PASS
+v18 PASS
+v19 PASS
+v20 PASS
+v21 PASS
+19 PASS / 2 FAIL in 16.6 min
