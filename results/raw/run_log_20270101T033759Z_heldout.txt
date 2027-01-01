@@ -3,3 +3,26 @@ remaining levels: 0 at 03:38:02
 remaining eval: 42 at 03:38:03
 start E_heldout_S15_k0.4_d3 03:38:03
 start E_heldout_S08_k1.0_d6 03:38:03
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S15_k0.4_d3
+end E_heldout_S15_k0.4_d3 3613s
+start E_heldout_S10_k1.0_d3 04:38:16
+done E_heldout_S10_k1.0_d3
+end E_heldout_S10_k1.0_d3 608s
+start E_heldout_S13_k0.8_d3 04:48:24
+done E_heldout_S13_k0.8_d3
+end E_heldout_S13_k0.8_d3 173s
+start E_heldout_S09_k1.0_d3 04:51:17
+done E_heldout_S09_k1.0_d3
+end E_heldout_S09_k1.0_d3 529s
+start E_heldout_S07_k0.4_d6 05:00:06
+done E_heldout_S08_k1.0_d6
+end E_heldout_S08_k1.0_d6 4935s
+start E_heldout_S06_k0.4_d3 05:00:18
+done E_heldout_S07_k0.4_d6
+end E_heldout_S07_k0.4_d6 446s
+start E_heldout_S07_k0.4_d3 05:07:33
