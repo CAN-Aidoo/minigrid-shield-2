@@ -3,3 +3,6 @@ remaining levels: 0 at 07:28:50
 remaining eval: 30 at 07:28:51
 start E_heldout_S06_k0.8_d3 07:28:51
 start E_heldout_S07_k0.8_d6 07:28:51
+done E_heldout_S07_k0.8_d6
+end E_heldout_S07_k0.8_d6 635s
+start E_heldout_S06_k1.2_d6 07:39:26
