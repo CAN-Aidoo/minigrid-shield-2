@@ -26,3 +26,9 @@ start E_heldout_S06_k0.4_d3 05:00:18
 done E_heldout_S07_k0.4_d6
 end E_heldout_S07_k0.4_d6 446s
 start E_heldout_S07_k0.4_d3 05:07:33
+done E_heldout_S07_k0.4_d3
+end E_heldout_S07_k0.4_d3 351s
+start E_heldout_S10_k0.8_d6 05:13:24
+done E_heldout_S10_k0.8_d6
+end E_heldout_S10_k0.8_d6 438s
+start E_heldout_S15_k0.8_d6 05:20:42
