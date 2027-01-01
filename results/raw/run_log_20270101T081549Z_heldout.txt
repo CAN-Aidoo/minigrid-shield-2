@@ -3,3 +3,9 @@ remaining levels: 0 at 08:15:51
 remaining eval: 29 at 08:15:52
 start E_heldout_S06_k0.8_d3 08:15:52
 start E_heldout_S06_k1.2_d6 08:15:52
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S06_k0.8_d3
+end E_heldout_S06_k0.8_d3 1226s
+start E_heldout_S15_k1.0_d3 08:36:18
