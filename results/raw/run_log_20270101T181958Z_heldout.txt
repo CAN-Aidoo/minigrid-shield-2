@@ -3,3 +3,39 @@ remaining levels: 0 at 18:20:02
 remaining eval: 11 at 18:20:03
 start E_heldout_S08_k1.0_d3 18:20:03
 start E_heldout_S07_k1.2_d3 18:20:03
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S07_k1.2_d3
+end E_heldout_S07_k1.2_d3 149s
+start E_heldout_S13_k0.4_d3 18:22:32
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S13_k0.4_d3
+end E_heldout_S13_k0.4_d3 55s
+start E_heldout_S12_k0.4_d3 18:23:27
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+done E_heldout_S12_k0.4_d3
+end E_heldout_S12_k0.4_d3 1712s
+start E_heldout_S13_k1.0_d3 18:51:59
+done E_heldout_S13_k1.0_d3
+end E_heldout_S13_k1.0_d3 58s
+start E_heldout_S06_k1.0_d6 18:52:57
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
