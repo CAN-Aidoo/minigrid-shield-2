@@ -674,7 +674,8 @@ def q2(ctx, bt):
                     lfm, n = lf_mpc, len(diffs)
                 p_boot = (1 + int(np.sum(Ds >= 0))) / (B + 1)
                 row = OrderedDict(stage=STAGE, kappa=k, cls=cls, shield=shield, fuel=field, n_site_days=n,
-                                  mean_delta_L_per_day=pt, lf_mean_L_per_day=lfm, pct_of_lf=100 * pt / lfm,
+                                  mean_delta_L_per_day=pt, lf_mean_L_per_day=lfm, excess_pct_of_lf=100 * pt / lfm,
+                                  cert_fuel_over_lf=(lfm + pt) / lfm,   # row arm mean fuel / LF mean (paired, same site-days)
                                   ci95_lo=pctl(Ds, 0.025), ci95_hi=pctl(Ds, 0.975), ub95_one_sided=pctl(Ds, 0.95),
                                   p_boot=p_boot, t_test=t_name, t_df=t_df, t_stat=float(tt.statistic),
                                   p_t=float(tt.pvalue),
@@ -1101,7 +1102,7 @@ def run(stage="evaluation", ctx_e=None):
       "ACI err rate and issued-bound miss rate (separate quantities), block bound, Prop. 4.1 bound, alpha_d1 (evaluation stage)")
     W("modes_eval", mode_rows, list(mode_rows[0].keys()), "R5 / R7 / F3 day counts per site, stage and alpha")
     q2cols = ["stage", "role", "kappa", "cls", "shield", "fuel", "n_site_days", "mean_delta_L_per_day", "lf_mean_L_per_day",
-              "pct_of_lf", "ci95_lo", "ci95_hi", "ub95_one_sided", "p_boot", "holm_p", "holm_sig", "t_test", "t_df", "t_stat",
+              "excess_pct_of_lf", "cert_fuel_over_lf", "ci95_lo", "ci95_hi", "ub95_one_sided", "p_boot", "holm_p", "holm_sig", "t_test", "t_df", "t_stat",
               "p_t", "holm_p_t", "t_holm_sig", "disagree_boot_vs_t", "demonstrably_above_lf", "kappa_decision", "mpc_flag_5_6"]
     W("q2_eval", q2_rows, q2cols, "Q2 (evaluation stage): certified fuel minus load-following, two-way bootstrap, Holm over 8")
     W("q2_eval_classifier", cl_rows, list(cl_rows[0].keys()), "Q2 classifier and give-back G (evaluation stage, descriptive)")
@@ -1162,6 +1163,9 @@ def numbers(ctx, ctx_h=None, extra=None):
         N.add(base + "EffLB", r["eff_cp_lower"], fmt="{:.3f}", note="effective-n one-sided 95% CP lower")
         N.add(base + "RawUB", r["raw_cp_upper"], fmt="{:.3f}", note="raw one-sided 95% CP upper")
         N.add(base + "Dec", r["decision"], note="decision (option B)")
+    _cr = [r["cert_fuel_over_lf"] for r in ctx.tables["q2"] if r.get("role", "").startswith("confirmatory")]
+    N.add("qTwoEvalCertOverLFMin", min(_cr), fmt="{:.2f}", note="certified fuel / LF fuel, min over 8 confirmatory rows (ratio, not excess)")
+    N.add("qTwoEvalCertOverLFMax", max(_cr), fmt="{:.2f}", note="certified fuel / LF fuel, max over 8 confirmatory rows (ratio, not excess)")
     N.add("qOneEvalCoveredShortfalls", ctx.clause2_count, note="clause 2 count, every certified arm")
     for a, nm in ((0.10, "AlphaTen"), (0.05, "AlphaFive")):
         r = ctx.aci[("primary", a)]
@@ -1175,7 +1179,7 @@ def numbers(ctx, ctx_h=None, extra=None):
         if r.get("role", "").startswith("confirmatory"):
             base = f"qTwoEval{KNAME[r['kappa']]}{r['cls']}"
             N.add(base + "Delta", r["mean_delta_L_per_day"], fmt="{:.3f}", note="mean Delta^LF L/site-day")
-            N.add(base + "Pct", r["pct_of_lf"], fmt="{:.1f}", note="% of mean LF fuel")
+            N.add(base + "Pct", r["excess_pct_of_lf"], fmt="{:.1f}", note="excess Delta^LF as % of mean LF fuel (not total fuel)")
             N.add(base + "Lo", r["ci95_lo"], fmt="{:.3f}", note="95% bootstrap lower")
             N.add(base + "Hi", r["ci95_hi"], fmt="{:.3f}", note="95% bootstrap upper")
             N.add(base + "PHolm", r["holm_p"], fmt="{:.4f}", note="Holm-adjusted p (8 tests)")
@@ -1306,14 +1310,20 @@ def results_md(ctx):
     L.append("")
     L.append("> " + P(382, 389, "**5.2 Day dependence**").replace("\n", "\n> "))
     L.append("")
-    L.append("| κ | class | n | mean Δ^LF (L/site-day) | % of LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| κ | class | n | mean Δ^LF (L/site-day) | excess, % of LF | cert fuel / LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in ctx.tables["q2"]:
         if not r.get("role", "").startswith("confirmatory"):
             continue
-        L.append(f"| {r['kappa']} | {r['cls']} | {r['n_site_days']} | {r['mean_delta_L_per_day']:.3f} | {r['pct_of_lf']:.1f} | "
+        L.append(f"| {r['kappa']} | {r['cls']} | {r['n_site_days']} | {r['mean_delta_L_per_day']:.3f} | {r['excess_pct_of_lf']:.1f} | {r['cert_fuel_over_lf']:.2f} | "
                  f"[{r['ci95_lo']:.3f}, {r['ci95_hi']:.3f}] | {r['p_boot']:.4f} | {r['holm_p']:.4f} | {r['holm_sig']} | "
                  f"{r['t_stat']:.2f} ({r['p_t']:.4f}) | {r['disagree_boot_vs_t']} | {r['demonstrably_above_lf']} |")
+    L.append("")
+    _cr = [r["cert_fuel_over_lf"] for r in ctx.tables["q2"] if r.get("role", "").startswith("confirmatory")]
+    _ex = [r["excess_pct_of_lf"] for r in ctx.tables["q2"] if r.get("role", "").startswith("confirmatory")]
+    L.append(f"'excess, % of LF' is the excess Δ^LF as a share of mean LF fuel, not total fuel: certified fuel is "
+             f"{min(_cr):.2f}-{max(_cr):.2f}× LF fuel (excess {min(_ex):.0f}-{max(_ex):.0f}% of LF) over the 8 "
+             "confirmatory rows (`cert_fuel_over_lf`).")
     L.append("")
     for k in KAPPAS:
         d, sig = ctx.q2dec[k]
@@ -1489,7 +1499,7 @@ def censoring_a(ctx_h, ctx_e):
                 base = ctx_h.q2[(k, cls, "cert_aci_0.10", "fuel_adj")][0]
                 rows.append(OrderedDict(stage=STAGE, label="SENSITIVITY (5.6)", reading=label, question="Q2", kappa=k,
                                         cls=cls, n=r["n_site_days"], mean_delta_L_per_day=r["mean_delta_L_per_day"],
-                                        pct_of_lf=r["pct_of_lf"], ci95_lo=r["ci95_lo"], ci95_hi=r["ci95_hi"],
+                                        excess_pct_of_lf=r["excess_pct_of_lf"], cert_fuel_over_lf=r["cert_fuel_over_lf"], ci95_lo=r["ci95_lo"], ci95_hi=r["ci95_hi"],
                                         holm_p=r["holm_p"], holm_sig=r["holm_sig"], decision=c.q2dec[k][0],
                                         rule_b_decision=ctx_h.q2dec[k][0], changes=c.q2dec[k][0] != ctx_h.q2dec[k][0]))
     return rows, site_rows, res
@@ -1586,6 +1596,9 @@ def numbers_heldout(N, ctx, extra):
         N.add(base + "EffLB", r["eff_cp_lower"], fmt="{:.3f}", note="held-out effective-n one-sided 95% CP lower")
         N.add(base + "RawUB", r["raw_cp_upper"], fmt="{:.3f}", note="held-out raw one-sided 95% CP upper")
         N.add(base + "Dec", r["decision"], note="held-out decision (option B)")
+    _cr = [r["cert_fuel_over_lf"] for r in ctx.tables["q2"] if r.get("role", "").startswith("confirmatory")]
+    N.add("qTwoHeldCertOverLFMin", min(_cr), fmt="{:.2f}", note="held-out certified fuel / LF fuel, min over 8 confirmatory rows")
+    N.add("qTwoHeldCertOverLFMax", max(_cr), fmt="{:.2f}", note="held-out certified fuel / LF fuel, max over 8 confirmatory rows")
     N.add("qOneHeldCoveredShortfalls", ctx.clause2_count, note="held-out clause 2 count, every certified arm")
     for a, nm_ in ((0.10, "AlphaTen"), (0.05, "AlphaFive")):
         r = ctx.aci[("primary", a)]
@@ -1595,7 +1608,7 @@ def numbers_heldout(N, ctx, extra):
         if r.get("role", "").startswith("confirmatory"):
             base = f"qTwoHeld{KNAME[r['kappa']]}{r['cls']}"
             N.add(base + "Delta", r["mean_delta_L_per_day"], fmt="{:.3f}", note="held-out mean Delta^LF L/site-day")
-            N.add(base + "Pct", r["pct_of_lf"], fmt="{:.1f}", note="held-out % of mean LF fuel")
+            N.add(base + "Pct", r["excess_pct_of_lf"], fmt="{:.1f}", note="held-out excess Delta^LF as % of mean LF fuel (not total fuel)")
             N.add(base + "Lo", r["ci95_lo"], fmt="{:.3f}", note="held-out 95% bootstrap lower")
             N.add(base + "Hi", r["ci95_hi"], fmt="{:.3f}", note="held-out 95% bootstrap upper")
             N.add(base + "PHolm", r["holm_p"], fmt="{:.4f}", note="held-out Holm-adjusted p (8 tests)")
@@ -1784,7 +1797,7 @@ def results_md_heldout(ctx, ctx_e, cens, cens_sites, comp, forced):
              "same truth series under both rules (imputation donors are outage-free days either way), so their existing run "
              "records are used. What this cannot reproduce exactly: a rule-(a) data set would also remove the dropped days from "
              "the ACI sequence and from the SoC carried across days, which changes levels and states on later days; that part "
-             "needs re-simulation and is not done. Primary reading R-h: an operating day is dropped if either calendar day it "
+             "needs re-simulation and is not done. The fitted artefacts (forecaster, σ, levels, sizing, c, SAC policies) are the frozen rule-(b) ones; calibration was not refitted under rule (a). Where many days vanish (S15 keeps 22 of 60, S13 none) the sensitivity is weak evidence. Primary reading R-h: an operating day is dropped if either calendar day it "
              "overlaps has > 1 h of outage (C5); alternative: > 1 h inside [ds, de).")
     L.append("")
     L.append("| site | usable (rule b) | kept (rule a, C5) | dropped | kept (alt. reading) |")
@@ -1800,7 +1813,7 @@ def results_md_heldout(ctx, ctx_e, cens, cens_sites, comp, forced):
                      f"[{r['eff_cp_lower']:.4f}, {r['eff_cp_upper']:.4f}] | {r['decision']} | {r['rule_b_decision']} | {r['changes']} |")
         else:
             L.append(f"| {r['reading']} | Q2 | {r['kappa']} | {r['cls']} | {r['n']} | {r['mean_delta_L_per_day']:.3f} L "
-                     f"({r['pct_of_lf']:.1f}%) | [{r['ci95_lo']:.3f}, {r['ci95_hi']:.3f}] Holm p {r['holm_p']:.4f} | "
+                     f"(excess {r['excess_pct_of_lf']:.1f}% of LF; {r['cert_fuel_over_lf']:.2f}× LF) | [{r['ci95_lo']:.3f}, {r['ci95_hi']:.3f}] Holm p {r['holm_p']:.4f} | "
                      f"{r['decision']} (κ cell) | {r['rule_b_decision']} | {r['changes']} |")
     nchg = sum(r["changes"] for r in cens if r["reading"].startswith("rule (a), calendar"))
     L.append("")
@@ -1812,14 +1825,20 @@ def results_md_heldout(ctx, ctx_e, cens, cens_sites, comp, forced):
     L.append("Deciding line (verbatim, PROTOCOL.md:109, Q2 row of 2.2, decision-rule cell): \"" +
              P(109, 109, "| Q2 |").split(" | ")[5].strip() + "\"")
     L.append("")
-    L.append("| κ | class | n | mean Δ^LF (L/site-day) | % of LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| κ | class | n | mean Δ^LF (L/site-day) | excess, % of LF | cert fuel / LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in ctx.tables["q2"]:
         if not r.get("role", "").startswith("confirmatory"):
             continue
-        L.append(f"| {r['kappa']} | {r['cls']} | {r['n_site_days']} | {r['mean_delta_L_per_day']:.3f} | {r['pct_of_lf']:.1f} | "
+        L.append(f"| {r['kappa']} | {r['cls']} | {r['n_site_days']} | {r['mean_delta_L_per_day']:.3f} | {r['excess_pct_of_lf']:.1f} | {r['cert_fuel_over_lf']:.2f} | "
                  f"[{r['ci95_lo']:.3f}, {r['ci95_hi']:.3f}] | {r['p_boot']:.4f} | {r['holm_p']:.4f} | {r['holm_sig']} | "
                  f"{r['t_stat']:.2f} ({r['p_t']:.4f}) | {r['disagree_boot_vs_t']} | {r['demonstrably_above_lf']} |")
+    L.append("")
+    _cr = [r["cert_fuel_over_lf"] for r in ctx.tables["q2"] if r.get("role", "").startswith("confirmatory")]
+    _ex = [r["excess_pct_of_lf"] for r in ctx.tables["q2"] if r.get("role", "").startswith("confirmatory")]
+    L.append(f"'excess, % of LF' is the excess Δ^LF as a share of mean LF fuel, not total fuel: certified fuel is "
+             f"{min(_cr):.2f}-{max(_cr):.2f}× LF fuel (excess {min(_ex):.0f}-{max(_ex):.0f}% of LF) over the 8 "
+             "confirmatory rows (`cert_fuel_over_lf`).")
     L.append("")
     for k in KAPPAS:
         d, sig = ctx.q2dec[k]
@@ -1856,7 +1875,7 @@ def results_md_heldout(ctx, ctx_e, cens, cens_sites, comp, forced):
         L.append(f"- κ {k}: AS better = {r['as_better']}; UB(F_cert − F_roll) < m = {r['fuel_within_margin']}; rollout AS count "
                  f"≤ certificate's = {r['rollout_count_le_cert']}; UB(F_roll − F_cert) < −m = {r['rollout_cheaper_beyond_margin']}; "
                  f"union-count reading changes decision = {r['reading_changes_decision']}. MDD (κ ≥ 1 reporting): AS share "
-                 f"{r['mdd_as_share']}, fuel {r['mdd_fuel_pct_lf']:.1f}% of LF.")
+                 f"{r['mdd_as_share']}, fuel difference {r['mdd_fuel_pct_lf']:.1f}% of LF fuel.")
     L.append("")
     L.append(f"Run-days are over 20 SAC runs × {n_p} primary site-days. Secondary contrasts (W = 3d, α 0.05, ffref): "
              "`tables/q3_heldout_secondary.csv`; McNemar: `tables/q3_heldout_mcnemar.csv`; rates vs α: "

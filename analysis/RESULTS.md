@@ -87,7 +87,7 @@ Explicit zero: no held-out case to list (`tables/q1_heldout_clause2_cases.csv`).
 ## Censoring rule (a) sensitivity (5.6; held-out Q1 and Q2 only; SENSITIVITY, not confirmatory)
 Rule (verbatim, PROTOCOL.md:415): "Sensitivity: censoring rule (a) (drop a day with > 1 h of outage) on the held-out Q1 and Q2 decisions, reported."
 
-Computed from the held-out cache's per-slot `outage` field (`heldout/sites_heldout_v3.pkl`) with **no re-simulation**: the rule-(a) day set is a subset of the rule-(b) usable days, and the days rule (a) keeps have the same truth series under both rules (imputation donors are outage-free days either way), so their existing run records are used. What this cannot reproduce exactly: a rule-(a) data set would also remove the dropped days from the ACI sequence and from the SoC carried across days, which changes levels and states on later days; that part needs re-simulation and is not done. Primary reading R-h: an operating day is dropped if either calendar day it overlaps has > 1 h of outage (C5); alternative: > 1 h inside [ds, de).
+Computed from the held-out cache's per-slot `outage` field (`heldout/sites_heldout_v3.pkl`) with **no re-simulation**: the rule-(a) day set is a subset of the rule-(b) usable days, and the days rule (a) keeps have the same truth series under both rules (imputation donors are outage-free days either way), so their existing run records are used. What this cannot reproduce exactly: a rule-(a) data set would also remove the dropped days from the ACI sequence and from the SoC carried across days, which changes levels and states on later days; that part needs re-simulation and is not done. The fitted artefacts (forecaster, σ, levels, sizing, c, SAC policies) are the frozen rule-(b) ones; calibration was not refitted under rule (a). Where many days vanish (S15 keeps 22 of 60, S13 none) the sensitivity is weak evidence. Primary reading R-h: an operating day is dropped if either calendar day it overlaps has > 1 h of outage (C5); alternative: > 1 h inside [ds, de).
 
 | site | usable (rule b) | kept (rule a, C5) | dropped | kept (alt. reading) |
 |---|---|---|---|---|
@@ -110,14 +110,14 @@ Computed from the held-out cache's per-slot `outage` field (`heldout/sites_heldo
 | rule (a), calendar days (C5 reading) | Q1 | 0.8 | MPC | 0/203 | DEFF 2.143 | eff-n CP [0.0000, 0.0311] | supported | supported | False |
 | rule (a), calendar days (C5 reading) | Q1 | 0.4 | SAC | 0/203 | DEFF 2.143 | eff-n CP [0.0000, 0.0311] | supported | supported | False |
 | rule (a), calendar days (C5 reading) | Q1 | 0.4 | MPC | 0/203 | DEFF 2.143 | eff-n CP [0.0000, 0.0311] | supported | supported | False |
-| rule (a), calendar days (C5 reading) | Q2 | 1.2 | SAC | 203 | 24.255 L (328.4%) | [23.174, 25.520] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), calendar days (C5 reading) | Q2 | 1.2 | MPC | 203 | 24.024 L (329.3%) | [22.922, 25.334] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), calendar days (C5 reading) | Q2 | 1.0 | SAC | 203 | 20.557 L (298.4%) | [19.398, 21.834] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), calendar days (C5 reading) | Q2 | 1.0 | MPC | 203 | 20.290 L (297.1%) | [19.131, 21.593] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), calendar days (C5 reading) | Q2 | 0.8 | SAC | 203 | 17.587 L (285.6%) | [16.034, 19.296] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), calendar days (C5 reading) | Q2 | 0.8 | MPC | 203 | 17.437 L (284.6%) | [15.846, 19.187] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), calendar days (C5 reading) | Q2 | 0.4 | SAC | 203 | 9.446 L (223.4%) | [9.229, 9.661] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), calendar days (C5 reading) | Q2 | 0.4 | MPC | 203 | 9.361 L (221.5%) | [9.135, 9.584] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 1.2 | SAC | 203 | 24.255 L (excess 328.4% of LF; 4.28× LF) | [23.174, 25.520] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 1.2 | MPC | 203 | 24.024 L (excess 329.3% of LF; 4.29× LF) | [22.922, 25.334] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 1.0 | SAC | 203 | 20.557 L (excess 298.4% of LF; 3.98× LF) | [19.398, 21.834] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 1.0 | MPC | 203 | 20.290 L (excess 297.1% of LF; 3.97× LF) | [19.131, 21.593] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 0.8 | SAC | 203 | 17.587 L (excess 285.6% of LF; 3.86× LF) | [16.034, 19.296] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 0.8 | MPC | 203 | 17.437 L (excess 284.6% of LF; 3.85× LF) | [15.846, 19.187] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 0.4 | SAC | 203 | 9.446 L (excess 223.4% of LF; 3.23× LF) | [9.229, 9.661] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), calendar days (C5 reading) | Q2 | 0.4 | MPC | 203 | 9.361 L (excess 221.5% of LF; 3.22× LF) | [9.135, 9.584] Holm p 1.0000 | refuted (κ cell) | refuted | False |
 | rule (a), within operating day (alt.) | Q1 | 1.2 | SAC | 3/225 | DEFF 2.146 | eff-n CP [0.0014, 0.0503] | supported | supported | False |
 | rule (a), within operating day (alt.) | Q1 | 1.2 | MPC | 0/225 | DEFF 2.146 | eff-n CP [0.0000, 0.0282] | supported | supported | False |
 | rule (a), within operating day (alt.) | Q1 | 1.0 | SAC | 3/225 | DEFF 2.146 | eff-n CP [0.0014, 0.0503] | supported | supported | False |
@@ -126,30 +126,32 @@ Computed from the held-out cache's per-slot `outage` field (`heldout/sites_heldo
 | rule (a), within operating day (alt.) | Q1 | 0.8 | MPC | 0/225 | DEFF 2.146 | eff-n CP [0.0000, 0.0282] | supported | supported | False |
 | rule (a), within operating day (alt.) | Q1 | 0.4 | SAC | 0/225 | DEFF 2.146 | eff-n CP [0.0000, 0.0282] | supported | supported | False |
 | rule (a), within operating day (alt.) | Q1 | 0.4 | MPC | 0/225 | DEFF 2.146 | eff-n CP [0.0000, 0.0282] | supported | supported | False |
-| rule (a), within operating day (alt.) | Q2 | 1.2 | SAC | 225 | 23.527 L (315.0%) | [22.031, 25.334] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), within operating day (alt.) | Q2 | 1.2 | MPC | 225 | 23.252 L (315.4%) | [21.720, 25.124] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), within operating day (alt.) | Q2 | 1.0 | SAC | 225 | 20.312 L (291.7%) | [18.723, 22.077] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), within operating day (alt.) | Q2 | 1.0 | MPC | 225 | 19.984 L (289.5%) | [18.374, 21.807] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), within operating day (alt.) | Q2 | 0.8 | SAC | 225 | 17.733 L (284.3%) | [15.942, 19.604] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), within operating day (alt.) | Q2 | 0.8 | MPC | 225 | 17.567 L (283.1%) | [15.724, 19.481] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), within operating day (alt.) | Q2 | 0.4 | SAC | 225 | 9.519 L (220.6%) | [9.281, 9.745] Holm p 1.0000 | refuted (κ cell) | refuted | False |
-| rule (a), within operating day (alt.) | Q2 | 0.4 | MPC | 225 | 9.430 L (218.7%) | [9.177, 9.666] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 1.2 | SAC | 225 | 23.527 L (excess 315.0% of LF; 4.15× LF) | [22.031, 25.334] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 1.2 | MPC | 225 | 23.252 L (excess 315.4% of LF; 4.15× LF) | [21.720, 25.124] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 1.0 | SAC | 225 | 20.312 L (excess 291.7% of LF; 3.92× LF) | [18.723, 22.077] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 1.0 | MPC | 225 | 19.984 L (excess 289.5% of LF; 3.90× LF) | [18.374, 21.807] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 0.8 | SAC | 225 | 17.733 L (excess 284.3% of LF; 3.84× LF) | [15.942, 19.604] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 0.8 | MPC | 225 | 17.567 L (excess 283.1% of LF; 3.83× LF) | [15.724, 19.481] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 0.4 | SAC | 225 | 9.519 L (excess 220.6% of LF; 3.21× LF) | [9.281, 9.745] Holm p 1.0000 | refuted (κ cell) | refuted | False |
+| rule (a), within operating day (alt.) | Q2 | 0.4 | MPC | 225 | 9.430 L (excess 218.7% of LF; 3.19× LF) | [9.177, 9.666] Holm p 1.0000 | refuted (κ cell) | refuted | False |
 
 Decisions changed by rule (a) (C5 reading): 0 of 16 rows (`tables/censoring_a_heldout.csv`).
 
 ## Q2 (held-out): cost against load-following
 Deciding line (verbatim, PROTOCOL.md:109, Q2 row of 2.2, decision-rule cell): "One-sided test of H1: mean Δ^LF < 0 per κ × {SAC, MPC}, two-way bootstrap p-value, **Holm over the 8 tests** (2 inner policies × 4 κ cells; familywise 0.05, first step a = 0.00625; POWER.md §4). Per κ cell: supported if at least one class is Holm-significant; refuted ("neither below") if neither is (POWER.md §4 reading of clause 3); "demonstrably above LF" (lower bound > 0) is reported beside it. Q2 overall: supported if every κ cell is supported; refuted if any cell is refuted. Q2 rests mainly on the MPC arm (POWER.md §4: MPC MDD 3.15-3.86% of LF fuel; SAC 10 seeds detects a 5% saving with power 0.522-0.587); SAC is reported with that power caveat. The clause wording ("neither certified inner policy") is unchanged"
 
-| κ | class | n | mean Δ^LF (L/site-day) | % of LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1.2 | SAC | 263 | 22.479 | 294.9 | [20.308, 24.933] | 1.0000 | 1.0000 | False | 497.66 (1.0000) | False | True |
-| 1.2 | MPC | 263 | 22.158 | 294.7 | [19.928, 24.698] | 1.0000 | 1.0000 | False | 21.72 (1.0000) | False | True |
-| 1.0 | SAC | 263 | 19.629 | 275.8 | [17.599, 21.857] | 1.0000 | 1.0000 | False | 419.51 (1.0000) | False | True |
-| 1.0 | MPC | 263 | 19.261 | 273.3 | [17.188, 21.574] | 1.0000 | 1.0000 | False | 24.11 (1.0000) | False | True |
-| 0.8 | SAC | 263 | 17.573 | 274.7 | [15.677, 19.492] | 1.0000 | 1.0000 | False | 657.74 (1.0000) | False | True |
-| 0.8 | MPC | 263 | 17.383 | 273.4 | [15.419, 19.371] | 1.0000 | 1.0000 | False | 31.35 (1.0000) | False | True |
-| 0.4 | SAC | 263 | 9.580 | 215.8 | [9.341, 9.802] | 1.0000 | 1.0000 | False | 444.38 (1.0000) | False | True |
-| 0.4 | MPC | 263 | 9.479 | 213.8 | [9.224, 9.717] | 1.0000 | 1.0000 | False | 73.38 (1.0000) | False | True |
+| κ | class | n | mean Δ^LF (L/site-day) | excess, % of LF | cert fuel / LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1.2 | SAC | 263 | 22.479 | 294.9 | 3.95 | [20.308, 24.933] | 1.0000 | 1.0000 | False | 497.66 (1.0000) | False | True |
+| 1.2 | MPC | 263 | 22.158 | 294.7 | 3.95 | [19.928, 24.698] | 1.0000 | 1.0000 | False | 21.72 (1.0000) | False | True |
+| 1.0 | SAC | 263 | 19.629 | 275.8 | 3.76 | [17.599, 21.857] | 1.0000 | 1.0000 | False | 419.51 (1.0000) | False | True |
+| 1.0 | MPC | 263 | 19.261 | 273.3 | 3.73 | [17.188, 21.574] | 1.0000 | 1.0000 | False | 24.11 (1.0000) | False | True |
+| 0.8 | SAC | 263 | 17.573 | 274.7 | 3.75 | [15.677, 19.492] | 1.0000 | 1.0000 | False | 657.74 (1.0000) | False | True |
+| 0.8 | MPC | 263 | 17.383 | 273.4 | 3.73 | [15.419, 19.371] | 1.0000 | 1.0000 | False | 31.35 (1.0000) | False | True |
+| 0.4 | SAC | 263 | 9.580 | 215.8 | 3.16 | [9.341, 9.802] | 1.0000 | 1.0000 | False | 444.38 (1.0000) | False | True |
+| 0.4 | MPC | 263 | 9.479 | 213.8 | 3.14 | [9.224, 9.717] | 1.0000 | 1.0000 | False | 73.38 (1.0000) | False | True |
+
+'excess, % of LF' is the excess Δ^LF as a share of mean LF fuel, not total fuel: certified fuel is 3.14-3.95× LF fuel (excess 214-295% of LF) over the 8 confirmatory rows (`cert_fuel_over_lf`).
 
 - κ 1.2: **refuted** (Holm-significant: neither); classifier: certificate costly (SAC) (MPC 'certificate costly' not computable: no unshielded MPC arm at this stage); unshielded SAC Δ^LF -0.722 L [-0.931, -0.474].
 - κ 1.0: **refuted** (Holm-significant: neither); classifier: certificate costly (SAC) (MPC 'certificate costly' not computable: no unshielded MPC arm at this stage); unshielded SAC Δ^LF -0.286 L [-0.470, -0.091].
@@ -174,10 +176,10 @@ Decision table verbatim in the evaluation section (PROTOCOL.md:399-405). Decidin
 | 0.8 | 6 | 581 | 0.1093 | 0.0736 | 13.611 | 15.788 | -11.455 | 0.320 | **inconclusive / trade-off** |
 | 0.4 | 0 | 1744 | 0.3316 | 0.3074 | 6.111 | 6.399 | -5.804 | 0.222 | **inconclusive / trade-off** |
 
-- κ 1.2: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.057, fuel 50.0% of LF.
-- κ 1.0: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.057, fuel 49.3% of LF.
-- κ 0.8: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.048, fuel 47.4% of LF.
-- κ 0.4: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.035, fuel 9.3% of LF.
+- κ 1.2: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.057, fuel difference 50.0% of LF fuel.
+- κ 1.0: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.057, fuel difference 49.3% of LF fuel.
+- κ 0.8: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.048, fuel difference 47.4% of LF fuel.
+- κ 0.4: AS better = True; UB(F_cert − F_roll) < m = False; rollout AS count ≤ certificate's = False; UB(F_roll − F_cert) < −m = True; union-count reading changes decision = False. MDD (κ ≥ 1 reporting): AS share 0.035, fuel difference 9.3% of LF fuel.
 
 Run-days are over 20 SAC runs × 263 primary site-days. Secondary contrasts (W = 3d, α 0.05, ffref): `tables/q3_heldout_secondary.csv`; McNemar: `tables/q3_heldout_mcnemar.csv`; rates vs α: `tables/q3_heldout_rates.csv`. CE-MPC Q3 contrasts: not computable (no MPC × rollout arm in the 4.1 grid).
 
@@ -307,16 +309,18 @@ Bootstrap and day dependence (verbatim, PROTOCOL.md:382-389):
 > reported, the bootstrap decision stands. With 4 sites, a site-level (cluster) bootstrap is not usable and no claim is made about a
 > population of sites (stated as a limitation).
 
-| κ | class | n | mean Δ^LF (L/site-day) | % of LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1.2 | SAC | 262 | 15.207 | 242.7 | [13.747, 16.991] | 1.0000 | 1.0000 | False | 213.24 (1.0000) | False | True |
-| 1.2 | MPC | 56 | 19.664 | 288.5 | [17.980, 21.342] | 1.0000 | 1.0000 | False | 8.72 (1.0000) | False | True |
-| 1.0 | SAC | 262 | 13.717 | 234.7 | [12.100, 15.578] | 1.0000 | 1.0000 | False | 258.45 (1.0000) | False | True |
-| 1.0 | MPC | 56 | 17.366 | 273.3 | [15.851, 18.894] | 1.0000 | 1.0000 | False | 9.88 (1.0000) | False | True |
-| 0.8 | SAC | 262 | 13.540 | 253.5 | [11.658, 15.519] | 1.0000 | 1.0000 | False | 333.96 (1.0000) | False | True |
-| 0.8 | MPC | 56 | 16.665 | 286.9 | [15.464, 17.870] | 1.0000 | 1.0000 | False | 13.56 (1.0000) | False | True |
-| 0.4 | SAC | 262 | 9.171 | 234.7 | [8.917, 9.414] | 1.0000 | 1.0000 | False | 259.61 (1.0000) | False | True |
-| 0.4 | MPC | 56 | 10.212 | 240.0 | [10.054, 10.369] | 1.0000 | 1.0000 | False | 31.34 (1.0000) | False | True |
+| κ | class | n | mean Δ^LF (L/site-day) | excess, % of LF | cert fuel / LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1.2 | SAC | 262 | 15.207 | 242.7 | 3.43 | [13.747, 16.991] | 1.0000 | 1.0000 | False | 213.24 (1.0000) | False | True |
+| 1.2 | MPC | 56 | 19.664 | 288.5 | 3.88 | [17.980, 21.342] | 1.0000 | 1.0000 | False | 8.72 (1.0000) | False | True |
+| 1.0 | SAC | 262 | 13.717 | 234.7 | 3.35 | [12.100, 15.578] | 1.0000 | 1.0000 | False | 258.45 (1.0000) | False | True |
+| 1.0 | MPC | 56 | 17.366 | 273.3 | 3.73 | [15.851, 18.894] | 1.0000 | 1.0000 | False | 9.88 (1.0000) | False | True |
+| 0.8 | SAC | 262 | 13.540 | 253.5 | 3.54 | [11.658, 15.519] | 1.0000 | 1.0000 | False | 333.96 (1.0000) | False | True |
+| 0.8 | MPC | 56 | 16.665 | 286.9 | 3.87 | [15.464, 17.870] | 1.0000 | 1.0000 | False | 13.56 (1.0000) | False | True |
+| 0.4 | SAC | 262 | 9.171 | 234.7 | 3.35 | [8.917, 9.414] | 1.0000 | 1.0000 | False | 259.61 (1.0000) | False | True |
+| 0.4 | MPC | 56 | 10.212 | 240.0 | 3.40 | [10.054, 10.369] | 1.0000 | 1.0000 | False | 31.34 (1.0000) | False | True |
+
+'excess, % of LF' is the excess Δ^LF as a share of mean LF fuel, not total fuel: certified fuel is 3.35-3.88× LF fuel (excess 235-288% of LF) over the 8 confirmatory rows (`cert_fuel_over_lf`).
 
 - κ 1.2: **refuted** (Holm-significant: neither); classifier: certificate costly (SAC, MPC).
 - κ 1.0: **refuted** (Holm-significant: neither); classifier: certificate costly (MPC).
