@@ -3,3 +3,8 @@ remaining levels: 0 at 19:52:59
 remaining eval: 2 at 19:53:00
 start E_heldout_S09_k0.8_d3 19:53:00
 start E_heldout_S09_k1.2_d3 19:53:00
+done E_heldout_S09_k0.8_d3
+end E_heldout_S09_k0.8_d3 65s
+done E_heldout_S09_k1.2_d3
+end E_heldout_S09_k1.2_d3 101s
+heldout runner finished 19:54:41
