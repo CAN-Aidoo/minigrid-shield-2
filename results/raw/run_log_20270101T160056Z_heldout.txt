@@ -1,0 +1,5 @@
+D4 guard PASS, code sha256 cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b
+remaining levels: 0 at 16:00:58
+remaining eval: 12 at 16:00:59
+start E_heldout_S08_k1.0_d3 16:00:59
+start E_heldout_S08_k0.4_d6 16:00:59

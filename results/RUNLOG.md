@@ -775,3 +775,25 @@
 - 2027-01-01T15:06:35+00:00 phase eval: 1 cells to run
 - 2027-01-01T15:06:35+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
 - 2027-01-01T15:06:35+00:00 phase eval: 1 cells to run
+- 2027-01-01T15:18:24+00:00 E_heldout_S08_k0.4_d3: 1 arms written (84 total)
+- 2027-01-01T15:18:26+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T15:18:26+00:00 phase eval: 1 cells to run
+- 2027-01-01T15:20:27+00:00 E_heldout_S13_k1.2_d6: 12 arms written (12 total)
+- 2027-01-01T15:20:30+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T15:20:30+00:00 phase eval: 1 cells to run
+- 2027-01-01T15:22:34+00:00 E_heldout_S12_k1.0_d6: 42 arms written (85 total)
+- 2027-01-01T15:22:37+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T15:22:37+00:00 phase eval: 1 cells to run
+- 2027-01-01T15:27:53+00:00 E_heldout_S09_k0.4_d6: 12 arms written (12 total)
+- 2027-01-01T15:27:56+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T15:27:56+00:00 phase eval: 1 cells to run
+- 2027-01-01T15:31:48+00:00 E_heldout_S13_k0.4_d6: 12 arms written (12 total)
+- 2027-01-01T15:31:50+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T15:31:50+00:00 phase eval: 1 cells to run
+- 2027-01-01T15:44:16+00:00 E_heldout_S09_k1.0_d6: 12 arms written (12 total)
+- 2027-01-01T15:44:18+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T15:44:18+00:00 phase eval: 1 cells to run
+- 2027-01-01T16:01:00+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T16:01:00+00:00 scored invocation, stage heldout, code cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b, 1 cells
+- 2027-01-01T16:01:00+00:00 phase eval: 1 cells to run
+- 2027-01-01T16:01:00+00:00 phase eval: 1 cells to run
