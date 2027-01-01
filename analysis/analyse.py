@@ -1,9 +1,13 @@
-"""Pre-registered analysis, EVALUATION stage (PROTOCOL.md section 5, 5.0-5.8). Statistician, CANLABS Research OS.
+"""Pre-registered analysis, EVALUATION and HELD-OUT stages (PROTOCOL.md section 5, 5.0-5.8). Statistician, CANLABS Research OS.
 
-Reads only results/raw/ (scored evaluation-stage cells E_*, L_*, C_*, T_*) and quotes decision rules from PROTOCOL.md by line.
-Writes analysis/tables/*.csv + .tex, analysis/RESULTS.md, analysis/EXPLORATORY.md and paper/numbers.tex (through labnum).
-Deterministic: fixed bootstrap seed 20261224 (PROTOCOL 3 "Seeds"), sorted inputs, no wall-clock values in any output except the
-labnum header line of paper/numbers.tex. The held-out stage is not touched (no held-out file exists or is read).
+Reads results/raw/ (evaluation cells E_evaluation_*, L_evaluation_*; held-out cells E_heldout_*, L_heldout_*, run only when every
+held-out cell has DONE.json; design inputs C_*, T_*) and, for the censoring rule (a) sensitivity only, the per-slot `outage` field
+of heldout/sites_heldout_v3.pkl. Quotes decision rules from PROTOCOL.md by line. Both stages go through the same functions
+(run(stage)); the held-out stage uses phi_dev and alpha_d1 fixed on the evaluation stage (5.1) and its own LF mean for m.
+Writes analysis/tables/*.csv + .tex (*_eval*, *_heldout*, stage_comparison, censoring_a_heldout*, forced_steps_by_stage),
+analysis/RESULTS.md and analysis/EXPLORATORY.md (held-out section on top, evaluation section below, unchanged) and
+paper/numbers.tex (through labnum). Deterministic: fixed bootstrap seed 20261224 (PROTOCOL 3 "Seeds"), sorted inputs, no
+wall-clock values in any output except the labnum header line of paper/numbers.tex.
 
 Design constants copied from PROTOCOL.md (line numbers of the frozen file):
   tau_A = 1e-6 kWh (2.1, line 67); alpha 0.10 confirmatory on primary sites S06 S08 S12 S15, 0.05 secondary on the 8-site pool
@@ -45,6 +49,12 @@ RAW = os.path.join(ROOT, "results", "raw")
 TAB = os.path.join(ROOT, "analysis", "tables")
 STAGE = "evaluation"
 FROZEN_SHA = "694be8ffbbe1f2a2f812a44997b4cec5418e6278c86d18e04ba1d3ca890e2fae"
+HELDOUT_SHA = "cc2cca5d99ec7b6cb52f3106c414102b9ed18d9f420a722e6fa6eab30f4d104b"   # PROTOCOL Deviations 2026-12-31
+STAGE_SHA = {"evaluation": FROZEN_SHA, "heldout": HELDOUT_SHA}
+SUF = {"evaluation": "eval", "heldout": "heldout"}
+SUF_IN = {"evaluation": "evaluation", "heldout": "heldout"}
+HELDOUT_CACHE = os.path.join(ROOT, "heldout", "sites_heldout_v3.pkl")
+EXCLUDE_A_H = 1.0                          # censoring rule (a), PROTOCOL 5.6 line 415; experiments/data_prep.py:31
 
 PRIMARY = ["S06", "S08", "S12", "S15"]
 POOL_ADDED = ["S07", "S09", "S10", "S13"]
@@ -260,11 +270,12 @@ def build(ctx):
     kap_found = sorted({k for (_, k, _) in E})
     if kap_found != sorted(KAPPAS):
         raise RuntimeError(f"kappa cells found {kap_found} != {KAPPAS}")
-    if shas != {FROZEN_SHA}:
+    if shas != {STAGE_SHA[STAGE]}:
         ctx.anomalies.append(f"code_sha256 in manifests {sorted(map(str, shas))} differs from the frozen hash")
     # usable evaluation site-days per site: the ACI alpha 0.10 levels (policy-free, every usable day)
     ctx.days = {s: sorted(str(k) for k in LV[(s, 0.10)]["aci"].keys()) for s in POOL}
-    ctx.mpc_days = {s: ctx.days[s][:14] for s in PRIMARY}
+    # MPC: first 14 evaluation days per primary site; every held-out day (PROTOCOL 8; G2 packet D3)
+    ctx.mpc_days = {s: (ctx.days[s][:14] if STAGE == "evaluation" else list(ctx.days[s])) for s in PRIMARY}
     # integrity: every arm on every expected day; field sanity
     for (s, k, d), arms in E.items():
         for arm, recs in arms.items():
@@ -296,7 +307,7 @@ def build(ctx):
                     need += [f"SAC{x}|{t}" for x in SEEDS5 for t in
                              ("cert_const_0.10", "cert_const_0.05", "cert_split_0.10", "cert_split_0.05",
                               f"roll_W{3*d}_0.10", f"roll_W{3*d}_0.05", f"roll_W{d+1}_0.05", "ffref")]
-                    need += ["MPC|none", "MPC|cert_aci_0.10"] if d == 3 else ["never_on|cert_aci_0.10", "random|cert_aci_0.10"]
+                    need += (["MPC|none"] if STAGE == "evaluation" else []) + ["MPC|cert_aci_0.10"] if d == 3 else ["never_on|cert_aci_0.10", "random|cert_aci_0.10"]
                 miss = [a for a in need if a not in arms]
                 if miss:
                     ctx.anomalies.append(f"{s} k{k} d{d}: missing arms {miss}")
@@ -319,6 +330,11 @@ def make_boot(ctx):
     bt.idx = {}
     for setname, sites, dd in (("all", POOL, ctx.days), ("mpc", PRIMARY, ctx.mpc_days)):
         for s in sites:
+            if setname == "mpc" and list(dd[s]) == list(ctx.days[s]):
+                # held-out: MPC runs on every usable day, so it shares the all-days indices ("the same day indices for
+                # every arm in a resample", 5.2; reading R-g); no extra draws
+                bt.idx[(setname, s)] = bt.idx[("all", s)]
+                continue
             m = len(dd[s])
             nb = -(-m // BLOCK)
             st = rng.integers(0, m, size=(B, nb))
@@ -497,10 +513,18 @@ def clause2(ctx):
             pa["r5_days"] += int(r["mode"] == "R5")
             if r["covered"] and r["A"] > TAU_A:
                 pa["covered_as_days"] += 1
-                cases.append(OrderedDict(stage=STAGE, site=s, day=ds, kappa=k, d=d, arm=arm, A_kWh=r["A"], S=r["S"],
-                                         q_used=r["q_used"], mode=r["mode"],
-                                         step="not recorded in results (records hold day totals only)"))
+                if STAGE == "evaluation":
+                    cases.append(OrderedDict(stage=STAGE, site=s, day=ds, kappa=k, d=d, arm=arm, A_kWh=r["A"], S=r["S"],
+                                             q_used=r["q_used"], mode=r["mode"],
+                                             step="not recorded in results (records hold day totals only)"))
+                else:   # D2 option A: record-only trace fields (PROTOCOL Deviations 2026-12-31)
+                    tp = r.get("trace_path")
+                    cases.append(OrderedDict(stage=STAGE, site=s, day=ds, kappa=k, d=d, arm=arm, A_kWh=r["A"], S=r["S"],
+                                             q_used=r["q_used"], mode=r["mode"], trace_steps=r.get("trace_steps"),
+                                             trace_path=tp, trace_exists=bool(tp) and os.path.exists(
+                                                 tp if os.path.isabs(tp) else os.path.join(ROOT, tp))))
     ctx.clause2_count = len(cases)
+    ctx.clause2_cases = cases
     return cases, [per_arm[k] for k in sorted(per_arm)]
 
 
@@ -545,7 +569,8 @@ def aci_tables(ctx):
         for s in POOL:
             lv = ctx.LV[(s, a)]["aci"]
             keys = sorted(lv.keys())
-            a1 = ctx.LJ[(s, a)]["alpha_first_day"]
+            # evaluation: alpha_1 = alpha on the first evaluation day; held-out: the recorded alpha_d1 (tables/aci_eval.csv)
+            a1 = ctx.LJ[(s, a)]["alpha_first_day"] if STAGE == "evaluation" else ctx.alpha_d1[(s, a)]
             al = a1
             ok_modes = True
             for x in keys:
@@ -568,6 +593,16 @@ def aci_tables(ctx):
                               prop41_bound_abs=(max(a1, 1 - a1) + g) / (n * g),
                               identity_sum_err=ident, identity_ok=abs(ident - err) < 1e-9, modes_consistent=ok_modes,
                               alpha_d1_heldout=al)
+            if STAGE != "evaluation":
+                ev = ctx.eval_aci[(s, a)]
+                T, eT = ev["n"] + n, ev["err_days"] + err
+                row.pop("alpha_d1_heldout")
+                row.pop("prop41_bound_abs")
+                row.update(alpha_d1_recorded=a1, alpha_after_block=al,
+                           block_bound_holds=err / n <= a + (a1 + g) / (n * g) + 1e-12,
+                           alldays_T=T, alldays_err_days=eT, alldays_err_rate=eT / T,
+                           prop41_alldays_bound_abs=(max(ev["alpha_first_eval_day"], 1 - ev["alpha_first_eval_day"]) + g) / (T * g),
+                           prop41_alldays_holds=abs(eT / T - a) <= (max(ev["alpha_first_eval_day"], 1 - ev["alpha_first_eval_day"]) + g) / (T * g) + 1e-12)
             rows.append(row)
             ctx.aci[(s, a)] = row
             md = OrderedDict(stage=STAGE, site=s, alpha=a)
@@ -611,6 +646,8 @@ def q2(ctx, bt):
         lf_all = lf_mean(ctx, k, PRIMARY, D_LEVELS, ctx.days)
         lf_mpc = lf_mean(ctx, k, PRIMARY, [3], ctx.mpc_days)
         for cls, shield in (("SAC", "cert_aci_0.10"), ("MPC", "cert_aci_0.10"), ("SAC", "none"), ("MPC", "none")):
+            if cls == "MPC" and (PRIMARY[0], k, 3, f"MPC|{shield}") not in ctx.rec:
+                continue        # "MPC unshielded exists on the evaluation stage only" (5.3, PROTOCOL.md:394)
             for field in ("fuel_adj", "fuel_raw"):
                 if cls == "SAC":
                     X = {}
@@ -674,9 +711,12 @@ def classifier(ctx):
         c = {}
         for cls in ("SAC", "MPC"):
             for sh in ("none", "cert_aci_0.10"):
-                c[(cls, sh)] = ctx.q2[(k, cls, sh, "fuel_adj")]
+                if (k, cls, sh, "fuel_adj") in ctx.q2:
+                    c[(cls, sh)] = ctx.q2[(k, cls, sh, "fuel_adj")]
         costly = []
         for cls in ("SAC", "MPC"):
+            if (cls, "none") not in c:
+                continue
             un, ce = c[(cls, "none")][0], c[(cls, "cert_aci_0.10")][0]
             if un["ci95_hi"] < 0 and ce["ci95_lo"] > 0:
                 costly.append(cls)
@@ -685,9 +725,19 @@ def classifier(ctx):
         if poor:
             lab = (lab + "; " if lab else "") + "policy poor"
         lab = lab or "unclassified"
+        if ("MPC", "none") not in c:
+            lab += " (MPC 'certificate costly' not computable: no unshielded MPC arm at this stage)"
         row = OrderedDict(stage=STAGE, kappa=k, classifier=lab,
-                          mpc_flag_5_6=ctx.mpc_flag_k[(k, "MPC|none")] or ctx.mpc_flag_k[(k, "MPC|cert_aci_0.10")])
+                          mpc_flag_5_6=ctx.mpc_flag_k.get((k, "MPC|none"), False) or ctx.mpc_flag_k[(k, "MPC|cert_aci_0.10")])
         for cls in ("SAC", "MPC"):
+            if (cls, "none") not in c:
+                ce = c[(cls, "cert_aci_0.10")]
+                for f_ in ("unsh_delta", "unsh_ci_lo", "unsh_ci_hi"):
+                    row[f"{cls}_{f_}"] = None
+                row[f"{cls}_cert_delta"] = ce[0]["mean_delta_L_per_day"]
+                row[f"{cls}_cert_ci_lo"] = ce[0]["ci95_lo"]; row[f"{cls}_cert_ci_hi"] = ce[0]["ci95_hi"]
+                row[f"{cls}_S_unsh_lb95"] = None; row[f"{cls}_G"] = None; row[f"{cls}_G_defined"] = None
+                continue
             un, ce = c[(cls, "none")], c[(cls, "cert_aci_0.10")]
             row[f"{cls}_unsh_delta"] = un[0]["mean_delta_L_per_day"]
             row[f"{cls}_unsh_ci_lo"] = un[0]["ci95_lo"]; row[f"{cls}_unsh_ci_hi"] = un[0]["ci95_hi"]
@@ -824,6 +874,8 @@ def mpc_table(ctx):
     rows = []
     for k in KAPPAS:
         for arm in ("MPC|none", "MPC|cert_aci_0.10"):
+            if (PRIMARY[0], k, 3, arm) not in ctx.MAN:
+                continue
             T = dict(solves=0, lim=0, noinc=0)
             for s in PRIMARY:
                 m = ctx.MAN[(s, k, 3, arm)]["mpc"]
@@ -976,11 +1028,41 @@ def q4_tables(ctx, bt):
 
 
 # ======================================================================================================== reports
-def run():
-    ctx = build(Ctx())
+def set_stage(stage):
+    global STAGE
+    STAGE = stage
+
+
+def nm(name):
+    """Table name for the current stage: '<base>_eval...' -> '<base>_heldout...' on the held-out stage."""
+    return name if STAGE == "evaluation" else name.replace("_eval", "_" + SUF[STAGE], 1)
+
+
+def cap(text):
+    if STAGE == "evaluation":
+        return text
+    return (text.replace("(evaluation stage)", "(held-out stage)").replace("Evaluation stage", "Held-out stage")
+            .replace("evaluation stage", "held-out stage"))
+
+
+def run(stage="evaluation", ctx_e=None):
+    set_stage(stage)
+    ctx = Ctx()
+    if stage != "evaluation":
+        # fixed before G2 on the evaluation stage: phi_dev (5.1 "computed before G2"), alpha_d1 (aci_eval.csv), n per ACI site
+        ctx.phi = ctx_e.phi
+        ctx.alpha_d1 = {(s, a): ctx_e.aci[(s, a)]["alpha_d1_heldout"] for s in POOL for a in ALPHAS}
+        ctx.eval_aci = ctx_e.aci
+    ctx = build(ctx)
     bt = make_boot(ctx)
     mpc_rows = mpc_table(ctx)
-    phi_rows = phi_dev(ctx)
+    if stage == "evaluation":
+        phi_rows = phi_dev(ctx)
+    else:
+        phi_rows = [OrderedDict(stage=STAGE, alpha=r["alpha"], sites=r["sites"], phi_used=r["phi_used"],
+                                phi_dev_calendar_adjacent_evaluation=r["phi_dev_calendar_adjacent"],
+                                source="fixed before G2 on the evaluation stage (tables/phi_dev_eval.csv); not re-estimated "
+                                       "on held-out data (5.1)", role=r["role"]) for r in ctx_e.tables["phi"]]
     q1_rows, q1_site_rows = q1(ctx)
     c2_cases, c2_arms = clause2(ctx)
     pr_rows = per_run(ctx)
@@ -988,12 +1070,16 @@ def run():
     q2_rows = q2(ctx, bt)
     cl_rows = classifier(ctx)
     q3_rows, q3_sec, q3_mc, q3_rates = q3(ctx, bt)
-    tr_rows, ins_rows = training_table(ctx)
-    ct_rows = ctune_table(ctx)
+    if stage == "evaluation":
+        tr_rows, ins_rows = training_table(ctx)
+        ct_rows = ctune_table(ctx)
+    else:
+        tr_rows = ins_rows = ct_rows = None     # design inputs shared by both stages: tables/*_eval.csv
     nk_rows = nekoei_table(ctx)
     q4_bt, q4_month, q4_misc, q4_sites = q4_tables(ctx, bt)
 
-    W = write_table
+    def W(name, rows, cols, caption):
+        write_table(nm(name), rows, cols, cap(caption))
     W("phi_dev_eval", phi_rows, list(phi_rows[0].keys()),
       "Evaluation stage: pooled within-site lag-1 autocorrelation of the ACI err series (phi_dev) and the phi used in DEFF")
     cols = list(q1_rows[0].keys()) + ["loso_flip"]
@@ -1025,10 +1111,13 @@ def run():
     W("q3_eval_mcnemar", q3_mc, list(q3_mc[0].keys()), "Q3 (evaluation stage): exact one-sided McNemar per seed")
     W("q3_eval_rates", q3_rates, list(q3_rates[0].keys()), "Q3 secondary: certificate and rollout union rates against alpha")
     W("mpc_eval", mpc_rows, list(mpc_rows[0].keys()), "CE-MPC time-limit and no-incumbent counts per cell, >5% flag")
-    W("training_eval", tr_rows, list(OrderedDict.fromkeys(k for r in tr_rows for k in r)),
-      "SAC training failures (5.6)")
-    W("training_cells_eval", ins_rows, list(ins_rows[0].keys()), "Valid SAC policies per (kappa, d) cell; insufficient if < 8")
-    W("ctune_eval", ct_rows, list(ct_rows[0].keys()), "Rollout coefficient c selected per (kappa, d, W, alpha) (design input)")
+    if stage == "evaluation":
+        W("training_eval", tr_rows, list(OrderedDict.fromkeys(k for r in tr_rows for k in r)),
+          "SAC training failures (5.6)")
+        W("training_cells_eval", ins_rows, list(ins_rows[0].keys()),
+          "Valid SAC policies per (kappa, d) cell; insufficient if < 8")
+        W("ctune_eval", ct_rows, list(ct_rows[0].keys()),
+          "Rollout coefficient c selected per (kappa, d, W, alpha) (design input)")
     W("nekoei_eval", nk_rows, list(nk_rows[0].keys()), "SECONDARY: Nekoei short-window recoverability per arm type")
     W("q4_eval_bounds", q4_bt, list(q4_bt[0].keys()), "SECONDARY Q4: bound types (err, coverage, fuel vs LF)")
     W("q4_eval_err_month", q4_month, list(q4_month[0].keys()), "SECONDARY Q4: policy-free err rate by month and bound type")
@@ -1038,15 +1127,19 @@ def run():
     ctx.tables = dict(q1=q1_rows, q1s=q1_site_rows, q2=q2_rows, cl=cl_rows, q3=q3_rows, q3s=q3_sec, q3mc=q3_mc,
                       aci=aci_rows, modes=mode_rows, mpc=mpc_rows, phi=phi_rows, ins=ins_rows, q3r=q3_rates, ct=ct_rows,
                       c2arms=c2_arms, q4bt=q4_bt, q4m=q4_month, q4s=q4_sites, nk=nk_rows)
-    numbers(ctx)
-    results_md(ctx)
-    exploratory_md(ctx)
+    if stage == "evaluation":
+        ctx.results_lines = results_md(ctx)
+        ctx.exploratory_lines = exploratory_md(ctx)
+    ctx.bt = bt
     return ctx
 
 
-def numbers(ctx):
-    N = Numbers(script=os.path.join(ROOT, "analysis", "analyse.py"),
-                inputs=[f"results/raw/E_{STAGE}_*", f"results/raw/L_{STAGE}_*", "results/raw/C_*", "results/raw/T_*"])
+def numbers(ctx, ctx_h=None, extra=None):
+    inputs = [f"results/raw/E_{SUF_IN['evaluation']}_*", f"results/raw/L_{SUF_IN['evaluation']}_*", "results/raw/C_*",
+              "results/raw/T_*"]
+    if ctx_h is not None:
+        inputs += ["results/raw/E_heldout_*", "results/raw/L_heldout_*", "heldout/sites_heldout_v3.pkl (outage field only)"]
+    N = Numbers(script=os.path.join(ROOT, "analysis", "analyse.py"), inputs=inputs)
     N.add("evalKappaLow", 0.4, fmt="{:.1f}", note="kappa_low (C3 rule; E/C cell names)")
     N.add("qOneEvalNPrimary", sum(len(ctx.days[s]) for s in PRIMARY), note="usable evaluation site-days, primary sites")
     N.add("qOneEvalNPool", sum(len(ctx.days[s]) for s in POOL), note="usable evaluation site-days, 8-site pool")
@@ -1097,6 +1190,8 @@ def numbers(ctx):
         N.add(base + "UBDeltaF", r["ub_Fcert_minus_Froll"], fmt="{:.3f}", note="UB(F_cert - F_roll) at 1-0.05/4")
         N.add(base + "Margin", r["margin_M"], fmt="{:.3f}", note="m = 5% of mean LF fuel, L/site-day")
         N.add(base + "Dec", r["decision"], note="Q3 decision")
+    if ctx_h is not None:
+        numbers_heldout(N, ctx_h, extra)
     N.write()
 
 
@@ -1301,8 +1396,7 @@ def results_md(ctx):
     L.append("```")
     L.append("- Where a reading could change a decision, both are computed (columns `dec_deff_exact`, `dec_deff_mmax`, "
              "`dec_phi_sequence`, `reading_changes_decision` in `q1_eval.csv`; `decision_union_count_reading` in `q3_eval.csv`).")
-    with open(os.path.join(ROOT, "analysis", "RESULTS.md"), "w") as f:
-        f.write("\n".join(L) + "\n")
+    return L
 
 
 def exploratory_md(ctx):
@@ -1339,16 +1433,570 @@ def exploratory_md(ctx):
     L.append("## SECONDARY: Nekoei short-window recoverability")
     L.append("Per arm type, W = d + 1 and 3d, in `tables/nekoei_eval.csv` (shows the property mismatch between the two safety "
              "metrics).")
-    with open(os.path.join(ROOT, "analysis", "EXPLORATORY.md"), "w") as f:
-        f.write("\n".join(L) + "\n")
+    return L
+
+
+# ======================================================================================================== held-out stage extras
+def censoring_a(ctx_h, ctx_e):
+    """5.6 sensitivity, held-out Q1 and Q2 only: censoring rule (a) drops a day with > 1 h of outage. Computed from the
+    held-out cache's per-slot `outage` field (no re-simulation) as the rule-(a) day subset of the rule-(b) runs. Primary
+    reading (R-h): an operating day is dropped if either calendar day it overlaps has > 1 h of outage (C5 applied to rule (a),
+    as data_prep.py:130 counts outage hours per calendar day); alternative: > 1 h of outage inside [ds, de)."""
+    import pandas as pd
+    H = pickle.load(open(HELDOUT_CACHE, "rb"))["sites"]
+    keep, keep_alt, site_rows = {}, {}, []
+    for s in POOL:
+        g = H[s]
+        ts = pd.date_range(g["t0"], periods=len(g["outage"]), freq="5min")
+        out = pd.Series(np.asarray(g["outage"], bool), index=ts)
+        cal_h = out.groupby(out.index.normalize()).sum() / 12.0
+        k1, k2 = [], []
+        for ds in ctx_h.days[s]:
+            t = pd.Timestamp(ds); D = t.normalize()
+            h1 = float(cal_h.get(D, 0.0)); h2 = float(cal_h.get(D + pd.Timedelta("1D"), 0.0))
+            hop = float(out[t:t + pd.Timedelta("1D") - pd.Timedelta("5min")].sum()) / 12.0
+            if h1 <= EXCLUDE_A_H and h2 <= EXCLUDE_A_H:
+                k1.append(ds)
+            if hop <= EXCLUDE_A_H:
+                k2.append(ds)
+        keep[s], keep_alt[s] = k1, k2
+        site_rows.append(OrderedDict(stage=STAGE, site=s, usable_rule_b=len(ctx_h.days[s]), kept_rule_a=len(k1),
+                                     dropped_rule_a=len(ctx_h.days[s]) - len(k1), kept_rule_a_alt_opday=len(k2)))
+    res = {}
+    for label, kp in (("rule (a), calendar days (C5 reading)", keep), ("rule (a), within operating day (alt.)", keep_alt)):
+        c = Ctx()
+        for a_ in ("E", "MAN", "shas", "LV", "LJ", "rec", "phi", "mpc_flag_k", "anomalies"):
+            setattr(c, a_, getattr(ctx_h, a_))
+        c.days = {s: kp[s] for s in POOL}
+        c.mpc_days = {s: kp[s] for s in PRIMARY}
+        bt = make_boot(c)
+        q1r, _ = q1(c)
+        q2(c, bt)
+        res[label] = c
+    rows = []
+    for label, c in res.items():
+        for k in KAPPAS:
+            for cls in ("SAC", "MPC"):
+                r = c.q1[("confirmatory", k, cls, "aci", 0.10)]
+                base = ctx_h.q1[("confirmatory", k, cls, "aci", 0.10)]
+                rows.append(OrderedDict(stage=STAGE, label="SENSITIVITY (5.6)", reading=label, question="Q1", kappa=k,
+                                        cls=cls, k=r["k"], n=r["n"], deff=r["deff"], eff_cp_upper=r["eff_cp_upper"],
+                                        eff_cp_lower=r["eff_cp_lower"], decision=r["decision"],
+                                        rule_b_decision=base["decision"], changes=r["decision"] != base["decision"]))
+        for k in KAPPAS:
+            for cls in ("SAC", "MPC"):
+                r = c.q2[(k, cls, "cert_aci_0.10", "fuel_adj")][0]
+                base = ctx_h.q2[(k, cls, "cert_aci_0.10", "fuel_adj")][0]
+                rows.append(OrderedDict(stage=STAGE, label="SENSITIVITY (5.6)", reading=label, question="Q2", kappa=k,
+                                        cls=cls, n=r["n_site_days"], mean_delta_L_per_day=r["mean_delta_L_per_day"],
+                                        pct_of_lf=r["pct_of_lf"], ci95_lo=r["ci95_lo"], ci95_hi=r["ci95_hi"],
+                                        holm_p=r["holm_p"], holm_sig=r["holm_sig"], decision=c.q2dec[k][0],
+                                        rule_b_decision=ctx_h.q2dec[k][0], changes=c.q2dec[k][0] != ctx_h.q2dec[k][0]))
+    return rows, site_rows, res
+
+
+def forced_steps(ctx_e, ctx_h):
+    """Charter G2 finding M4 (EXPLORATORY; PROTOCOL 2.1 lists forced steps as an intervention outcome, 5.5 reports
+    interventions descriptively, but this distribution is not pre-registered): `forced` steps per certified run-day."""
+    rows = []
+    for ctx in (ctx_e, ctx_h):
+        groups = OrderedDict()
+        for (s, k, d, arm), R in ctx.rec.items():
+            cls, seed, tag = arm_meta(arm)
+            if not tag.startswith("cert"):
+                continue
+            vals = [r["forced"] for r in R.values()]
+            if tag == "cert_aci_0.10" and s in PRIMARY and cls in ("SAC", "MPC"):
+                groups.setdefault((k, f"{cls}|cert_aci_0.10", "primary"), []).extend(vals)
+                if cls == "SAC":
+                    groups.setdefault((k, "SAC|cert_aci_0.10", s), []).extend(vals)
+            groups.setdefault((k, "all certified arms", "8 sites"), []).extend(vals)
+        for (k, arm, where), v in sorted(groups.items(), key=lambda x: (-x[0][0], x[0][1], x[0][2])):
+            v = np.asarray(v, int)
+            vals_, cnt = np.unique(v, return_counts=True)
+            mode = int(vals_[np.argmax(cnt)])
+            rows.append(OrderedDict(label="EXPLORATORY", stage=ctx.stage, kappa=k, arms=arm, sites=where, run_days=len(v),
+                                    mean=float(v.mean()), sd=float(v.std(ddof=1)) if len(v) > 1 else float("nan"),
+                                    p10=float(np.quantile(v, 0.10)), p25=float(np.quantile(v, 0.25)),
+                                    median=float(np.median(v)), p75=float(np.quantile(v, 0.75)),
+                                    p90=float(np.quantile(v, 0.90)), min=int(v.min()), max=int(v.max()),
+                                    share_steps_forced=float(v.sum() / (288 * len(v))), modal_value=mode,
+                                    modal_count=int(cnt.max())))
+    return rows
+
+
+def q_status(ctx):
+    conf = [ctx.q1[("confirmatory", k, c, "aci", 0.10)] for k in KAPPAS for c in ("SAC", "MPC")]
+    nd = {d: sum(r["decision"] == d for r in conf) for d in ("supported", "inconclusive", "refuted")}
+    q1o = ("refuted" if nd["refuted"] or ctx.clause2_count else
+           "supported" if nd["supported"] == len(conf) else "not supported (at least one cell inconclusive)")
+    q2o = "supported" if all(ctx.q2dec[k][0] == "supported" for k in KAPPAS) else "refuted"
+    cl = OrderedDict()
+    cl[1] = [f"κ {r['kappa']} {r['cls']}" for r in conf if r["decision"] == "refuted"]
+    cl[2] = ctx.clause2_count
+    cl[3] = [str(k) for k in KAPPAS if ctx.q2dec[k][0] == "refuted"]
+    cl[4] = [str(k) for k in KAPPAS if k < 1 and ctx.q3[k]["decision"] == "refuted"]
+    cl[5] = [str(k) for k in KAPPAS if k >= 1 and "refuted" in ctx.q3[k]["decision"]]
+    return q1o, q2o, cl, nd
+
+
+def stage_compare(ctx_e, ctx_h):
+    rows = []
+    for k in KAPPAS:
+        for cls in ("SAC", "MPC"):
+            e = ctx_e.q1[("confirmatory", k, cls, "aci", 0.10)]; h = ctx_h.q1[("confirmatory", k, cls, "aci", 0.10)]
+            rows.append(OrderedDict(question="Q1", kappa=k, cell=cls, evaluation=e["decision"], heldout=h["decision"],
+                                    eval_k_n=f"{e['k']}/{e['n']}", heldout_k_n=f"{h['k']}/{h['n']}"))
+    for k in KAPPAS:
+        sig_e, sig_h = ctx_e.q2dec[k][1], ctx_h.q2dec[k][1]
+        rows.append(OrderedDict(question="Q2", kappa=k, cell="SAC or MPC below LF", evaluation=ctx_e.q2dec[k][0],
+                                heldout=ctx_h.q2dec[k][0], eval_k_n="Holm-sig: " + (", ".join(sig_e) or "neither"),
+                                heldout_k_n="Holm-sig: " + (", ".join(sig_h) or "neither")))
+    for k in KAPPAS:
+        rows.append(OrderedDict(question="Q3", kappa=k, cell="SAC cert vs roll W=d+1", evaluation=ctx_e.q3[k]["decision"],
+                                heldout=ctx_h.q3[k]["decision"],
+                                eval_k_n=f"AS run-days {ctx_e.q3[k]['cert_as_rundays']} vs {ctx_e.q3[k]['roll_as_rundays']}",
+                                heldout_k_n=f"AS run-days {ctx_h.q3[k]['cert_as_rundays']} vs {ctx_h.q3[k]['roll_as_rundays']}"))
+    qe, qh = q_status(ctx_e), q_status(ctx_h)
+    rows.append(OrderedDict(question="Q1 overall", kappa="all", cell="", evaluation=qe[0], heldout=qh[0]))
+    rows.append(OrderedDict(question="Q1 clause 2 count", kappa="all", cell="every certified arm",
+                            evaluation=str(ctx_e.clause2_count), heldout=str(ctx_h.clause2_count)))
+    rows.append(OrderedDict(question="Q2 overall", kappa="all", cell="", evaluation=qe[1], heldout=qh[1]))
+    for r in rows:
+        r["agree"] = r["evaluation"] == r["heldout"]
+    return rows
+
+
+def numbers_heldout(N, ctx, extra):
+    N.add("heldKappaLow", 0.4, fmt="{:.1f}", note="kappa_low on the held-out stage (same frozen value)")
+    N.add("qOneHeldNPrimary", sum(len(ctx.days[s]) for s in PRIMARY), note="usable held-out site-days, primary sites")
+    N.add("qOneHeldNPool", sum(len(ctx.days[s]) for s in POOL), note="usable held-out site-days, 8-site pool")
+    N.add("qOneHeldNMPC", sum(len(ctx.mpc_days[s]) for s in PRIMARY), note="MPC held-out site-days (every day)")
+    for r in ctx.tables["q1"]:
+        if r["role"] == "confirmatory":
+            base = f"qOneHeld{KNAME[r['kappa']]}{r['cls']}"
+        elif r["role"].startswith("secondary (alpha 0.05, 8-site"):
+            base = f"qOneHeldPool{KNAME[r['kappa']]}{r['cls']}"
+        else:
+            continue
+        N.add(base + "k", r["k"], note=f"held-out {r['role']} k")
+        N.add(base + "n", r["n"], note=f"held-out {r['role']} n")
+        N.add(base + "Deff", r["deff"], fmt="{:.3f}", note="held-out DEFF (phi fixed before G2)")
+        N.add(base + "EffUB", r["eff_cp_upper"], fmt="{:.3f}", note="held-out effective-n one-sided 95% CP upper")
+        N.add(base + "EffLB", r["eff_cp_lower"], fmt="{:.3f}", note="held-out effective-n one-sided 95% CP lower")
+        N.add(base + "RawUB", r["raw_cp_upper"], fmt="{:.3f}", note="held-out raw one-sided 95% CP upper")
+        N.add(base + "Dec", r["decision"], note="held-out decision (option B)")
+    N.add("qOneHeldCoveredShortfalls", ctx.clause2_count, note="held-out clause 2 count, every certified arm")
+    for a, nm_ in ((0.10, "AlphaTen"), (0.05, "AlphaFive")):
+        r = ctx.aci[("primary", a)]
+        N.add(f"heldAciErrRate{nm_}", r["aci_err_rate"], fmt="{:.3f}", note="held-out ACI err rate, primary pooled")
+        N.add(f"heldMissRate{nm_}", r["issued_bound_miss_rate"], fmt="{:.3f}", note="held-out issued-bound miss rate")
+    for r in ctx.tables["q2"]:
+        if r.get("role", "").startswith("confirmatory"):
+            base = f"qTwoHeld{KNAME[r['kappa']]}{r['cls']}"
+            N.add(base + "Delta", r["mean_delta_L_per_day"], fmt="{:.3f}", note="held-out mean Delta^LF L/site-day")
+            N.add(base + "Pct", r["pct_of_lf"], fmt="{:.1f}", note="held-out % of mean LF fuel")
+            N.add(base + "Lo", r["ci95_lo"], fmt="{:.3f}", note="held-out 95% bootstrap lower")
+            N.add(base + "Hi", r["ci95_hi"], fmt="{:.3f}", note="held-out 95% bootstrap upper")
+            N.add(base + "PHolm", r["holm_p"], fmt="{:.4f}", note="held-out Holm-adjusted p (8 tests)")
+    for k in KAPPAS:
+        N.add(f"qTwoHeld{KNAME[k]}Dec", ctx.q2dec[k][0], note="held-out Q2 kappa-cell decision")
+    for k in KAPPAS:
+        r = ctx.q3[k]
+        base = f"qThreeHeld{KNAME[k]}"
+        N.add(base + "DeltaR", r["delta_r"], fmt="{:.4f}", note="held-out Delta_r")
+        N.add(base + "LBDeltaR", r["lb_delta_r"], fmt="{:.4f}", note="held-out one-sided LB at 1-0.05/4")
+        N.add(base + "DeltaF", r["delta_F_cert_minus_roll"], fmt="{:.3f}", note="held-out Delta_F = F_cert - F_roll")
+        N.add(base + "UBDeltaF", r["ub_Fcert_minus_Froll"], fmt="{:.3f}", note="held-out UB(F_cert - F_roll) at 1-0.05/4")
+        N.add(base + "Margin", r["margin_M"], fmt="{:.3f}", note="held-out m = 5% of mean LF fuel, L/site-day")
+        N.add(base + "Dec", r["decision"], note="held-out Q3 decision")
+    N.add("heldVerdict", extra["verdict"], note="verdict on the approved question (pre-registered rules only)")
+    for r in extra["forced"]:
+        if r["arms"] == "SAC|cert_aci_0.10" and r["sites"] == "primary":
+            st = "Eval" if r["stage"] == "evaluation" else "Held"
+            N.add(f"forcedShare{st}{KNAME[r['kappa']]}SAC", 100 * r["share_steps_forced"], fmt="{:.1f}",
+                  note="EXPLORATORY: % of steps forced, SAC cert ACI 0.10, primary sites (charter M4)")
+            N.add(f"forcedMedian{st}{KNAME[r['kappa']]}SAC", r["median"], fmt="{:.0f}",
+                  note="EXPLORATORY: median forced steps per run-day of 288, SAC cert ACI 0.10, primary (charter M4)")
+
+
+def verdict(ctx):
+    """Pre-registered reading of the approved question (.lab/QUESTION.md; PROTOCOL 2.3): REFUTED if any clause is met;
+    SUPPORTED if no clause is met and Q1 (every cell supported, clause-2 count 0), Q2 (every kappa) and Q3 at kappa < 1
+    (certificate beats rollout) are all supported; otherwise INCONCLUSIVE."""
+    q1o, q2o, cl, nd = q_status(ctx)
+    met = []
+    if cl[1]:
+        met.append("clause 1 (" + ", ".join(cl[1]) + ")")
+    if cl[2]:
+        met.append(f"clause 2 ({cl[2]} covered-day shortfalls)")
+    if cl[3]:
+        met.append("clause 3 (κ " + ", ".join(cl[3]) + ")")
+    if cl[4]:
+        met.append("clause 4 (κ " + ", ".join(cl[4]) + ")")
+    if cl[5]:
+        met.append("'only where' clause (κ " + ", ".join(cl[5]) + ")")
+    q3sup = all(ctx.q3[k]["decision"] == "supported" for k in KAPPAS if k < 1)
+    if met:
+        return "REFUTED", met
+    if q1o == "supported" and q2o == "supported" and q3sup:
+        return "SUPPORTED", []
+    return "INCONCLUSIVE", []
+
+
+def results_md_heldout(ctx, ctx_e, cens, cens_sites, comp, forced):
+    L = []
+    P = protocol_lines
+    q1o, q2o, cl, nd = q_status(ctx)
+    vd, met = verdict(ctx)
+    n_p = sum(len(ctx.days[s]) for s in PRIMARY); n_8 = sum(len(ctx.days[s]) for s in POOL)
+    L.append("# RESULTS: HELD-OUT stage (CONFIRMATORY; PROTOCOL 5.7)")
+    L.append("")
+    L.append(f"Generated by `analysis/analyse.py` from `results/raw/` (held-out cells E_heldout_* and L_heldout_*; code "
+             f"sha256 {HELDOUT_SHA[:12]}..., PROTOCOL Deviations 2026-12-31). Held-out operating days start at 2024-09-01 "
+             "12:00. Every rule of PROTOCOL 5.1-5.6 is applied unchanged, once, with the same code paths as the evaluation "
+             "stage below: φ fixed before G2 (not re-estimated), the same bootstrap seed and specification, the same Holm and "
+             "Bonferroni families, and m = 5% of the held-out mean LF fuel of the same κ cell. **This stage decides the "
+             "approved question.** Every number is MEASURED by the script (tables `analysis/tables/*_heldout*.csv`, macros "
+             "`*Held*` in `paper/numbers.tex`).")
+    L.append("")
+    L.append("## Verdict on the approved question")
+    L.append("Approved question (verbatim, `.lab/QUESTION.md`, \"Approved question (G0, 2026-12-24)\"):")
+    L.append("")
+    with open(os.path.join(ROOT, ".lab", "QUESTION.md")) as f:
+        qtxt = f.read()
+    aq = qtxt.split("## Approved question", 1)[1].split("\n", 1)[1].strip()
+    L.append("> " + aq)
+    L.append("")
+    L.append(f"**Verdict: {vd}**" + (" — clauses met: " + "; ".join(met) + "." if met else "."))
+    L.append("")
+    L.append("Status of every refutation clause (clause text verbatim from `.lab/QUESTION.md`; operational tests of "
+             "PROTOCOL 2.3, lines 118-124):")
+    L.append("")
+    frag = ['"the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α"',
+            '"if any held-out day whose realised errors stay inside the issued bounds shows an avoidable shortfall"',
+            '"if neither certified inner policy\'s held-out fuel is below load-following\'s"',
+            '"if at κ < 1 the rollout shield reaches the certificate\'s avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1"',
+            '"the \'only where\' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more fuel beyond the same margin"']
+    for f_ in frag:
+        if f_.strip('"') not in aq:
+            raise RuntimeError(f"clause fragment not verbatim in QUESTION.md: {f_}")
+    L.append("| # | clause (verbatim) | held-out status |")
+    L.append("|---|---|---|")
+    L.append(f"| 1 | {frag[0]} | {'**MET** at ' + ', '.join(cl[1]) if cl[1] else 'not met in any of the 8 confirmatory cells'} |")
+    L.append(f"| 2 | {frag[1]} | {'**MET** (' + str(cl[2]) + ' cases)' if cl[2] else 'not met (explicit zero: 0 cases)'} |")
+    L.append(f"| 3 | {frag[2]} | {'**MET** at κ ' + ', '.join(cl[3]) if cl[3] else 'not met at any κ'} |")
+    L.append(f"| 4 | {frag[3]} | {'**MET** at κ ' + ', '.join(cl[4]) if cl[4] else 'not met at κ 0.8 or κ_low'} |")
+    L.append(f"| 5 | {frag[4]} | {'**MET** at κ ' + ', '.join(cl[5]) if cl[5] else 'not met at κ 1.0 or 1.2'} |")
+    L.append("")
+    L.append("Verdict rule (pre-registered readings only): REFUTED if any clause is met; SUPPORTED only if none is met and Q1 "
+             "overall (every cell supported, clause-2 count 0), Q2 overall and Q3 at κ < 1 ('certificate beats rollout') are "
+             "all supported; otherwise INCONCLUSIVE.")
+    L.append("")
+    L.append("## Data and integrity (held-out)")
+    L.append(f"- Usable held-out site-days: primary {n_p} (" + ", ".join(f"{s} {len(ctx.days[s])}" for s in PRIMARY) +
+             f"); 8-site pool {n_8} (" + ", ".join(f"{s} {len(ctx.days[s])}" for s in POOL_ADDED) + " added). MPC runs on "
+             f"every held-out primary day, n = {sum(len(ctx.mpc_days[s]) for s in PRIMARY)} (PROTOCOL 8; G2 packet D3). "
+             "POWER.md planned 287 / 561.")
+    L.append(f"- Every E cell present, every arm of PROTOCOL 4.1 present (unshielded MPC is evaluation-only, 5.3), every arm "
+             f"on exactly the held-out day list; one code hash ({HELDOUT_SHA[:12]}...) in all manifests: "
+             f"{'yes' if not ctx.anomalies else 'NO, see anomalies'}.")
+    if ctx.anomalies:
+        L.append("- **Anomalies:**")
+        for a in ctx.anomalies[:50]:
+            L.append(f"  - {a}")
+    L.append("- SAC policies, rollout c, κ_low, σ, levels and sizing are the frozen evaluation-stage ones "
+             "(`tables/training_eval.csv`, `tables/ctune_eval.csv`); only the ACI state moves (5.7).")
+    L.append("")
+    # ---------------- Q1
+    L.append("## Q1 (held-out): coverage and soundness")
+    L.append("Rule quoted verbatim from PROTOCOL.md:369-381 (5.1) and the Q1 row of 2.2, PROTOCOL.md:108; see the evaluation "
+             "section below for the full quotation. The line that decides each cell (PROTOCOL.md:370-374):")
+    L.append("")
+    L.append("> " + P(371, 374, "bound computed on").replace("\n", "\n> "))
+    L.append("")
+    L.append("φ used: max(0.371, φ̂_dev) with φ̂_dev fixed before G2 on the evaluation stage (`tables/phi_dev_eval.csv`; "
+             "0.371 in every cell); DEFF recomputed from the held-out block lengths (m = n / sites, reading R-a).")
+    L.append("")
+    L.append("| κ | class | α | sites | k | n | raw CP UB | raw CP LB | DEFF | eff-n CP UB | eff-n CP LB | decision | raw rule A | LOSO flip | reading flip |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in ctx.tables["q1"]:
+        if r["bound"] != "aci" or r["role"].startswith("secondary (alpha 0.05, primary"):
+            continue
+        L.append(f"| {r['kappa']} | {r['cls']} | {r['alpha']} | {r['sites']} | {r['k']} | {r['n']} | {r['raw_cp_upper']:.4f} | "
+                 f"{r['raw_cp_lower']:.4f} | {r['deff']:.3f} | {r['eff_cp_upper']:.4f} | {r['eff_cp_lower']:.4f} | "
+                 f"**{r['decision']}** | {r['raw_rule_A_decision']} | {r.get('loso_flip', '')} | {r['reading_changes_decision']} |")
+    L.append("")
+    L.append("Rows with α 0.10 / primary are the 8 confirmatory cells; α 0.05 / pool8 rows are secondary (SAC class). "
+             "MPC rows carry the 5.6 flag where it applies (`mpc_flag_5_6` in `tables/q1_heldout.csv`).")
+    L.append("")
+    L.append(f"**Clause 2 (D2 option A listing):** {ctx.clause2_count} covered site-days with A_δ > τ_A over every certified arm "
+             f"({sum(a['site_days'] for a in ctx.tables['c2arms'])} certified run-days checked; all bound types, both α, all "
+             "κ, d and inner policies incl. never_on and random, all 8 sites).")
+    if ctx.clause2_count:
+        L.append("")
+        L.append("| site | day | κ | d | arm | A (kWh) | S | q_used | trace_steps | trace_path |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|")
+        for c in ctx.tables["c2cases"]:
+            L.append(f"| {c['site']} | {c['day']} | {c['kappa']} | {c['d']} | {c['arm']} | {c['A_kWh']:.6g} | {c['S']:.4g} | "
+                     f"{c['q_used']:.4g} | {c['trace_steps']} | {c['trace_path']} |")
+    else:
+        L.append("Explicit zero: no held-out case to list (`tables/q1_heldout_clause2_cases.csv`).")
+    L.append("")
+    L.append(f"**Q1 held-out decision:** supported in {nd['supported']}, inconclusive in {nd['inconclusive']}, refuted in "
+             f"{nd['refuted']} of 8 confirmatory cells; clause-2 count {ctx.clause2_count}. Q1 overall (every cell supported and "
+             f"count 0): **{q1o}**.")
+    L.append("")
+    L.append("**Secondary (5.1):** per-run rates `tables/q1_heldout_perrun.csv`; constant ε, split conformal and α 0.05 on "
+             "primary sites: rows labelled secondary in `tables/q1_heldout.csv`; per-site k_s/n_s and leave-one-site-out: "
+             "`tables/q1_heldout_sites.csv`.")
+    L.append("")
+    L.append("**ACI bounds on the held-out block (5.1 secondary; recorded α_{d1} from `tables/aci_eval.csv`)**. Block bound "
+             "α + (α_{d1} + γ)/(nγ) on the held-out err rate; all-days Prop. 4.1 bound |mean err − α| ≤ (max(α_1, 1 − α_1) + "
+             "γ)/(Tγ) over evaluation + held-out days (α_1 = α on the first evaluation day):")
+    L.append("")
+    L.append("| site | α | n | held-out err rate | α_{d1} | block bound | holds | T (all days) | all-days err rate | Prop. 4.1 half-width | holds | miss rate |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for a in ALPHAS:
+        for s in POOL:
+            r = ctx.aci[(s, a)]
+            L.append(f"| {s} | {a} | {r['n']} | {r['aci_err_rate']:.4f} | {r['alpha_d1_recorded']:.3f} | {r['block_bound']:.4f} | "
+                     f"{r['block_bound_holds']} | {r['alldays_T']} | {r['alldays_err_rate']:.4f} | "
+                     f"{r['prop41_alldays_bound_abs']:.4f} | {r['prop41_alldays_holds']} | {r['issued_bound_miss_rate']:.4f} |")
+    for a in ALPHAS:
+        r = ctx.aci[("primary", a)]; r8 = ctx.aci[("pool8", a)]
+        L.append(f"- α {a}: primary pooled err rate {r['aci_err_rate']:.4f} (95% CP {r['err_cp_lo']:.4f}-{r['err_cp_hi']:.4f}), "
+                 f"issued-bound miss rate {r['issued_bound_miss_rate']:.4f}; 8-site pool err {r8['aci_err_rate']:.4f}, miss "
+                 f"{r8['issued_bound_miss_rate']:.4f} (R7 reporting condition: separate quantities).")
+    r5 = {a: sum(r["R5_aci"] for r in ctx.tables["modes"] if r["alpha"] == a) for a in ALPHAS}
+    r7 = {a: sum(r["R7_aci"] for r in ctx.tables["modes"] if r["alpha"] == a) for a in ALPHAS}
+    f3 = sum(r["F3_days_any_cert_arm"] for r in ctx.tables["modes"])
+    L.append(f"- R5 days (ACI, 8 sites): α 0.10 {r5[0.10]}, α 0.05 {r5[0.05]}; R7 days: {r7[0.10]}, {r7[0.05]}; F3 days: {f3} "
+             "(`tables/modes_heldout.csv`). Σerr identity and mode recursion from α_{d1}: `identity_ok`, `modes_consistent` in "
+             "`tables/aci_heldout.csv`.")
+    L.append("")
+    # ---------------- censoring
+    L.append("## Censoring rule (a) sensitivity (5.6; held-out Q1 and Q2 only; SENSITIVITY, not confirmatory)")
+    L.append("Rule (verbatim, PROTOCOL.md:415): \"" + "Sensitivity:" + P(415, 415, "outcome.").split("Sensitivity:", 1)[1].rstrip() + "\"")
+    L.append("")
+    L.append("Computed from the held-out cache's per-slot `outage` field (`heldout/sites_heldout_v3.pkl`) with **no "
+             "re-simulation**: the rule-(a) day set is a subset of the rule-(b) usable days, and the days rule (a) keeps have the "
+             "same truth series under both rules (imputation donors are outage-free days either way), so their existing run "
+             "records are used. What this cannot reproduce exactly: a rule-(a) data set would also remove the dropped days from "
+             "the ACI sequence and from the SoC carried across days, which changes levels and states on later days; that part "
+             "needs re-simulation and is not done. Primary reading R-h: an operating day is dropped if either calendar day it "
+             "overlaps has > 1 h of outage (C5); alternative: > 1 h inside [ds, de).")
+    L.append("")
+    L.append("| site | usable (rule b) | kept (rule a, C5) | dropped | kept (alt. reading) |")
+    L.append("|---|---|---|---|---|")
+    for r in cens_sites:
+        L.append(f"| {r['site']} | {r['usable_rule_b']} | {r['kept_rule_a']} | {r['dropped_rule_a']} | {r['kept_rule_a_alt_opday']} |")
+    L.append("")
+    L.append("| reading | Q | κ | class | k/n or n | estimate | interval | decision | rule (b) decision | changes |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    for r in cens:
+        if r["question"] == "Q1":
+            L.append(f"| {r['reading']} | Q1 | {r['kappa']} | {r['cls']} | {r['k']}/{r['n']} | DEFF {r['deff']:.3f} | eff-n CP "
+                     f"[{r['eff_cp_lower']:.4f}, {r['eff_cp_upper']:.4f}] | {r['decision']} | {r['rule_b_decision']} | {r['changes']} |")
+        else:
+            L.append(f"| {r['reading']} | Q2 | {r['kappa']} | {r['cls']} | {r['n']} | {r['mean_delta_L_per_day']:.3f} L "
+                     f"({r['pct_of_lf']:.1f}%) | [{r['ci95_lo']:.3f}, {r['ci95_hi']:.3f}] Holm p {r['holm_p']:.4f} | "
+                     f"{r['decision']} (κ cell) | {r['rule_b_decision']} | {r['changes']} |")
+    nchg = sum(r["changes"] for r in cens if r["reading"].startswith("rule (a), calendar"))
+    L.append("")
+    L.append(f"Decisions changed by rule (a) (C5 reading): {nchg} of {sum(1 for r in cens if r['reading'].startswith('rule (a), calendar'))} "
+             "rows (`tables/censoring_a_heldout.csv`).")
+    L.append("")
+    # ---------------- Q2
+    L.append("## Q2 (held-out): cost against load-following")
+    L.append("Deciding line (verbatim, PROTOCOL.md:109, Q2 row of 2.2, decision-rule cell): \"" +
+             P(109, 109, "| Q2 |").split(" | ")[5].strip() + "\"")
+    L.append("")
+    L.append("| κ | class | n | mean Δ^LF (L/site-day) | % of LF | 95% CI | p_boot | Holm p | Holm sig. | t (p) | disagree | above LF |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in ctx.tables["q2"]:
+        if not r.get("role", "").startswith("confirmatory"):
+            continue
+        L.append(f"| {r['kappa']} | {r['cls']} | {r['n_site_days']} | {r['mean_delta_L_per_day']:.3f} | {r['pct_of_lf']:.1f} | "
+                 f"[{r['ci95_lo']:.3f}, {r['ci95_hi']:.3f}] | {r['p_boot']:.4f} | {r['holm_p']:.4f} | {r['holm_sig']} | "
+                 f"{r['t_stat']:.2f} ({r['p_t']:.4f}) | {r['disagree_boot_vs_t']} | {r['demonstrably_above_lf']} |")
+    L.append("")
+    for k in KAPPAS:
+        d, sig = ctx.q2dec[k]
+        clr = [c for c in ctx.tables["cl"] if c["kappa"] == k][0]
+        L.append(f"- κ {k}: **{d}** (Holm-significant: {', '.join(sig) if sig else 'neither'}); classifier: {clr['classifier']}; "
+                 f"unshielded SAC Δ^LF {fmt(clr['SAC_unsh_delta'])} L [{fmt(clr['SAC_unsh_ci_lo'])}, {fmt(clr['SAC_unsh_ci_hi'])}].")
+    L.append(f"\n**Q2 held-out decision:** {q2o} (supported only if every κ cell is supported; refuted if any cell is refuted).")
+    if ctx.mpc_flags:
+        L.append("MPC cells flagged under 5.6 (> 5% of solves timed out or had no incumbent): " +
+                 "; ".join(f"κ {r['kappa']} {r['arm']} {r['site']} ({100 * r['share']:.1f}%)" for r in ctx.mpc_flags) + ".")
+    else:
+        L.append("No held-out MPC cell exceeded 5% time-limit or no-incumbent solves (`tables/mpc_heldout.csv`).")
+    L.append("Unshielded MPC exists on the evaluation stage only (5.3), so the MPC 'certificate costly' classifier and the MPC "
+             "give-back G are **not computable on the held-out stage**. Classifier and SAC G: `tables/q2_heldout_classifier.csv`.")
+    L.append("")
+    # ---------------- Q3
+    L.append("## Q3 (held-out): certificate against the rollout shield")
+    L.append("Decision table verbatim in the evaluation section (PROTOCOL.md:399-405). Deciding condition for κ < 1 "
+             "(verbatim, PROTOCOL.md:401-402) and κ ≥ 1 (PROTOCOL.md:404):")
+    L.append("")
+    L.append("> " + P(401, 402, "| κ < 1 | supported").replace("\n", "\n> "))
+    L.append("> " + P(404, 404, "| κ ≥ 1 |"))
+    L.append("")
+    L.append("| κ | cert AS run-days | roll AS run-days | Δr | LB Δr | ΔF = F_cert − F_roll | UB(F_cert − F_roll) | UB(F_roll − F_cert) | m (L) | decision |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    for k in KAPPAS:
+        r = ctx.q3[k]
+        L.append(f"| {k} | {r['cert_as_rundays']} | {r['roll_as_rundays']} | {r['delta_r']:.4f} | {r['lb_delta_r']:.4f} | "
+                 f"{r['delta_F_cert_minus_roll']:.3f} | {r['ub_Fcert_minus_Froll']:.3f} | {r['ub_Froll_minus_Fcert']:.3f} | "
+                 f"{r['margin_M']:.3f} | **{r['decision']}** |")
+    L.append("")
+    for k in KAPPAS:
+        r = ctx.q3[k]
+        L.append(f"- κ {k}: AS better = {r['as_better']}; UB(F_cert − F_roll) < m = {r['fuel_within_margin']}; rollout AS count "
+                 f"≤ certificate's = {r['rollout_count_le_cert']}; UB(F_roll − F_cert) < −m = {r['rollout_cheaper_beyond_margin']}; "
+                 f"union-count reading changes decision = {r['reading_changes_decision']}. MDD (κ ≥ 1 reporting): AS share "
+                 f"{r['mdd_as_share']}, fuel {r['mdd_fuel_pct_lf']:.1f}% of LF.")
+    L.append("")
+    L.append(f"Run-days are over 20 SAC runs × {n_p} primary site-days. Secondary contrasts (W = 3d, α 0.05, ffref): "
+             "`tables/q3_heldout_secondary.csv`; McNemar: `tables/q3_heldout_mcnemar.csv`; rates vs α: "
+             "`tables/q3_heldout_rates.csv`. CE-MPC Q3 contrasts: not computable (no MPC × rollout arm in the 4.1 grid).")
+    L.append("")
+    # ---------------- Q4
+    L.append("## Q4 (held-out; SECONDARY, no confirmatory decision)")
+    for r in ctx.tables["q4bt"]:
+        L.append(f"- SECONDARY α {r['alpha']} {r['bound']}: policy-free err rate {r['err_rate']:.4f} (95% CP "
+                 f"{r['err_cp_lo']:.4f}-{r['err_cp_hi']:.4f}); window coverage {r['window_coverage_share']:.4f}; step coverage "
+                 f"{r['step_coverage_share']:.4f}; ΔF vs LF κ 1.2/1.0/0.8/0.4 (seeds 101-105) " +
+                 " / ".join(f"{r[f'dF_vs_LF_k{k}']:.2f}" for k in KAPPAS) + " L.")
+    L.append("Tables: `q4_heldout_bounds.csv`, `q4_heldout_err_month.csv`, `nekoei_heldout.csv`, `q4_heldout_arms.csv`, "
+             "`q4_heldout_secondary_sites.csv`; summary and the forced-step statistic in `analysis/EXPLORATORY.md`.")
+    L.append("")
+    # ---------------- stage comparison
+    L.append("## Stage comparison (5.7): evaluation vs held-out decision")
+    L.append("| question | κ | cell | evaluation | held-out | agree |")
+    L.append("|---|---|---|---|---|---|")
+    for r in comp:
+        L.append(f"| {r['question']} | {r['kappa']} | {r['cell']} | {r['evaluation']} | {r['heldout']} | {r['agree']} |")
+    dis = [r for r in comp if not r["agree"]]
+    L.append("")
+    if dis:
+        L.append("**Disagreements between stages (stated per 5.7):**")
+        for r in dis:
+            L.append(f"- {r['question']} κ {r['kappa']} {r['cell']}: evaluation **{r['evaluation']}** → held-out "
+                     f"**{r['heldout']}**" + (f" ({r.get('eval_k_n', '')} → {r.get('heldout_k_n', '')})" if r.get('eval_k_n') else "") + ".")
+    else:
+        L.append("No disagreement between stages.")
+    L.append("The held-out decision is the confirmatory one (5.7). `tables/stage_comparison.csv`.")
+    L.append("")
+    L.append("## Readings added for the held-out stage")
+    L.append("- R-g: MPC runs on every held-out day, so its bootstrap day indices are the all-days indices (5.2 'the same day "
+             "indices for every arm in a resample'); at the evaluation stage MPC had its own 14-day set.")
+    L.append("- R-h: censoring rule (a) at operating-day level by C5 (both calendar days ≤ 1 h outage); the within-day reading "
+             "is reported beside it.")
+    L.append("- Held-out `levels.json` field `alpha_first_day` holds the first evaluation day's α (the continued ACI object's "
+             "history starts there); the held-out block bound uses the recorded α_{d1} of `tables/aci_eval.csv`, and the "
+             "stored end states match α_{d1} + γΣ(α − err) at every site and α (`identity_ok`).")
+    L.append("")
+    L.append("---")
+    L.append("")
+    return L
+
+
+def exploratory_md_heldout(ctx, forced):
+    L = ["# EXPLORATORY and SECONDARY analyses: HELD-OUT stage", "",
+         "Labelled as in the evaluation section below; nothing here is a confirmatory finding.", ""]
+    L.append("## EXPLORATORY: forced steps per certified run-day (charter G2 finding M4)")
+    L.append("PROTOCOL 2.1 lists forced steps among the intervention outcomes and 5.5 reports interventions descriptively; this "
+             "distribution is not a pre-registered test, so it is EXPLORATORY. `forced` = steps (of 288) where the shield forced "
+             "the fallback. Full table (both stages, per κ, arm set, and per primary site for SAC certified ACI α 0.10): "
+             "`tables/forced_steps_by_stage.csv`.")
+    L.append("")
+    L.append("| stage | κ | arms | sites | run-days | mean | p10 | median | p90 | share of steps forced | modal value (count) |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in forced:
+        if r["sites"] in ("primary", "8 sites") or r["sites"] == "S06":
+            L.append(f"| {r['stage']} | {r['kappa']} | {r['arms']} | {r['sites']} | {r['run_days']} | {r['mean']:.1f} | "
+                     f"{r['p10']:.0f} | {r['median']:.0f} | {r['p90']:.0f} | {r['share_steps_forced']:.3f} | "
+                     f"{r['modal_value']} ({r['modal_count']}) |")
+    s06 = [r for r in forced if r["stage"] == "evaluation" and r["sites"] == "S06"]
+    if s06:
+        L.append("")
+        L.append("Charter M4 check (evaluation, S06, SAC certified ACI α 0.10, all κ pooled): modal `forced` value and count "
+                 "per κ are in the S06 rows above; the charter's hand count was 273 on 4,720 of 7,040 run-days.")
+        vals = {}
+        for (s, k, d, arm), R in ctx["eval"].rec.items():
+            if s == "S06" and arm.endswith("|cert_aci_0.10") and arm.startswith("SAC"):
+                for r in R.values():
+                    vals[r["forced"]] = vals.get(r["forced"], 0) + 1
+        tot = sum(vals.values()); mv = max(vals, key=lambda x: vals[x])
+        L.append(f"Scripted: modal value {mv} on {vals[mv]} of {tot} run-days.")
+    L.append("")
+    h = ctx["held"]
+    L.append("## SECONDARY: Q3 sensitivity contrasts (held-out)")
+    L.append("| contrast | κ | Δr | LB Δr | ΔF | UB(F_cert − F_roll) | decision-table outcome |")
+    L.append("|---|---|---|---|---|---|---|")
+    for r in h.tables["q3s"]:
+        L.append(f"| {r['role'][11:]} | {r['kappa']} | {r['delta_r']:.4f} | {r['lb_delta_r']:.4f} | "
+                 f"{r['delta_F_cert_minus_roll']:.3f} | {r['ub_Fcert_minus_Froll']:.3f} | {r['decision']} |")
+    L.append("")
+    L.append("## SECONDARY: certificate and rollout rates against α (held-out; union over 20 SAC runs, primary sites)")
+    for r in h.tables["q3r"]:
+        L.append(f"- κ {r['kappa']} {r['arm']}: {r['k']}/{r['n']} (one-sided 95% CP upper {r['cp_upper_95']:.4f})")
+    L.append("")
+    L.append("## EXPLORATORY: secondary (pool-added) sites (held-out), certificate ACI α 0.05, union over 20 SAC runs")
+    for r in h.tables["q4s"]:
+        L.append(f"- κ {r['kappa']} {r['site']}: {r['k']}/{r['n']}")
+    L.append("")
+    L.append("Other held-out secondary/exploratory tables: `q4_heldout_arms.csv` (starts, interventions, cross-day harm, "
+             "compute time), `nekoei_heldout.csv`.")
+    L.append("")
+    L.append("---")
+    L.append("")
+    return L
 
 
 def main():
-    if not os.path.isdir(RAW) or not any(c.startswith(f"E_{STAGE}_") for c in os.listdir(RAW)):
+    if not os.path.isdir(RAW) or not any(c.startswith("E_evaluation_") for c in os.listdir(RAW)):
         print("analyse.py: no scored evaluation-stage results in results/raw", file=sys.stderr)
         return 1
-    ctx = run()
-    print(f"analyse.py: done ({len(ctx.anomalies)} anomalies; clause-2 count {ctx.clause2_count})")
+    ctx_e = run("evaluation")
+    ctx_e.stage = "evaluation"
+    ho = [c for c in os.listdir(RAW) if c.startswith("E_heldout_")]
+    done = ho and all(os.path.exists(os.path.join(RAW, c, "DONE.json")) for c in ho)
+    if not done:
+        numbers(ctx_e)
+        with open(os.path.join(ROOT, "analysis", "RESULTS.md"), "w") as f:
+            f.write("\n".join(ctx_e.results_lines) + "\n")
+        with open(os.path.join(ROOT, "analysis", "EXPLORATORY.md"), "w") as f:
+            f.write("\n".join(ctx_e.exploratory_lines) + "\n")
+        print(f"analyse.py: done, evaluation stage only ({len(ctx_e.anomalies)} anomalies; clause-2 count "
+              f"{ctx_e.clause2_count})")
+        return 0
+    # held-out stage: once, same code paths and rules (PROTOCOL 5.7; G2 charter condition 6)
+    ctx_h = run("heldout", ctx_e)
+    ctx_h.stage = "heldout"
+    ctx_h.tables["c2cases"] = ctx_h.clause2_cases
+    cens, cens_sites, _ = censoring_a(ctx_h, ctx_e)
+    write_table("censoring_a_heldout", cens, list(OrderedDict.fromkeys(k for r in cens for k in r)),
+                "SENSITIVITY (5.6): censoring rule (a) on the held-out Q1 and Q2 decisions (subset of rule-(b) runs)")
+    write_table("censoring_a_heldout_sites", cens_sites, list(cens_sites[0].keys()),
+                "SENSITIVITY (5.6): held-out usable days kept by censoring rule (a), per site")
+    comp = stage_compare(ctx_e, ctx_h)
+    write_table("stage_comparison", comp, list(OrderedDict.fromkeys(k for r in comp for k in r)),
+                "Stage comparison (5.7): evaluation vs held-out decision per question and kappa cell")
+    forced = forced_steps(ctx_e, ctx_h)
+    write_table("forced_steps_by_stage", forced, list(forced[0].keys()),
+                "EXPLORATORY (charter M4): forced steps per certified run-day by kappa and stage")
+    vd, met = verdict(ctx_h)
+    set_stage("heldout")
+    numbers(ctx_e, ctx_h, dict(verdict=vd, forced=forced))
+    with open(os.path.join(ROOT, "analysis", "RESULTS.md"), "w") as f:
+        f.write("\n".join(results_md_heldout(ctx_h, ctx_e, cens, cens_sites, comp, forced) + ctx_e.results_lines) + "\n")
+    with open(os.path.join(ROOT, "analysis", "EXPLORATORY.md"), "w") as f:
+        f.write("\n".join(exploratory_md_heldout(dict(eval=ctx_e, held=ctx_h), forced) + ctx_e.exploratory_lines) + "\n")
+    print(f"analyse.py: done (evaluation {len(ctx_e.anomalies)} anomalies, clause-2 {ctx_e.clause2_count}; held-out "
+          f"{len(ctx_h.anomalies)} anomalies, clause-2 {ctx_h.clause2_count}; verdict {vd})")
     return 0
 
 

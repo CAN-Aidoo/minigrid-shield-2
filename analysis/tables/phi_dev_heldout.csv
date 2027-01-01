@@ -1,0 +1,5 @@
+stage,alpha,sites,phi_used,phi_dev_calendar_adjacent_evaluation,source,role
+heldout,0.1,primary,0.371,0.0921209,fixed before G2 on the evaluation stage (tables/phi_dev_eval.csv); not re-estimated on held-out data (5.1),used for Q1 DEFF
+heldout,0.05,pool8,0.371,0.0131076,fixed before G2 on the evaluation stage (tables/phi_dev_eval.csv); not re-estimated on held-out data (5.1),used for Q1 DEFF
+heldout,0.1,pool8,0.371,0.02824,fixed before G2 on the evaluation stage (tables/phi_dev_eval.csv); not re-estimated on held-out data (5.1),descriptive
+heldout,0.05,primary,0.371,0.0816759,fixed before G2 on the evaluation stage (tables/phi_dev_eval.csv); not re-estimated on held-out data (5.1),descriptive

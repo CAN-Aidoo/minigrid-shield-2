@@ -1,0 +1,5 @@
+stage,kappa,classifier,mpc_flag_5_6,SAC_unsh_delta,SAC_unsh_ci_lo,SAC_unsh_ci_hi,SAC_cert_delta,SAC_cert_ci_lo,SAC_cert_ci_hi,SAC_S_unsh_lb95,SAC_G,SAC_G_defined,MPC_unsh_delta,MPC_unsh_ci_lo,MPC_unsh_ci_hi,MPC_cert_delta,MPC_cert_ci_lo,MPC_cert_ci_hi,MPC_S_unsh_lb95,MPC_G,MPC_G_defined
+heldout,1.2,certificate costly (SAC) (MPC 'certificate costly' not computable: no unshielded MPC arm at this stage),FALSE,-0.722476,-0.930535,-0.473568,22.4786,20.3079,24.9327,0.518976,32.1132,TRUE,,,,22.1584,19.9285,24.6982,,,
+heldout,1,certificate costly (SAC) (MPC 'certificate costly' not computable: no unshielded MPC arm at this stage),FALSE,-0.285922,-0.469898,-0.0906675,19.6286,17.5991,21.8574,0.122531,69.6501,TRUE,,,,19.2612,17.188,21.5739,,,
+heldout,0.8,unclassified (MPC 'certificate costly' not computable: no unshielded MPC arm at this stage),FALSE,0.360999,0.153275,0.570425,17.5728,15.6768,19.4918,-0.538701,,FALSE,,,,17.3829,15.4195,19.3711,,,
+heldout,0.4,unclassified (MPC 'certificate costly' not computable: no unshielded MPC arm at this stage),FALSE,2.01915,1.81518,2.25392,9.58002,9.34147,9.80209,-2.21246,,FALSE,,,,9.47936,9.22446,9.71718,,,

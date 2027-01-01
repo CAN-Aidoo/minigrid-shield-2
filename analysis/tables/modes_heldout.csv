@@ -1,0 +1,17 @@
+stage,site,alpha,R5_aci,R7_aci,R5_split,R7_split,R5_const,R7_const,F3_days_any_cert_arm,n_days
+heldout,S06,0.1,0,0,0,0,0,0,0,69
+heldout,S08,0.1,0,0,0,0,0,0,0,92
+heldout,S12,0.1,0,0,0,0,0,0,0,42
+heldout,S15,0.1,0,0,0,0,0,0,0,60
+heldout,S07,0.1,0,0,0,0,0,0,0,67
+heldout,S09,0.1,18,0,0,0,0,0,0,93
+heldout,S10,0.1,4,0,0,0,0,0,0,54
+heldout,S13,0.1,0,0,0,0,0,0,0,19
+heldout,S06,0.05,0,0,0,0,0,0,0,69
+heldout,S08,0.05,7,0,0,0,0,0,0,92
+heldout,S12,0.05,0,0,0,0,0,0,0,42
+heldout,S15,0.05,0,0,0,0,0,0,0,60
+heldout,S07,0.05,0,0,0,0,0,0,0,67
+heldout,S09,0.05,9,0,0,0,0,0,0,93
+heldout,S10,0.05,0,0,0,0,0,0,0,54
+heldout,S13,0.05,0,0,0,0,0,0,0,19

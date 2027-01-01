@@ -1,0 +1,9 @@
+stage,site,usable_rule_b,kept_rule_a,dropped_rule_a,kept_rule_a_alt_opday
+heldout,S06,69,69,0,69
+heldout,S08,92,82,10,87
+heldout,S12,42,30,12,34
+heldout,S15,60,22,38,35
+heldout,S07,67,65,2,66
+heldout,S09,93,93,0,93
+heldout,S10,54,54,0,54
+heldout,S13,19,0,19,0

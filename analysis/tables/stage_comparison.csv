@@ -1,0 +1,20 @@
+question,kappa,cell,evaluation,heldout,eval_k_n,heldout_k_n,agree
+Q1,1.2,SAC,supported,supported,4/262,4/263,TRUE
+Q1,1.2,MPC,inconclusive,supported,0/56,0/263,FALSE
+Q1,1,SAC,supported,supported,4/262,4/263,TRUE
+Q1,1,MPC,inconclusive,supported,0/56,0/263,FALSE
+Q1,0.8,SAC,supported,supported,4/262,2/263,TRUE
+Q1,0.8,MPC,inconclusive,supported,0/56,0/263,FALSE
+Q1,0.4,SAC,supported,supported,0/262,0/263,TRUE
+Q1,0.4,MPC,inconclusive,supported,0/56,0/263,FALSE
+Q2,1.2,SAC or MPC below LF,refuted,refuted,Holm-sig: neither,Holm-sig: neither,TRUE
+Q2,1,SAC or MPC below LF,refuted,refuted,Holm-sig: neither,Holm-sig: neither,TRUE
+Q2,0.8,SAC or MPC below LF,refuted,refuted,Holm-sig: neither,Holm-sig: neither,TRUE
+Q2,0.4,SAC or MPC below LF,refuted,refuted,Holm-sig: neither,Holm-sig: neither,TRUE
+Q3,1.2,SAC cert vs roll W=d+1,"only where" stands (no advantage detected),"only where" stands (no advantage detected),AS run-days 26 vs 453,AS run-days 22 vs 553,TRUE
+Q3,1,SAC cert vs roll W=d+1,"only where" stands (no advantage detected),"only where" stands (no advantage detected),AS run-days 17 vs 415,AS run-days 14 vs 346,TRUE
+Q3,0.8,SAC cert vs roll W=d+1,inconclusive / trade-off,inconclusive / trade-off,AS run-days 13 vs 583,AS run-days 6 vs 581,TRUE
+Q3,0.4,SAC cert vs roll W=d+1,inconclusive / trade-off,inconclusive / trade-off,AS run-days 0 vs 753,AS run-days 0 vs 1744,TRUE
+Q1 overall,all,,not supported (at least one cell inconclusive),supported,,,FALSE
+Q1 clause 2 count,all,every certified arm,0,0,,,TRUE
+Q2 overall,all,,refuted,refuted,,,TRUE
