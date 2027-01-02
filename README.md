@@ -12,10 +12,11 @@
 ```bash
 make all        # runs validation, experiments, analysis, figures and builds paper/main.pdf
 ```
-Preregistration: `PROTOCOL.md` frozen at commit <hash> before any results were produced.
+Preregistration: `PROTOCOL.md` frozen at commit 8a4c5c1 (G1, 2026-12-25) before any results were produced.
 
 ## Cite
 See `CITATION.cff`.
 
 ## Licence
-Code MIT. Paper, figures and data CC BY 4.0.
+Code: MIT (`LICENSE`). Paper text and figures: CC BY 4.0.
+Data: the raw Renewvia telemetry is not redistributed here; it is available from the source under CC BY-SA 4.0. Every data file in this repository derived from it (for example `analysis/derived/`, `results/`) is shared under **CC BY-SA 4.0** (share-alike), with attribution to Renewvia Energy; see `paper/refs.bib` entry `renewvia2026licence`.
