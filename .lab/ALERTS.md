@@ -46,3 +46,4 @@ AMBER 2027-01-02 research-director resolved: make all now = analysis figures pap
 AMBER 2027-01-02 novelty-analyst P6: uncited near neighbour Mudaheranwa et al. (doi:10.20944/preprints202610.1717.v1, posted 2026-10-19) proposes ACI forecasts + MPC shield + battery reserve for SSA microgrids (methodology only, no results); cite in related work; Nekoei now in RLJ 2026 audit/novelty_P6.md:1
 AMBER 2027-01-02 citation-verifier Hussain 'without crediting generators' not verified this session (full text not opened); check Eq. 13 before submission paper/sec/related.tex:10
 AMBER 2027-01-02 charter-steward G2-9 items due before G3 only partly in paper (G1-5 per-cell rate and P(overall support); G1-7 pilot counts); packet defers them to G4 .lab/gates/G3_packet.md:34
+AMBER 2027-01-02 research-director resolved: G2-9 items (G1-5 support probabilities, G1-7 pilot sizing) now in the paper; charter condition 1 met .lab/gates/G3_charter.md
