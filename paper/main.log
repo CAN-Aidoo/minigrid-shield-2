@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  2 JAN 2027 15:20
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  2 JAN 2027 15:40
 entering extended mode
 **main.tex
 (./main.tex
@@ -773,30 +773,20 @@ LaTeX Font Info:    Trying to load font information for T1+pcr on input line 60
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/t1pcr.fd
 File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
 )
-Underfull \hbox (badness 1533) in paragraph at lines 60--60
-\T1/ptm/m/n/8 Fig. 1.  []Held-out (con-fir-ma-tory) stage, four pri-mary sites.
- (a) Mean
+Underfull \hbox (badness 10000) in paragraph at lines 60--60
+\T1/ptm/m/n/8 Sec. [][][]). Source: \T1/pcr/m/n/8 analysis/tables/q4_heldout_ar
+ms.csv\T1/ptm/m/n/8 ,
  []
 
 (./sec/intro.tex
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
+ [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf
+-dist/fonts/enc/dvips/base/8r.enc}
 
 
-LaTeX Warning: Citation `TODO-predecessor' on page 1 undefined on input line 8.
-
-
-[1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-
-dist/fonts/enc/dvips/base/8r.enc}
-
-
- <../figures/fig_teaser.pdf>])
-(./sec/related.tex
-
-LaTeX Warning: Citation `TODO-predecessor' on page 2 undefined on input line 11
-.
-
-) (./sec/method.tex
+ <../figures/fig_teaser.pdf>]) (./sec/related.tex)
+(./sec/method.tex
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 33.
@@ -813,64 +803,70 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 33.
 
-
-LaTeX Warning: Citation `TODO-predecessor' on page 2 undefined on input line 43
-.
-
 [2]) (./sec/setup.tex
-
-LaTeX Warning: Citation `TODO-sac' on page 3 undefined on input line 22.
-
-
-LaTeX Warning: Citation `TODO-clopperpearson' on page 3 undefined on input line
- 31.
-
-
-LaTeX Warning: Citation `TODO-blockbootstrap' on page 3 undefined on input line
- 35.
-
-
-LaTeX Warning: Citation `TODO-holm' on page 3 undefined on input line 35.
-
-
-Underfull \hbox (badness 1521) in paragraph at lines 29--43
+Underfull \hbox (badness 1521) in paragraph at lines 31--45
 []\T1/ptm/m/it/10 Decision rules \T1/ptm/m/n/10 (ver-ba-tim la-bels in Sec. []V
 []). \T1/ptm/b/n/10 Q1: \T1/ptm/m/n/10 per
  []
 
-) (./sec/results.tex
-Underfull \hbox (badness 3758) in paragraph at lines 44--1
+[3]) (./sec/results.tex
+Underfull \hbox (badness 3758) in paragraph at lines 46--1
 []\T1/ptm/m/it/10 Computing. \T1/ptm/m/n/10 Python, scikit-learn, stable-baseli
 nes3 and
  []
 
-[3]
-<../figures/fig_q1.pdf, id=223, 294.86618pt x 164.61412pt>
+<../figures/fig_q1.pdf, id=240, 294.86618pt x 164.61412pt>
 File: ../figures/fig_q1.pdf Graphic file (type pdf)
 <use ../figures/fig_q1.pdf>
-Package pdftex.def Info: ../figures/fig_q1.pdf  used on input line 37.
+Package pdftex.def Info: ../figures/fig_q1.pdf  used on input line 45.
 (pdftex.def)             Requested size: 252.0pt x 140.68373pt.
-<../figures/fig_q2.pdf, id=227, 249.57648pt x 160.83008pt>
+<../figures/fig_q2.pdf, id=245, 249.57648pt x 160.83008pt>
 File: ../figures/fig_q2.pdf Graphic file (type pdf)
 <use ../figures/fig_q2.pdf>
-Package pdftex.def Info: ../figures/fig_q2.pdf  used on input line 93.
+Package pdftex.def Info: ../figures/fig_q2.pdf  used on input line 105.
 (pdftex.def)             Requested size: 252.0pt x 162.40025pt.
+
+Underfull \vbox (badness 1590) has occurred while \output is active []
+
  [4 <../figures/fig_q1.pdf>]
-<../figures/fig_q3.pdf, id=276, 226.93407pt x 145.84889pt>
+<../figures/fig_q3.pdf, id=293, 226.93407pt x 147.64359pt>
 File: ../figures/fig_q3.pdf Graphic file (type pdf)
 <use ../figures/fig_q3.pdf>
-Package pdftex.def Info: ../figures/fig_q3.pdf  used on input line 131.
-(pdftex.def)             Requested size: 252.0pt x 161.9654pt.
-<../figures/fig_forced.pdf, id=280, 239.53745pt x 121.25626pt>
+Package pdftex.def Info: ../figures/fig_q3.pdf  used on input line 153.
+(pdftex.def)             Requested size: 252.0pt x 163.9584pt.
+ [5 <../figures/fig_q2.pdf>]
+<../figures/fig_forced.pdf, id=339, 239.53745pt x 121.25626pt>
 File: ../figures/fig_forced.pdf Graphic file (type pdf)
 <use ../figures/fig_forced.pdf>
-Package pdftex.def Info: ../figures/fig_forced.pdf  used on input line 164.
+Package pdftex.def Info: ../figures/fig_forced.pdf  used on input line 189.
 (pdftex.def)             Requested size: 252.0pt x 127.56705pt.
-) (./sec/limitations.tex
-Underfull \vbox (badness 4621) has occurred while \output is active []
+) (./sec/limitations.tex [6 <../figures/fig_q3.pdf> <../figures/fig_forced.pdf>
+]) (./sec/conclusion.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 72--78
+\T1/ptm/m/n/10 it is avail-able from the source un-der CC BY-SA
+ []
 
- [5 <../figures/fig_q2.pdf> <../figures/fig_q3.pdf>]) (./sec/conclusion.tex) [6
- <../figures/fig_forced.pdf>] (./main.bbl)
+
+Underfull \hbox (badness 5022) in paragraph at lines 72--78
+\T1/ptm/m/n/10 4.0. Sites are named by code only (S01--S16), and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 72--78
+\T1/ptm/m/n/10 no customer-level ta-ble was used. The repos-i-tory
+ []
+
+
+Underfull \hbox (badness 5119) in paragraph at lines 72--78
+\T1/ptm/m/n/10 holds the frozen pro-to-col, the code (MIT), the run
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 72--78
+\T1/pcr/m/n/10 analysis/derived/heldout_outage_days.csv\T1/ptm/m/n/10 );
+ []
+
+(./main.bbl [7])
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -882,26 +878,24 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[7] (./main.aux)
+[8
+
+] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
-
-
-LaTeX Warning: There were undefined references.
-
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 0597993B8CF64FA669038A1543121EEB;3998.
+(rerunfilecheck)             Checksum: C1573968663132B1D9D3C752B1FEA771;3968.
  ) 
 Here is how much of TeX's memory you used:
- 23242 strings out of 476106
- 444616 string characters out of 5793933
+ 23607 strings out of 476106
+ 456885 string characters out of 5793933
  1957975 words of memory out of 5000000
- 44779 multiletter control sequences out of 15000+600000
+ 45139 multiletter control sequences out of 15000+600000
  676935 words of font info for 165 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 84i,10n,87p,654b,815s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,10n,87p,776b,815s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texl
@@ -915,17 +909,18 @@ msfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
 .pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></u
 sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texli
-ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/time
-s/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><
-/usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texl
-ive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (7 pages, 442246 bytes).
+ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/ur
+w/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8
+a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/sh
+are/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/tex
+mf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (8 pages, 458153 bytes).
 PDF statistics:
- 535 PDF objects out of 1000 (max. 8388607)
- 393 compressed objects within 4 object streams
- 63 named destinations out of 1000 (max. 500000)
+ 564 PDF objects out of 1000 (max. 8388607)
+ 417 compressed objects within 5 object streams
+ 68 named destinations out of 1000 (max. 500000)
  174 words of extra memory for PDF output out of 10000 (max. 10000000)
 

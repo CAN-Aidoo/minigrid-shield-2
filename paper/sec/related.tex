@@ -1,6 +1,6 @@
 \section{Related Work}\label{sec:related}
 \emph{Shields for learned microgrid dispatch.} Nekoei et al.\ \cite{nekoei2026shielded,nekoei2025code} wrap a SAC dispatcher for a
-remote wind--battery--genset microgrid in shields and evaluate it on a year of real data; their recovery shield simulates a digital twin over a short window under the
+remote wind--battery--genset microgrid in shields and use a year of real data; their recovery shield simulates a digital twin over a short window under the
 fastest historical ramps and needs no forecast. It certifies short-window recoverability, a weaker property than a reserve that
 covers the rest of the day, and their system has no PV. Backup-based safety filters, including model predictive shielding, are
 reviewed in \cite{kim2026backup}; a review of safe RL for power systems names comparability of safety claims and missing field
@@ -8,11 +8,11 @@ validation as open problems \cite{salazar2027physics}. Liu et al.\ \cite{liu2025
 constraint tightening and a projection layer. Mudaheranwa et al.\ \cite{mudaheranwa2026safe} propose, for sub-Saharan African microgrids with EV charging,
 adaptive-conformal forecasts, a short-horizon chance-constrained MPC shield and a battery critical-load reserve around a
 constrained SAC agent; it is a methodology proposal without data or results, with no held-out test, no closed-form whole-day
-certificate and no comparison with a rollout shield. Our predecessor \cite{TODO-predecessor} used a fixed error bound and
+certificate and no comparison with a rollout shield. Our predecessor \cite{aidoo2026reserve} used a fixed error bound and
 synthetic data.
 
-\emph{Reserves under uncertainty.} Hussain et al.\ \cite{hussain2018proactive} require the battery to cover forecast critical load
-for $n$ intervals without crediting generators; our reserve reduces to their cut in a special case (Sec.~\ref{sec:method}).
+\emph{Reserves under uncertainty.} Hussain et al.\ \cite{hussain2018proactive} impose battery cuts that assure survivability of critical loads for $n$
+intervals after an event; our reserve reduces to their cut in a special case (Sec.~\ref{sec:method}).
 Looney et al.\ \cite{looney2026readiness} compute a necessary-and-sufficient battery readiness boundary under operator-chosen
 bounds, offline and hourly, with no learned policy. Vemula et al.\ \cite{vemula2026adaptive} learn a reserve multiplier for
 grid-connected residential batteries. Costilla et al.\ \cite{costilla2026adaptive} calibrate bulk-grid reserve requirements with

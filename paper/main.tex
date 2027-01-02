@@ -43,19 +43,19 @@ PV reconstructed from measurement at four Renewvia sites drive a simulated batte
 $\kappa$, with a soft actor-critic (SAC) dispatcher and a certainty-equivalent MPC as inner policies. On the held-out
 (confirmatory) stage the certificate kept the day-level avoidable-shortfall rate at or below its target $\alpha$: the coverage
 question was \dec{supported} in every pre-registered cell, with \qOneHeldCoveredShortfalls{} shortfalls on days inside the issued
-bounds. But neither certified policy burned less fuel than load-following at any $\kappa$: certified fuel was
-\qTwoHeldCertOverLFMin--\qTwoHeldCertOverLFMax$\times$ load-following's, so the approved question is \dec{refuted} on cost. Against
+bounds. But neither certified policy burned less simulated fuel than load-following at any $\kappa$: simulated certified fuel
+was \qTwoHeldCertOverLFMin--\qTwoHeldCertOverLFMax$\times$ load-following's, so the approved question is \dec{refuted} on cost. Against
 a short-window rollout shield the certificate had far fewer shortfall days but burned more fuel: a trade-off below
 $\kappa=1$, and no advantage within the fuel margin at $\kappa\ge1$. In an exploratory analysis, the certificate forced the
-generator-on fallback on most steps of most days. Validation level: simulation on measured field data only, that is, simulation
-on measured data with no field test.
+generator-on fallback on most steps of most held-out days. Validation level: simulation on measured field data only (no
+field test).
 \end{abstract}
 
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{fig_teaser.pdf}
-\caption{Held-out (confirmatory) stage, four primary sites. (a) Mean fuel per site-day relative to load-following (LF); the
-certified arms sit near the always-on fallback, far above LF. (b) Share of days with an avoidable shortfall in any of the \desNSACRuns{} SAC
-runs, with one-sided \desConfPct\% Clopper--Pearson upper bounds: the certificate stays below $\alpha$, the rollout shield does not.
+\caption{Held-out (confirmatory) stage, four primary sites. (a) Mean simulated fuel per site-day relative to load-following (LF); the
+certified arms lie between LF and the always-on fallback $F$, closest to $F$ at $\klow$. (b) Share of days with an avoidable shortfall in any of the \desNSACRuns{} SAC
+runs, with one-sided \desConfPct\% Clopper--Pearson upper bounds: the certificate stays below $\alpha$; the rollout shield's union rate does not (secondary; per run it is lower, Sec.~\ref{sec:q3}).
 Source: \texttt{analysis/tables/q4\_heldout\_arms.csv}, \texttt{q3\_heldout\_rates.csv}. Data: Renewvia (CC BY-SA 4.0);
 simulated plant.}\label{fig:teaser}
 \end{figure}
@@ -69,9 +69,12 @@ simulated plant.}\label{fig:teaser}
 \input{sec/conclusion}
 
 \section*{Data and Code Availability}
-Telemetry: Renewvia mini-grid dataset \cite{selby2026highfrequency,renewvia2026repo} (CC BY-SA 4.0 \cite{renewvia2026licence}),
-sites by code S01--S16 only; no customer-level table was used. Code (MIT), protocol, raw run records and the analysis that
-generates every number: \url{https://github.com/CAN-Aidoo/minigrid-shield-2}. An archival DOI will be added at release.
+The raw Renewvia telemetry \cite{selby2026highfrequency,renewvia2026repo} is not redistributed; it is available from the
+source under CC BY-SA 4.0. Sites are named by code only (S01--S16), and no customer-level table was used. The repository
+\url{https://github.com/CAN-Aidoo/minigrid-shield-2} holds the frozen protocol, the code (MIT), the run records and the derived
+data (CC BY-SA 4.0, including \texttt{analysis/derived/heldout\_outage\_days.csv}); in a fresh clone, \texttt{make all}
+regenerates every table, figure, number and this paper from them. Paper text: CC BY 4.0; figures and tables derived from the Renewvia data: CC BY-SA 4.0. An archival DOI will be
+added at release.
 
 \section*{AI-Use Statement}
 The author set the research question, directed the work, made the study's decisions and is solely responsible for the

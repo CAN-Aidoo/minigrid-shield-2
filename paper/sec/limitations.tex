@@ -1,20 +1,26 @@
 \section{Limitations and Deviations}\label{sec:lim}
 \emph{Scope.} Everything is simulation on measured data: a single-bus plant with assumed sizing ratios, driven by measured load
-and PV reconstructed from measurement where it was curtailed; coverage and shortfall are of the reconstructed net load. Outage
+and PV reconstructed from measurement where it was curtailed; coverage and shortfall are of the reconstructed net load. The
+reconstruction is large at some sites (uplift \pvUpliftSiteSix{} at S06, \pvUpliftSiteEight{} at S08), its error on truly
+curtailed intervals cannot be measured, and these are the sites where the certificate forced $F$ most (Sec.~\ref{sec:q4}). Outage
 censoring removes or fills stressed hours, so demand is likely understated. Four primary sites, one season of held-out data and
 telemetry-only forecasts limit transfer; no claim is made about a population of sites, real fuel use or real reliability.
 $A_\delta$ measures load a full-generator fallback would have served, not customer reliability. The guarantee is a long-run
-day-level frequency, and harm deferred to the next day (end-of-day state of charge) is not bounded by it.
+day-level frequency, and harm deferred to the next day (end-of-day state of charge) is not bounded by it. The pooled Q1 result
+hides that all SAC shortfall days were at one site (S15), which alone could not support ``$\le\alpha$'', and the confirmatory
+block inherits the evaluation-stage ACI state ($\alpha_{d1}$) by design.
 
 \emph{Design choices that shape the cost.} The \desBattH\,h battery and percentile sizing (C1--C3) were chosen after a calibration-day
-pilot so that the $\kappa<1$ contrast existed; the 4\,h battery (the rejected drafted sizing, \texttt{PROTOCOL.md}:186--189, 618--620) was not run. The rollout coefficient was tuned with in-sample SAC
-policies, the certificate's levels with out-of-fold scores. SAC's power to detect a 5\% saving (a planning target, \texttt{analysis/POWER.md} \S4) was low,
+pilot so that the $\kappa<1$ contrast existed; the 4\,h battery (the rejected drafted sizing, \texttt{PROTOCOL.md}:186--189, 618--620) was not run. The rollout coefficient was tuned once, on the last month of calibration days with in-sample SAC policies and a five-policy
+union; the certificate's levels use out-of-fold scores and adapt online, so the comparison favours the certificate's
+calibration. The fuel model is linear in output with an assumed idle term (\desFuelIdle\,L/h per rated kW) and no start cost
+(\desFuelStartCost), which shapes the size of the cost and flatters policies that start often. SAC's power to detect a 5\% saving (a planning target, \texttt{analysis/POWER.md} \S4) was low,
 which is why MPC carries Q2; MPC reached the same decision. The Q1 rule keeps a \desConfPct\% level per cell, so over the eight
 confirmatory cells the false-refutation probability at a true rate of $\alpha$ is at most \desFamOptBAlphaTenEightUnion{} by the union
 bound (\desFamOptBAlphaTenEightIndep{} if cells were independent) under the adopted effective-sample rule, against
-\desFamOptAAlphaTenEightUnion{} for the raw rule (protocol Sec.~2.3 and decision~8).
+\desFamOptAAlphaTenEightUnion{} for the raw rule (protocol Sec.~2.3 and decision~8; computed at the planned sample size).
 
-\emph{Deviations, all dated in the protocol.} DV1: the MPC horizon is the remaining length of the latest vintage, not always 24\,h.
+\emph{Deviations, all dated in the protocol.} DV1: the MPC horizon is the remaining length of the latest vintage, not always \desHorizonH\,h.
 DV2: the fuel-adjustment coefficient is exactly $\desFuelSlope/\desEtaBat$ L/kWh. DV3: the clock-fix check uses the nearest 30
 qualifying days where a 30-day window (\texttt{PROTOCOL.md}:461, 671) had none. DV4: the MPC timeout check is wall-time dependent and was kept as is. At the code
 freeze one validation check (V9, clock-fix centroid) failed at an unused site and was kept as a documented failure. On
@@ -25,7 +31,9 @@ V9 (unchanged) and one V4 sub-test that cannot pass once G2 is approved.
 \emph{Audit notes.} The held-out paths of the analysis script and two readings (R-g, MPC bootstrap indices; R-h, the censoring
 rule (a) day definition) were committed after the held-out data existed; they apply the frozen decision rules unchanged, and the
 auditor found no threshold changed. The censoring rule (a) sensitivity is an approximation: it reuses the rule-(b) runs on the
-days rule (a) keeps (it drops \censAHeldDroppedPrimary{} of \censAHeldUsablePrimary{} primary days, \censAHeldDroppedSiteFifteen{} of them at S15), without re-simulating the ACI sequence or the carried state of charge, with frozen artefacts, and it is weak
+days rule (a) keeps (it drops \censAHeldDroppedPrimary{} of \censAHeldUsablePrimary{} primary days, \censAHeldDroppedSiteFifteen{} of them at S15, and
+all \censAHeldDroppedSiteThirteen{} S13 days of the pool; SAC shortfall days fall from \qOneHeldKappaOneTwoSACk{} to
+\censAHeldKappaOneTwoSACk{} at $\kappa=\desKappaA$, so the shortfalls sit on outage-affected days), without re-simulating the ACI sequence or the carried state of charge, with frozen artefacts, and it is weak
 evidence where many days vanish. MPC solves hit the \desMPCTimeLimit\,s limit in \mpcShareHeldKappaOneTwoCertSiteTwelve\% and \mpcShareHeldKappaOneZeroCertSiteTwelve\% of solves at
 S12 at $\kappa=\desKappaA$ and $\desKappaB$ on the held-out stage (flag: more than \desMPCFlagPct\%) (and in several evaluation cells); those results are flagged, and MPC arms
 are not bit-reproducible.

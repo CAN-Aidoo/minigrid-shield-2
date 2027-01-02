@@ -30,6 +30,6 @@ ax.axvline(0, color=OI["black"], lw=0.6)
 ax.text(0.99, 0.10, "thick bars: margin $m$ per cell (held-out)\nopen: evaluation, filled: held-out", transform=ax.transAxes,
         ha="right", va="bottom", fontsize=6)
 ax.set_xlabel(r"$\Delta r$ (rollout $-$ certificate shortfall share)")
-ax.set_ylabel(r"$\Delta F=F_{\mathrm{cert}}-F_{\mathrm{roll}}$ (L/site-day)")
+ax.set_ylabel(r"$\Delta F=F_{\mathrm{cert}}-F_{\mathrm{roll}}$ (sim. L/site-day)")
 ax.legend(loc="upper right", ncol=2, handletextpad=0.2, columnspacing=0.6)
 save(fig, "fig_q3")

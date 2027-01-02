@@ -18,5 +18,5 @@ Preregistration: `PROTOCOL.md` frozen at commit 8a4c5c1 (G1, 2026-12-25) before 
 See `CITATION.cff`.
 
 ## Licence
-Code: MIT (`LICENSE`). Paper text and figures: CC BY 4.0.
-Data: the raw Renewvia telemetry is not redistributed here; it is available from the source under CC BY-SA 4.0. Every data file in this repository derived from it (for example `analysis/derived/`, `results/`) is shared under **CC BY-SA 4.0** (share-alike), with attribution to Renewvia Energy; see `paper/refs.bib` entry `renewvia2026licence`.
+Code: MIT (`LICENSE`). Paper text: CC BY 4.0. Figures and tables that plot or tabulate results derived from the Renewvia data: CC BY-SA 4.0 (share-alike), like the derived data.
+Data: the raw Renewvia telemetry is not redistributed here; it is available from the source under CC BY-SA 4.0. Every data file in this repository derived from it (for example `analysis/derived/`, `results/`) is shared under **CC BY-SA 4.0** (share-alike), with attribution to Renewvia Energy; see `paper/refs.bib` entry `selby2026highfrequency`.

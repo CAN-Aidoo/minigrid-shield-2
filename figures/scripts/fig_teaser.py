@@ -27,7 +27,7 @@ for j, arm in enumerate(show):
 a.axhline(1.0, color=OI["black"], lw=0.8, ls="--")
 a.text(len(x) - 0.55, 1.0, "LF", va="bottom", ha="right", fontsize=6.5)
 a.set_xticks(x, [kappa_label(k) for k in KAPPA_ORDER])
-a.set_ylabel("fuel / LF fuel (held-out)")
+a.set_ylabel("simulated fuel / LF fuel")
 a.set_ylim(0, None)
 a.set_title("(a) cost", loc="left"); a.set_xlabel(r"$\kappa$")
 

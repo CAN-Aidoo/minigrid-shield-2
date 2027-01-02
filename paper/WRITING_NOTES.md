@@ -103,3 +103,17 @@ Typed integers that are protocol design facts are listed in NEEDED_NUMBERS.md.
   the claim is the combination. No "first" claim in the text.
 - Build: 0 errors, 0 overfull boxes, undefined citations only the five TODO- keys; 7 pages including references.
 - Grep `[0-9]+\.[0-9]+` in sec/*.tex and main.tex: only "Sec.~2.3", "Prop.~4.1", TikZ and tabcolsep lengths, "CC BY-SA 4.0".
+
+## Revision round 2 (2027-01-02, P6 red team; details in REVISION_P6.md)
+- New claims -> macros: S15 concentration qOneHeld<K>SACSiteFifteen{k,n,EffUB} + aciHeldAlphaTenSiteFifteenErrRate (EXPL);
+  α_{d1} aciHeldAlphaTen{SiteSix,SiteFifteen,SiteEight}AlphaDOne (SEC); φ̂ evalPhiDev; PV uplift pvUplift{SiteSix,SiteEight,SiteTwelve}
+  and Spearman forcedUpliftRho{Held,Eval}<K> (EXPL, n = 4 sites); ffref contrast qThree{Held,Eval}<K>Ffref* (SEC, RESULTS.md);
+  MPC flags mpcFlagHeld<K>Cert, mpcFlagEval*; start cost desFuelStartCost; idle desFuelIdle; censoring (a)
+  censAHeldDropped{Primary,SiteFifteen,SiteThirteen}, censAHeldKappaOneTwoSACk; family-wise at planned n (power.py).
+- "CC cheaper and safer than LF at κ ≥ 1" -> Table III macros (κ 1.2: 6.922 < 7.622 L, 75 < 199 AS; κ 1.0: 6.853 < 7.117, 103 < 200).
+- "per run, rollout rates near or below α at κ ≥ 0.8" -> RollASRunDays / (desNSACRuns × NSiteDays): 553/5260, 346/5260, 581/5260 (inference from macros, no per-run macro).
+- "ffref: no safety gain at κ 1.0, 0.8, small fuel saving; κ 1.2 safer at fuel cost" -> qThreeHeld<K>Ffref{CertASRunDays,ASRunDays,DeltaF}.
+- α_{d1} > α ⇒ narrower bounds: from the ACI rule q_δ = quantile(1 − α_δ) (PROTOCOL.md:285-287).
+- Citation keys swapped per audit/citation_map.md; renewvia2026licence merged into selby2026highfrequency.
+- Build: 0 errors, 0 undefined citations or references, 0 overfull; 8 pages including references.
+- Grep `[0-9]+\.[0-9]+` in sec/*.tex, main.tex: only "Sec.~2.3", "Prop.~4.1", TikZ/tabcolsep lengths, "CC BY(-SA) 4.0".

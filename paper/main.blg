@@ -8,55 +8,49 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: refs.bib
-Warning--I didn't find a database entry for "TODO-predecessor"
-Warning--I didn't find a database entry for "TODO-sac"
-Warning--I didn't find a database entry for "TODO-clopperpearson"
-Warning--I didn't find a database entry for "TODO-blockbootstrap"
-Warning--I didn't find a database entry for "TODO-holm"
 -- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
 -- http://www.michaelshell.org/tex/ieeetran/bibtex/
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 23 entries,
+You've used 27 entries,
             4087 wiz_defined-function locations,
-            939 strings with 12637 characters,
-and the built_in function-call counts, 12547 in all, are:
-= -- 1017
-> -- 351
-< -- 14
-+ -- 174
-- -- 86
-* -- 607
-:= -- 2173
-add.period$ -- 46
-call.type$ -- 23
-change.case$ -- 44
-chr.to.int$ -- 36
-cite$ -- 23
-duplicate$ -- 932
-empty$ -- 1007
-format.name$ -- 99
-if$ -- 2758
+            961 strings with 13374 characters,
+and the built_in function-call counts, 15612 in all, are:
+= -- 1226
+> -- 431
+< -- 56
++ -- 219
+- -- 97
+* -- 745
+:= -- 2561
+add.period$ -- 55
+call.type$ -- 27
+change.case$ -- 29
+chr.to.int$ -- 132
+cite$ -- 27
+duplicate$ -- 1144
+empty$ -- 1284
+format.name$ -- 114
+if$ -- 3497
 int.to.chr$ -- 0
-int.to.str$ -- 23
-missing$ -- 237
-newline$ -- 136
-num.names$ -- 23
-pop$ -- 662
+int.to.str$ -- 27
+missing$ -- 255
+newline$ -- 152
+num.names$ -- 29
+pop$ -- 734
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 916
+skip$ -- 1158
 stack$ -- 0
-substring$ -- 165
-swap$ -- 629
-text.length$ -- 2
+substring$ -- 363
+swap$ -- 815
+text.length$ -- 12
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 23
+type$ -- 27
 warning$ -- 0
-while$ -- 27
-width$ -- 25
-write$ -- 281
-(There were 5 warnings)
+while$ -- 49
+width$ -- 29
+write$ -- 310

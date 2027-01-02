@@ -38,9 +38,10 @@ the next step to the end of the day, the reserve is computed backwards:
 r_k=\min\!\big(s_{\max},\max(s_{\min},r_{k+1}+c_k)\big),\ \ \Rs=r_0,
 \end{equation}
 with $r_L=s_{\min}$ at the day end.
-$\Rs$ is the stored energy the fallback needs to serve every net load inside the bound until the day ends; it generalises the
-$n$-interval cut of \cite{hussain2018proactive} and is not a new formula. The condition $\mathcal C$ adds an $O(d)$ power test
-during the start delay \cite{TODO-predecessor}. The shield tries the policy's action, then safer candidates, and finally $F$
+$\Rs$ is the stored energy the fallback needs to serve every net load inside the bound until the day ends; with no generator credit, no forecast
+error, unit efficiencies and a window over the $n{+}1$ steps that \cite[Eq.~(13)]{hussain2018proactive} sums and net load in $[0,P_{\mathrm{inv}}]$, it reduces to
+that cut, so it is not a new formula. The condition $\mathcal C$ adds an $O(d)$ power test
+during the start delay \cite{aidoo2026reserve}. The shield tries the policy's action, then safer candidates, and finally $F$
 itself; it applies the first candidate whose worst-case next state keeps $s'\ge\Rs(\rho')$, adds no avoidable shortfall now and
 satisfies $\mathcal C$ (Fig.~\ref{fig:pipeline}). $\cert$ has no parameter beyond $\alpha$ and costs $O(P)$ per step.
 

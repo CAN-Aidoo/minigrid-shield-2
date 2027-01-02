@@ -1,6 +1,8 @@
 \section{Experimental Setup}\label{sec:setup}
 \emph{Pre-registration.} The question, refutation clauses, decision rules and margins were frozen at gate G1 (protocol commit
-\texttt{8a4c5c1}) before any scored run; the scored code was frozen at \texttt{d7f7f62}. Every rule was applied once to an
+\texttt{8a4c5c1}) before any scored run; the scored code was frozen at \texttt{d7f7f62}, and the held-out stage ran on \texttt{f8c8a76}, which adds only a
+loader and logging (Sec.~\ref{sec:lim}). The held-out paths of the analysis script were written after the held-out data
+existed and apply the frozen rules. Every rule was applied once to an
 evaluation stage and then, unchanged and with frozen artefacts, once to a held-out stage, which is confirmatory.
 
 \emph{Data.} We use the Renewvia VRM telemetry \cite{selby2026highfrequency,renewvia2026repo}, referred to by site codes only.
@@ -19,7 +21,7 @@ generator grid is $\kappa\in\{\desKappaA,\desKappaB,\desKappaC,\klow\}$, where $
 that makes a typical calibration day have a deficit run longer than the longest rollout window. Start delays are $d\in\{\desDLow,\desDHigh\}$
 steps.
 
-\emph{Inner policies and arms.} SAC \cite{TODO-sac} is trained unshielded on calibration days (\desNSeeds{} seeds per $\kappa\times d$) and
+\emph{Inner policies and arms.} SAC \cite{haarnoja2018sac} is trained unshielded on calibration days (\desNSeeds{} seeds per $\kappa\times d$) and
 shielded only at deployment. A certainty-equivalent MPC (\desMPCStepMin-min MILP on the latest vintage, HiGHS, gap $\desMPCGap$, \desMPCTimeLimit\,s limit,
 $d=\desDLow$) is the positive control. LF and cycle charging are unshielded baselines; never-on and random policies stress the
 certificate. The primary certificate uses the ACI bound at $\alpha=\desAlphaPrim$ ($\gamma=\desGammaPrim$); secondary arms use
@@ -28,11 +30,11 @@ forecast-free shield.
 
 \emph{Decision rules} (verbatim labels in Sec.~\ref{sec:results}). \textbf{Q1:} per $\kappa\times$\{SAC, MPC\}, $k$ = days with an
 avoidable shortfall in any certified run of the class, $n$ = usable days; \dec{supported} if the one-sided \desConfPct\% Clopper--Pearson
-\cite{TODO-clopperpearson} upper bound on the effective sample $(k/\mathrm{DEFF},n/\mathrm{DEFF})$ is $\le\alpha$,
+\cite{clopper1934confidence} upper bound on the effective sample $(k/\mathrm{DEFF},n/\mathrm{DEFF})$ is $\le\alpha$,
 \dec{refuted} if the lower bound is $>\alpha$, else \dec{inconclusive}; DEFF is a design effect for serially correlated days with
 lag-1 correlation floored at \desPhiFloor. Separately, any covered day with an avoidable shortfall refutes. \textbf{Q2:} one-sided
 test that the paired mean $\DLF=F^{\mathrm{cert}}-F^{\mathrm{LF}}$ (L per site-day, SoC-adjusted) is below 0, by a two-way bootstrap
-over seeds and \desBootBlock-day blocks of days \cite{TODO-blockbootstrap}, Holm \cite{TODO-holm} over the \desHolmTests{} tests; a $\kappa$ cell is
+over seeds and \desBootBlock-day blocks of days \cite{politis1992circular}, Holm \cite{holm1979sequential} over the \desHolmTests{} tests; a $\kappa$ cell is
 \dec{refuted} if neither class is significant. \textbf{Q3:} certificate vs rollout, SAC pooled over $d$; $\Delta r$ = rollout minus
 certificate share of runs with a shortfall per site-day, $\Delta F=F^{\mathrm{cert}}-F^{\mathrm{roll}}$, one-sided bounds at
 $1-\desBonf$; margin $m=\desMarginPct\%$ of the cell's mean LF fuel. At $\kappa<1$ the certificate \dec{beats} the rollout shield if
