@@ -3,7 +3,7 @@
 Labelled as in the evaluation section below; nothing here is a confirmatory finding.
 
 ## EXPLORATORY: forced steps per certified run-day (charter G2 finding M4)
-PROTOCOL 2.1 lists forced steps among the intervention outcomes and 5.5 reports interventions descriptively; this distribution is not a pre-registered test, so it is EXPLORATORY. `forced` = steps (of 288) where the shield forced the fallback. Full table (both stages, per κ, arm set, and per primary site for SAC certified ACI α 0.10): `tables/forced_steps_by_stage.csv`.
+PROTOCOL 2.1 lists forced steps among the intervention outcomes and 5.5 reports interventions descriptively; this distribution is not a pre-registered test, so it is EXPLORATORY. `forced` = steps (of 288) where the shield forced the fallback. Full table (both stages, per κ, arm set, and per primary site for SAC certified ACI α 0.10): `tables/forced_steps_by_stage.csv`. Paper macros from this table (all EXPLORATORY): `forcedShare*`, `forcedMedian*`, per primary site `forcedShare<stage><κ>SAC<site>`, and the modal value over all certified arms `forcedModal*` / `forcedModalCount*`.
 
 | stage | κ | arms | sites | run-days | mean | p10 | median | p90 | share of steps forced | modal value (count) |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -14,7 +14,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _commit():
     try:
         out = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-        dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain"], capture_output=True, text=True).stdout.strip()
+        # the file being written is excluded: a previous run's numbers.tex must not mark its own successor dirty
+        dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--", ".", ":(exclude)paper/numbers.tex"],
+                               capture_output=True, text=True).stdout.strip()
         return out + ("-dirty" if dirty else "")
     except Exception:
         return "unknown"

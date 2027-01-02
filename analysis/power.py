@@ -376,6 +376,7 @@ def section_options(N):
     print(f"Markov days, phi = {PHI:.4f}, {R:,} replicates, seed {seed}; independent days: exact binomial.")
     print("C uses one-sided level 1 - 0.05/c with c = 4 (one inner-policy class) or 8 (4 kappa x SAC, MPC); Holm's first step")
     print("is the same test, so for 'any cell refuted' Holm = Bonferroni.")
+    out = {}
     for a, n, S in [(0.10, int(round(N["Pp"])), 4), (0.05, int(round(N["Ap"])), N["nsite"])]:
         lens = [n // S + (1 if i < n % S else 0) for i in range(S)]
         D = deff(n / S, 0, PHI)
@@ -400,9 +401,22 @@ def section_options(N):
             fam = []
             for cells in (4, 8):
                 fam.append(f"{min(1, cells * fr):.4f}/{1 - (1 - fr) ** cells:.4f}")
+            out[(a, lab)] = dict(n=n, kr=kr, fr=fr, fr_se=se, fr_indep=fri, union4=min(1, 4 * fr), indep4=1 - (1 - fr) ** 4,
+                                 union8=min(1, 8 * fr), indep8=1 - (1 - fr) ** 8)
             note = "" if c is None else f" (family designed for {c} cells)"
             print(f"   {lab:12s}  {kr:8d}        {fr:.4f} ({se:.4f})      {fri:.4f}   |  {fam[0]:>22s}       |"
                   f"  {fam[1]:>22s}       |  {pw[2]:.4f} / {pwi[2]:.4f}       |  {pw[3]:.4f} / {pwi[3]:.4f}{note}")
+    return out
+
+
+def familywise():
+    """Q1 false-refutation rates of section 3c (PROTOCOL 4.1 line 120, table line 630; G1-5), for analysis/analyse.py.
+    Same inputs, seed and code path as main(); printed output discarded."""
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        _, N = section_counts()
+        return section_options(N)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

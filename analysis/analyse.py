@@ -72,10 +72,39 @@ B = 10_000
 BLOCK = 7
 BOOT_SEED = 20261224
 HOLM_FW = 0.05
-BONF = 1 - 0.05 / 4
+BONF_ALPHA, BONF_CELLS = 0.05, 4
+BONF = 1 - BONF_ALPHA / BONF_CELLS
 MARGIN_FRAC = 0.05
 MPC_FLAG = 0.05
 KNAME = {1.2: "KappaOneTwo", 1.0: "KappaOneZero", 0.8: "KappaZeroEight", 0.4: "KappaLow"}
+MPC_EVAL_DAYS = 14                       # MPC on the first 14 evaluation days per primary site (PROTOCOL 8; G2 packet D3)
+SNAME = {"S06": "SiteSix", "S07": "SiteSeven", "S08": "SiteEight", "S09": "SiteNine", "S10": "SiteTen",
+         "S12": "SiteTwelve", "S13": "SiteThirteen", "S15": "SiteFifteen"}
+ANAME = {0.10: "AlphaTen", 0.05: "AlphaFive"}
+STNAME = {"evaluation": "Eval", "heldout": "Held"}
+
+# Design constants the scored code uses: experiments/mgs/config.py (imported, not copied) and experiments/data_prep.py
+# (read by name with ast, not executed). The analysis copies above are checked against them in design_check().
+sys.path.insert(1, os.path.join(ROOT, "experiments"))
+from mgs import config as MC  # noqa: E402
+
+
+def _script_const(rel, name):
+    import ast
+    for node in ast.parse(open(os.path.join(ROOT, rel)).read()).body:
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if isinstance(t, ast.Name) and t.id == name:
+                    return ast.literal_eval(node.value)
+    raise KeyError(f"{name} not found in {rel}")
+
+
+def design_check():
+    """The analysis constants must equal the ones the scored code ran with (no value is changed here)."""
+    assert TAU_A == MC.TAU_A and ALPHAS == MC.ALPHAS and GAMMA == MC.GAMMA and D_LEVELS == MC.D_LEVELS
+    assert SEEDS == MC.SAC_SEEDS and BOOT_SEED == MC.BOOT_SEED and PRIMARY == MC.PRIMARY and POOL_ADDED == MC.POOL_ADDED
+    assert KAPPAS[:3] == MC.KAPPA_FIXED and MC.ETA_C == MC.ETA_D
+    assert EXCLUDE_A_H == _script_const("experiments/data_prep.py", "EXCLUDE_H")
 
 
 # ======================================================================================================== io helpers
@@ -275,7 +304,7 @@ def build(ctx):
     # usable evaluation site-days per site: the ACI alpha 0.10 levels (policy-free, every usable day)
     ctx.days = {s: sorted(str(k) for k in LV[(s, 0.10)]["aci"].keys()) for s in POOL}
     # MPC: first 14 evaluation days per primary site; every held-out day (PROTOCOL 8; G2 packet D3)
-    ctx.mpc_days = {s: (ctx.days[s][:14] if STAGE == "evaluation" else list(ctx.days[s])) for s in PRIMARY}
+    ctx.mpc_days = {s: (ctx.days[s][:MPC_EVAL_DAYS] if STAGE == "evaluation" else list(ctx.days[s])) for s in PRIMARY}
     # integrity: every arm on every expected day; field sanity
     for (s, k, d), arms in E.items():
         for arm, recs in arms.items():
@@ -1140,6 +1169,8 @@ def numbers(ctx, ctx_h=None, extra=None):
               "results/raw/T_*"]
     if ctx_h is not None:
         inputs += ["results/raw/E_heldout_*", "results/raw/L_heldout_*", "heldout/sites_heldout_v3.pkl (outage field only)"]
+    inputs += ["design constants: experiments/mgs/config.py, experiments/data_prep.py (by name), results/validation.json, "
+               "analysis/power.py section 3c (results/datacheck/site_summary.csv, results/pilot/)"]
     N = Numbers(script=os.path.join(ROOT, "analysis", "analyse.py"), inputs=inputs)
     N.add("evalKappaLow", 0.4, fmt="{:.1f}", note="kappa_low (C3 rule; E/C cell names)")
     N.add("qOneEvalNPrimary", sum(len(ctx.days[s]) for s in PRIMARY), note="usable evaluation site-days, primary sites")
@@ -1196,7 +1227,188 @@ def numbers(ctx, ctx_h=None, extra=None):
         N.add(base + "Dec", r["decision"], note="Q3 decision")
     if ctx_h is not None:
         numbers_heldout(N, ctx_h, extra)
+    numbers_design(N, ctx)
+    numbers_more(N, ctx, "evaluation")
+    if ctx_h is not None:
+        numbers_more(N, ctx_h, "heldout", extra)
     N.write()
+
+
+def _tex_pow10(v):
+    e = math.log10(v)
+    assert abs(e - round(e)) < 1e-12, v
+    return f"10^{{{{{int(round(e))}}}}}"   # doubled braces: labnum applies str.format
+
+
+def numbers_design(N, ctx):
+    """Design constants (PROTOCOL section 9: every number from numbers.tex). Values come from experiments/mgs/config.py,
+    experiments/data_prep.py, results/validation.json, analysis/power.py and the analysis constants above."""
+    design_check()
+    src = "experiments/mgs/config.py"
+    for x, v in zip("ABC", MC.KAPPA_FIXED):
+        N.add(f"desKappa{x}", v, fmt="{:.1f}", note=f"{src} KAPPA_FIXED; kappa grid (PROTOCOL.md:197)")
+    N.add("desAlphaPrim", MC.ALPHAS[0], fmt="{:.2f}", note=f"{src} ALPHAS[0]; primary alpha (PROTOCOL.md:207)")
+    N.add("desAlphaSec", MC.ALPHAS[1], fmt="{:.2f}", note=f"{src} ALPHAS[1]; secondary alpha (PROTOCOL.md:207)")
+    N.add("desGammaPrim", MC.GAMMA[MC.ALPHAS[0]], fmt="{:.2f}", note=f"{src} GAMMA at alpha 0.10 (PROTOCOL.md:208)")
+    N.add("desGammaSec", MC.GAMMA[MC.ALPHAS[1]], fmt="{:.2f}", note=f"{src} GAMMA at alpha 0.05 (PROTOCOL.md:208)")
+    N.add("desMarginPct", 100 * MARGIN_FRAC, fmt="{:.0f}", note="analysis MARGIN_FRAC; m = 5% of mean LF fuel (PROTOCOL.md:90)")
+    N.add("desMPCFlagPct", 100 * MPC_FLAG, fmt="{:.0f}", note="analysis MPC_FLAG; MPC flag, % of solves (PROTOCOL.md:424)")
+    N.add("desPhiFloor", PHI_FLOOR, fmt="{:.3f}", note="analysis PHI_FLOOR; phi floor in DEFF (PROTOCOL.md:108)")
+    N.add("desEtaBat", MC.ETA_C, fmt="{:.2f}", note=f"{src} ETA_C = ETA_D; battery efficiencies (PROTOCOL.md:163)")
+    N.add("desPinvRatio", MC.P_INV_RATIO, fmt="{:.1f}", note=f"{src} P_INV_RATIO; P_inv = ratio x N_L (PROTOCOL.md:163)")
+    N.add("desSocMin", 100 * MC.SOC_MIN_FRAC, fmt="{:.0f}", note=f"{src} SOC_MIN_FRAC; SoC band lower, % (PROTOCOL.md:162)")
+    N.add("desMinLoad", 100 * MC.GEN_MIN_FRAC, fmt="{:.0f}", note=f"{src} GEN_MIN_FRAC; generator min load, % (PROTOCOL.md:163)")
+    N.add("desFuelSlope", MC.FUEL_A, fmt="{:.2f}", note=f"{src} FUEL_A; L/kWh (PROTOCOL.md:163)")
+    N.add("desFuelIdle", MC.FUEL_B_FRAC, fmt="{:.2f}", note=f"{src} FUEL_B_FRAC; L/h per kW rated (PROTOCOL.md:163)")
+    N.add("desBonfAlpha", BONF_ALPHA, fmt="{:.2f}", note="analysis BONF_ALPHA (PROTOCOL.md:110)")
+    N.add("desBonfCells", BONF_CELLS, note="analysis BONF_CELLS; Bonferroni over kappa cells (PROTOCOL.md:110)")
+    N.add("desBonf", BONF_ALPHA / BONF_CELLS, fmt=f"{BONF_ALPHA:.2f}/{BONF_CELLS}", note="analysis 1 - BONF; shown as 0.05/4")
+    N.add("desQuantile", 100 * MC.Q_SIZE, fmt="{:.1f}", note=f"{src} Q_SIZE; C1 sizing percentile (PROTOCOL.md:162)")
+    N.add("desSigmaFloor", MC.SIGMA_FLOOR_FRAC, fmt="{:.2f}", note=f"{src} SIGMA_FLOOR_FRAC; x N_net (PROTOCOL.md:283)")
+    N.add("desMPCGap", MC.MPC["gap"], fmt=_tex_pow10(MC.MPC["gap"]), note=f"{src} MPC gap; math mode (PROTOCOL.md:313)")
+    N.add("desTauA", MC.TAU_A, fmt=_tex_pow10(MC.TAU_A), note=f"{src} TAU_A, kWh; math mode (PROTOCOL.md:67)")
+    # integer design facts
+    N.add("desStepMin", round(MC.DT_H * 60), note=f"{src} DT_H; plant step, min")
+    N.add("desStepsPerDay", MC.P, note=f"{src} P; steps per operating day")
+    N.add("desDayStartH", MC.DAY_START_H, note=f"{src} DAY_START_H; operating day starts, h local")
+    N.add("desVintageStepH", MC.ISSUE_HOURS[1] - MC.ISSUE_HOURS[0], note=f"{src} ISSUE_HOURS; vintage spacing, h")
+    N.add("desHorizonH", round(MC.HORIZON * MC.DT_H), note=f"{src} HORIZON x DT_H; forecast horizon, h")
+    N.add("desDLow", MC.D_LEVELS[0], note=f"{src} D_LEVELS[0]; generator start delay d, steps")
+    N.add("desDHigh", MC.D_LEVELS[1], note=f"{src} D_LEVELS[1]")
+    N.add("desNSeeds", len(MC.SAC_SEEDS), note=f"{src} SAC_SEEDS")
+    N.add("desNSACRuns", len(MC.SAC_SEEDS) * len(MC.D_LEVELS), note="SAC runs per kappa = seeds x d levels")
+    N.add("desBattH", round(MC.BATT_H), note=f"{src} BATT_H; battery hours (C2)")
+    N.add("desCensorH", round(_script_const("experiments/data_prep.py", "IMPUTE_MAX_H")),
+          note="experiments/data_prep.py IMPUTE_MAX_H; censoring rule (b) threshold, h")
+    N.add("desCensorAH", round(EXCLUDE_A_H), note="experiments/data_prep.py EXCLUDE_H; censoring rule (a) threshold, h")
+    N.add("desMPCStepMin", round(MC.MPC["dt_h"] * 60), note=f"{src} MPC dt_h; MPC step, min")
+    N.add("desMPCTimeLimit", round(MC.MPC["time_limit"]), note=f"{src} MPC time_limit, s")
+    N.add("desMPCEvalDays", MPC_EVAL_DAYS, note="analysis MPC_EVAL_DAYS; MPC evaluation days per primary site")
+    nh = sum(1 for r in ctx.tables["q2"] if r.get("role", "").startswith("confirmatory"))
+    N.add("desHolmTests", nh, note="confirmatory Q2 rows in the Holm family (PROTOCOL.md:391)")
+    N.add("desBootBlock", BLOCK, note="analysis BLOCK; bootstrap block, days (PROTOCOL.md:384)")
+    N.add("desBootB", B, fmt="{:,}", note="analysis B; bootstrap resamples (PROTOCOL.md:384)")
+    N.add("desConfPct", round(100 * CONF), note="analysis CONF; confidence level, %")
+    val_j = json.load(open(os.path.join(ROOT, "results", "validation.json")))
+    N.add("desNValChecks", len(val_j["checks"]), note="results/validation.json checks (frozen validation record)")
+    # G1-5 familywise disclosure: analysis/power.py section 3c (PROTOCOL.md:120, 630), recomputed with its fixed seed
+    sys.path.insert(0, os.path.join(ROOT, "analysis"))
+    import power
+    fw = power.familywise()
+    for a in (0.10, 0.05):
+        for lab, tag in (("A raw", "OptA"), ("B eff-n", "OptB")):
+            r = fw[(a, lab)]
+            base = f"desFam{tag}{ANAME[a]}"
+            N.add(base + "RefuteK", r["kr"], note=f"power.py 3c: refute iff k >= this (n {r['n']})")
+            N.add(base + "CellMarkov", r["fr"], fmt="{:.4f}", note="power.py 3c: per-cell false refutation at p = alpha, Markov days")
+            N.add(base + "CellIndep", r["fr_indep"], fmt="{:.4f}", note="power.py 3c: per-cell false refutation, independent days")
+            N.add(base + "FourUnion", r["union4"], fmt="{:.4f}", note="power.py 3c: 4 cells, union bound (Markov)")
+            N.add(base + "FourIndep", r["indep4"], fmt="{:.4f}", note="power.py 3c: 4 cells, if cells independent (Markov)")
+            N.add(base + "EightUnion", r["union8"], fmt="{:.4f}", note="power.py 3c: 8 cells, union bound (Markov)")
+            N.add(base + "EightIndep", r["indep8"], fmt="{:.4f}", note="power.py 3c: 8 cells, if cells independent (Markov)")
+
+
+def _baseline(ctx, k, arm):
+    """LF / CC per kappa, primary sites, both d levels (the run-days behind lf_mean): fuel, unserved energy, AS run-days."""
+    recs = [ctx.rec[(s, k, d, arm)][ds] for s in PRIMARY for d in D_LEVELS for ds in ctx.days[s]]
+    return dict(fuel=float(np.mean([r["fuel_adj"] for r in recs])), U=float(np.mean([r["U"] for r in recs])),
+                as_rd=int(sum(r["AS"] for r in recs)), n=len(recs))
+
+
+def numbers_more(N, ctx, stage, extra=None):
+    """Numbers the draft needs (paper/NEEDED_NUMBERS.md, 2027-01-02), per stage; each from the tables written above."""
+    st = STNAME[stage]
+    for k in KAPPAS:
+        K = KNAME[k]
+        # Q2 baselines beside their fuel (G1-8; G2 charter condition 9): descriptive
+        for arm in ("LF", "CC"):
+            b = _baseline(ctx, k, arm)
+            if arm == "LF":
+                assert abs(b["fuel"] - ctx.q3[k]["lf_mean"]) < 1e-9
+            base = f"qTwo{st}{K}{arm}"
+            N.add(base + "Fuel", b["fuel"], fmt="{:.3f}", note=f"{stage} mean {arm} fuel L/site-day, primary, both d (G1-8)")
+            N.add(base + "Unserved", b["U"], fmt="{:.3f}", note=f"{stage} mean {arm} unserved energy kWh/site-day (G1-8)")
+            N.add(base + "ASRunDays", b["as_rd"], note=f"{stage} {arm} AS run-days (G1-8)")
+            N.add(base + "RunDays", b["n"], note=f"{stage} {arm} run-days (primary sites x 2 d)")
+        # Q2 classifier (5.3): unshielded SAC Delta^LF and give-back G
+        cl = [c for c in ctx.tables["cl"] if c["kappa"] == k][0]
+        base = f"qTwo{st}{K}SACUnsh"
+        N.add(base + "Delta", cl["SAC_unsh_delta"], fmt="{:.3f}", note=f"{stage} unshielded SAC Delta^LF L/site-day (5.3)")
+        N.add(base + "Lo", cl["SAC_unsh_ci_lo"], fmt="{:.3f}", note=f"{stage} unshielded SAC Delta^LF 95% lower")
+        N.add(base + "Hi", cl["SAC_unsh_ci_hi"], fmt="{:.3f}", note=f"{stage} unshielded SAC Delta^LF 95% upper")
+        if cl["SAC_G_defined"] is True:
+            N.add(f"qTwo{st}{K}SACG", cl["SAC_G"], fmt="{:.1f}", note=f"{stage} SAC give-back G (5.3; defined cells only)")
+        # Q3 counts and union rates
+        q = ctx.q3[k]
+        base = f"qThree{st}{K}"
+        N.add(base + "CertASRunDays", q["cert_as_rundays"], note=f"{stage} certificate AS run-days, 20 SAC runs")
+        N.add(base + "RollASRunDays", q["roll_as_rundays"], note=f"{stage} rollout AS run-days, 20 SAC runs")
+        N.add(base + "CertASUnionDays", q["cert_as_union_days"], note=f"{stage} certificate AS site-days (union over runs)")
+        N.add(base + "RollASUnionDays", q["roll_as_union_days"], note=f"{stage} rollout AS site-days (union over runs)")
+        N.add(base + "NSiteDays", q["n_site_days"], note=f"{stage} Q3 site-days")
+        for r in ctx.tables["q3r"]:
+            if r["kappa"] == k:
+                tag = "Cert" if r["arm"].startswith("cert") else "Roll"
+                N.add(base + tag + "UnionRate", r["rate"], fmt="{:.3f}", note=f"{stage} {r['arm']} union AS rate (secondary)")
+                N.add(base + tag + "UnionCPLo", r["cp_lower_95"], fmt="{:.3f}", note=f"{stage} {r['arm']} 95% CP lower")
+                N.add(base + tag + "UnionCPHi", r["cp_upper_95"], fmt="{:.3f}", note=f"{stage} {r['arm']} 95% CP upper")
+        # MPC time-limit shares (5.6), per site and aggregate
+        for r in ctx.tables["mpc"]:
+            if r["kappa"] == k:
+                tag = "Cert" if r["arm"] == "MPC|cert_aci_0.10" else "None"
+                site = "AllPrimary" if r["site"] == "all primary" else SNAME[r["site"]]
+                N.add(f"mpcShare{st}{K}{tag}{site}", 100 * r["share"], fmt="{:.1f}",
+                      note=f"{stage} {r['arm']} {r['site']}: % of solves hitting the time limit or no incumbent (5.6)")
+    # Q4 secondary bound types (SECONDARY)
+    for r in ctx.tables["q4bt"]:
+        base = f"qFour{st}{ANAME[r['alpha']]}{r['bound'].capitalize()}"
+        N.add(base + "ErrRate", r["err_rate"], fmt="{:.3f}", note=f"SECONDARY {stage} policy-free err rate, {r['bound']}")
+        N.add(base + "ErrLo", r["err_cp_lo"], fmt="{:.3f}", note="SECONDARY 95% CP lower")
+        N.add(base + "ErrHi", r["err_cp_hi"], fmt="{:.3f}", note="SECONDARY 95% CP upper")
+        for k in KAPPAS:
+            kk = f"k{k:.1f}"
+            N.add(base + KNAME[k] + "DeltaF", r[f"dF_vs_LF_{kk}"], fmt="{:.3f}", note="SECONDARY Delta F vs LF, L/site-day")
+            N.add(base + KNAME[k] + "DeltaFLo", r[f"dF_lo_{kk}"], fmt="{:.3f}", note="SECONDARY 95% lower")
+            N.add(base + KNAME[k] + "DeltaFHi", r[f"dF_hi_{kk}"], fmt="{:.3f}", note="SECONDARY 95% upper")
+    # Q1: ACI block bounds and R5 / R7 / F3 day counts per site
+    for r in ctx.tables["aci"]:
+        if r["site"] in SNAME:
+            N.add(f"aci{st}{ANAME[r['alpha']]}{SNAME[r['site']]}BlockBound", r["block_bound"], fmt="{:.3f}",
+                  note=f"{stage} ACI block bound, {r['site']}")
+    for r in ctx.tables["modes"]:
+        base = f"modes{st}{ANAME[r['alpha']]}{SNAME[r['site']]}"
+        N.add(base + "RFive", r["R5_aci"], note=f"{stage} R5 days (ACI), {r['site']}")
+        N.add(base + "RSeven", r["R7_aci"], note=f"{stage} R7 days (ACI), {r['site']}")
+        N.add(base + "FThree", r["F3_days_any_cert_arm"], note=f"{stage} F3 days (any certified arm), {r['site']}")
+        N.add(base + "NDays", r["n_days"], note=f"{stage} usable days, {r['site']}")
+    if stage == "evaluation":
+        # selected rollout coefficient c per (kappa, d, W, alpha) (design input, shared by both stages)
+        for r in ctx.tables["ct"]:
+            w = "WdPlusOne" if r["W"] == r["d"] + 1 else "WThreeD"
+            assert r["W"] in (r["d"] + 1, 3 * r["d"])
+            dn = "DThree" if r["d"] == 3 else "DSix"
+            N.add(f"cTune{KNAME[r['kappa']]}{dn}{w}{ANAME[r['alpha']]}", r["c"], fmt="{:g}",
+                  note=f"selected rollout coefficient c (C8), none_qualified={r['none_qualified']}")
+        return
+    # held-out only: exploratory forced steps per primary site and modal value; censoring rule (a)
+    for r in extra["forced"]:
+        s2 = STNAME[r["stage"]]
+        if r["arms"] == "SAC|cert_aci_0.10" and r["sites"] in SNAME:
+            N.add(f"forcedShare{s2}{KNAME[r['kappa']]}SAC{SNAME[r['sites']]}", 100 * r["share_steps_forced"], fmt="{:.1f}",
+                  note=f"EXPLORATORY: % of steps forced, SAC cert ACI 0.10, {r['sites']} (charter M4)")
+        if r["arms"] == "all certified arms":
+            N.add(f"forcedModal{s2}{KNAME[r['kappa']]}All", r["modal_value"], fmt="{:.0f}",
+                  note="EXPLORATORY: modal forced steps per run-day of 288, all certified arms, 8 sites (charter M4)")
+            N.add(f"forcedModalCount{s2}{KNAME[r['kappa']]}All", r["modal_count"],
+                  note="EXPLORATORY: run-days at the modal value")
+    cs = extra["cens_sites"]
+    N.add("censAHeldDroppedPrimary", sum(r["dropped_rule_a"] for r in cs if r["site"] in PRIMARY),
+          note="SENSITIVITY (5.6) held-out primary site-days dropped by censoring rule (a)")
+    N.add("censAHeldUsablePrimary", sum(r["usable_rule_b"] for r in cs if r["site"] in PRIMARY),
+          note="held-out primary usable site-days under rule (b)")
+    for r in cs:
+        N.add(f"censAHeldDropped{SNAME[r['site']]}", r["dropped_rule_a"], note=f"rule (a) days dropped, {r['site']}")
+        N.add(f"censAHeldUsable{SNAME[r['site']]}", r["usable_rule_b"], note=f"rule (b) usable days, {r['site']}")
 
 
 def fmt(v, nd=3):
@@ -1929,7 +2141,9 @@ def exploratory_md_heldout(ctx, forced):
     L.append("PROTOCOL 2.1 lists forced steps among the intervention outcomes and 5.5 reports interventions descriptively; this "
              "distribution is not a pre-registered test, so it is EXPLORATORY. `forced` = steps (of 288) where the shield forced "
              "the fallback. Full table (both stages, per κ, arm set, and per primary site for SAC certified ACI α 0.10): "
-             "`tables/forced_steps_by_stage.csv`.")
+             "`tables/forced_steps_by_stage.csv`. Paper macros from this table (all EXPLORATORY): `forcedShare*`, "
+             "`forcedMedian*`, per primary site `forcedShare<stage><κ>SAC<site>`, and the modal value over all certified arms "
+             "`forcedModal*` / `forcedModalCount*`.")
     L.append("")
     L.append("| stage | κ | arms | sites | run-days | mean | p10 | median | p90 | share of steps forced | modal value (count) |")
     L.append("|---|---|---|---|---|---|---|---|---|---|---|")
@@ -2009,7 +2223,7 @@ def main():
                 "EXPLORATORY (charter M4): forced steps per certified run-day by kappa and stage")
     vd, met = verdict(ctx_h)
     set_stage("heldout")
-    numbers(ctx_e, ctx_h, dict(verdict=vd, forced=forced))
+    numbers(ctx_e, ctx_h, dict(verdict=vd, forced=forced, cens_sites=cens_sites))
     with open(os.path.join(ROOT, "analysis", "RESULTS.md"), "w") as f:
         f.write("\n".join(results_md_heldout(ctx_h, ctx_e, cens, cens_sites, comp, forced) + ctx_e.results_lines) + "\n")
     with open(os.path.join(ROOT, "analysis", "EXPLORATORY.md"), "w") as f:
