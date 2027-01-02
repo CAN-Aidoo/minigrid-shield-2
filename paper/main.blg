@@ -1,0 +1,62 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: IEEEtran.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: refs.bib
+Warning--I didn't find a database entry for "TODO-predecessor"
+Warning--I didn't find a database entry for "TODO-sac"
+Warning--I didn't find a database entry for "TODO-clopperpearson"
+Warning--I didn't find a database entry for "TODO-blockbootstrap"
+Warning--I didn't find a database entry for "TODO-holm"
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+
+Done.
+You've used 22 entries,
+            4087 wiz_defined-function locations,
+            933 strings with 12289 characters,
+and the built_in function-call counts, 12096 in all, are:
+= -- 979
+> -- 338
+< -- 14
++ -- 168
+- -- 83
+* -- 584
+:= -- 2085
+add.period$ -- 44
+call.type$ -- 22
+change.case$ -- 44
+chr.to.int$ -- 36
+cite$ -- 22
+duplicate$ -- 896
+empty$ -- 968
+format.name$ -- 95
+if$ -- 2659
+int.to.chr$ -- 0
+int.to.str$ -- 22
+missing$ -- 231
+newline$ -- 131
+num.names$ -- 22
+pop$ -- 645
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 2
+skip$ -- 882
+stack$ -- 0
+substring$ -- 166
+swap$ -- 608
+text.length$ -- 2
+text.prefix$ -- 0
+top$ -- 5
+type$ -- 22
+warning$ -- 0
+while$ -- 26
+width$ -- 24
+write$ -- 270
+(There were 5 warnings)

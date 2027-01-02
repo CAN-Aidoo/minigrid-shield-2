@@ -1,0 +1,47 @@
+\section{Experimental Setup}\label{sec:setup}
+\emph{Pre-registration.} The question, refutation clauses, decision rules and margins were frozen at gate G1 (protocol commit
+\texttt{8a4c5c1}) before any scored run; the scored code was frozen at \texttt{d7f7f62}. Every rule was applied once to an
+evaluation stage and then, unchanged and with frozen artefacts, once to a held-out stage, which is confirmatory.
+
+\emph{Data.} We use the Renewvia VRM telemetry \cite{selby2026highfrequency,renewvia2026repo}, referred to by site codes only.
+A frozen pipeline corrects a logger clock jump, bins to 5-min means, drops or imputes days with logged outages (censoring rule
+(b): a day with more than 6\,h of outage is dropped), and reconstructs available PV where the measured PV was curtailed. Sites with
+a logged generator had no usable day, so the plant's generator is simulated. Confirmatory (\emph{primary}) sites are S06, S08, S12
+and S15; S07, S09, S10 and S13 join them in an 8-site pool for a secondary test. Splits are chronological: calibration (before
+2024-06-01 12:00; everything is fitted here), evaluation (June--August 2024) and held-out (from 2024-09-01). The held-out stage
+has \qOneHeldNPrimary{} usable primary site-days and \qOneHeldNPool{} in the pool.
+
+\emph{Plant sizing (disclosed).} $N_{\mathrm{net}}$ and the load scale $N_L$ are \dQuantile{}th percentiles of 5-min means on
+calibration days; the battery holds 2\,h of $N_L$; $P_{\mathrm{inv}}=\dPinvRatio\,N_L$. These choices (C1--C3) were made by the
+author at G1 after a calibration-day pilot: with a 4\,h battery even a never-on policy inside the rollout shield had almost no
+shortfall days at the lowest $\kappa$, so the $\kappa<1$ contrast would not have existed. The 4\,h battery was not run; this is a limitation. The
+generator grid is $\kappa\in\{\dKappaA,\dKappaB,\dKappaC,\klow\}$, where $\klow=\heldKappaLow$ came from a pre-registered rule
+that makes a typical calibration day have a deficit run longer than the longest rollout window. Start delays are $d\in\{3,6\}$
+steps.
+
+\emph{Inner policies and arms.} SAC \cite{TODO-sac} is trained unshielded on calibration days (10 seeds per $\kappa\times d$) and
+shielded only at deployment. A certainty-equivalent MPC (15-min MILP on the latest vintage, HiGHS, gap $\dMPCGap$, 5\,s limit,
+$d=3$) is the positive control. LF and cycle charging are unshielded baselines; never-on and random policies stress the
+certificate. The primary certificate uses the ACI bound at $\alpha=\dAlphaPrim$ ($\gamma=\dGammaPrim$); secondary arms use
+$\alpha=\dAlphaSec$ ($\gamma=\dGammaSec$), a split-conformal and a constant bound, $W=3d$, and the predecessor's full-window
+forecast-free shield.
+
+\emph{Decision rules} (verbatim labels in Sec.~\ref{sec:results}). \textbf{Q1:} per $\kappa\times$\{SAC, MPC\}, $k$ = days with an
+avoidable shortfall in any certified run of the class, $n$ = usable days; \dec{supported} if the one-sided 95\% Clopper--Pearson
+\cite{TODO-clopperpearson} upper bound on the effective sample $(k/\mathrm{DEFF},n/\mathrm{DEFF})$ is $\le\alpha$,
+\dec{refuted} if the lower bound is $>\alpha$, else \dec{inconclusive}; DEFF is a design effect for serially correlated days with
+lag-1 correlation floored at \dPhiFloor. Separately, any covered day with an avoidable shortfall refutes. \textbf{Q2:} one-sided
+test that the paired mean $\DLF=F^{\mathrm{cert}}-F^{\mathrm{LF}}$ (L per site-day, SoC-adjusted) is below 0, by a two-way bootstrap
+over seeds and 7-day blocks of days \cite{TODO-blockbootstrap}, Holm \cite{TODO-holm} over the 8 tests; a $\kappa$ cell is
+\dec{refuted} if neither class is significant. \textbf{Q3:} certificate vs rollout, SAC pooled over $d$; $\Delta r$ = rollout minus
+certificate share of runs with a shortfall per site-day, $\Delta F=F^{\mathrm{cert}}-F^{\mathrm{roll}}$, one-sided bounds at
+$1-\dBonf$; margin $m=\dMarginPct\%$ of the cell's mean LF fuel. At $\kappa<1$ the certificate \dec{beats} the rollout shield if
+the lower bound of $\Delta r$ is above 0 \emph{and} the upper bound of $\Delta F$ is below $m$; the rollout shield refutes it if its
+shortfall count is not higher and it is cheaper by more than $m$; anything else is \dec{inconclusive / trade-off}. At $\kappa\ge1$
+the ``only where'' part is refuted if the certificate beats the rollout shield; otherwise it \dec{stands}, reported as ``no
+advantage detected''.
+
+\emph{Computing.} Python, scikit-learn, stable-baselines3 and SciPy (HiGHS) on a 2-vCPU cloud workspace without GPU; exact
+versions and seeds are in the protocol. Before the scored runs, a 21-check validation suite (energy balance, start delay,
+determinism, held-out lock, theory checks on the real shield, forecaster causality, ACI identity, tolerances) passed except one
+documented check at an unused site (Sec.~\ref{sec:lim}).

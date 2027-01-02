@@ -1,0 +1,76 @@
+# Writing notes: claim -> source (paper-writer, draft 1, 2027-01-02)
+Strength: CONF = pre-registered confirmatory (held-out); SEC = pre-registered secondary; EXPL = exploratory; DESC = descriptive/method.
+This file also serves as paper/CLAIMS.md for draft 1.
+
+## Abstract / teaser
+- Q1 supported in every confirmatory cell; 0 covered-day shortfalls -> \qOne*HeldDec, \qOneHeldCoveredShortfalls; RESULTS.md:41-59 (CONF)
+- certified fuel \qTwoHeldCertOverLFMin-\qTwoHeldCertOverLFMax x LF -> numbers.tex:258-259; RESULTS.md:154 (CONF)
+- question refuted on cost -> \heldVerdict; RESULTS.md:10,18 (CONF)
+- Q3 trade-off κ<1, no advantage within margin κ≥1 -> \qThree*HeldDec; RESULTS.md:174-177 (CONF)
+- forced generator-on on most steps -> \forcedShareHeld*; EXPLORATORY.md:9-40 (EXPL, labelled)
+- validation level sentence: brief wording "simulation on measured field data only" + charter wording "simulation on measured data" (G0 charter cond. 10, PROTOCOL.md:553-554)
+- Fig. 1 -> figures/scripts/fig_teaser.py <- tables/q4_heldout_arms.csv (EXPL descriptive), q3_heldout_rates.csv (SEC)
+
+## Introduction / related work
+- learned dispatch can beat rules / not reliably -> nekoei2025shielded, guo2025autogrid, sage2025economic, costa2026study; lit/landscape.md Angle 5
+- predecessor: fixed bound, synthetic, no fuel saving -> .lab/QUESTION.md "Context" (TODO-predecessor)
+- Nekoei shield forecast-free, short-window, no PV -> lit/landscape.md Angle 1; sources.csv nekoei2025shielded quote
+- salazar review names comparability + field validation -> landscape.md Angle 1
+- Hussain cut, R* generalises it, not new -> PROTOCOL.md:511; theory/hussain_compare.md
+- Looney/Vemula/Costilla/Stratigakos/Zhou/Huriot/Mandiwana/Angelopoulos descriptions -> landscape.md Angles 2-4, Closest works
+- "adaptive-conformal reserves not new" -> PROTOCOL.md:512 (forbidden-claim list)
+
+## Method
+- plant constants -> design.tex (PROTOCOL.md:160-163); operating day, τ_A -> PROTOCOL.md:60-69
+- bound, score, covered, ACI update, R5/R7 -> PROTOCOL.md:70-75, 284-289, 254-257; theory/P1_P2_sketch.md:23-29
+- R* recursion -> theory/P1_P2_sketch.md:24-26; candidate ladder and C -> predecessor paper (/home/claude/minigrid-shield/paper/main.tex:135-157)
+- P1(i) covered ⇒ no AS; AS ⇒ err -> theory/P1_P2_sketch.md:48-72; Prop 4.1 long-run only; Q1 rests on CP -> PROTOCOL.md:508-509
+- rollout shield definition, W=d+1, c tuning -> PROTOCOL.md:295-302, 582-591
+- "O(P) per step" -> inference from Eq. (3) window to day end (predecessor states O(H))
+
+## Setup
+- commits 8a4c5c1 (freeze), d7f7f62 (code), f8c8a76 (held-out code) -> PROTOCOL.md:666,675,678
+- data pipeline, sites, splits -> PROTOCOL.md:148-176; n held-out -> \qOneHeldNPrimary, \qOneHeldNPool
+- C1-C3 disclosure, 4 h battery not run -> PROTOCOL.md:162, 183-189, 614-623; G2 charter cond. 9 and line 131
+- κ_low -> \heldKappaLow; rule PROTOCOL.md:197-203
+- decision rules -> PROTOCOL.md:108-110, 118-124, 369-409
+- validation suite passed except V9 at unused site -> PROTOCOL.md:675
+
+## Results
+- Q1 table -> numbers.tex:174-229 ; RESULTS.md:41-48 (CONF); figure fig_q1.py <- q1_eval.csv, q1_heldout.csv
+- stress policies included in clause 2 -> RESULTS.md:56
+- ACI err = miss rate -> \heldAciErrRate*, \heldMissRate*; RESULTS.md:83-84 (SEC)
+- pool α 0.05 supported, UB range -> \qOneHeldPool*; RESULTS.md:49-52 (SEC)
+- no LOSO flip -> RESULTS.md:41-52 column "LOSO flip" (SEC)
+- "shortfall days rarer than err days" -> k (≤4) vs err rate \heldAciErrRateAlphaTen (inference from both; DESC)
+- Q2 table -> numbers.tex:265-308; RESULTS.md:145-152 (CONF); all Holm p 1.0000; all CIs > 0 -> audit/heldout_reproducibility.md §6
+- classifier labels -> RESULTS.md:156-159 (held-out), 325-328 (evaluation) (DESC)
+- Q3 table -> numbers.tex:309-332; RESULTS.md:174-182 (CONF); decisions typed as words at κ≥1 ("only where stands") for width; macro \qThreeHeldKappaOneTwoDec etc. = '"only where" stands (no advantage detected)'
+- rollout exceeded α held-out at every κ -> EXPLORATORY.md held-out rates (SEC)
+- W=3d and α 0.05 contrasts same outcome -> EXPLORATORY.md:47-58 (SEC)
+- label hides reason -> RESULTS.md:366; audit/P4_reproducibility.md Issue 7
+- forced share/median -> numbers.tex:334-349 (EXPL); per-site pattern -> forced_steps_by_stage.csv (EXPL, no macro: NEEDED)
+- certified arms near F; SAC≈MPC -> q4_heldout_arms.csv (EXPL), Q2 table
+- three design features (i)-(iii) -> INFERENCE, marked as such; (ii) 15-min logging -> PROTOCOL.md:497 (C4)
+- other bound types also costly, split misses > α -> tables/q4_heldout_bounds.csv (SEC; numbers NEEDED)
+- stage comparison, MPC eval inconclusive by design -> RESULTS.md:195-224, 281; \qOneEvalKappaOneTwoMPCEffUB, \qOneEvalNMPC
+- eval ratio -> \qTwoEvalCertOverLFMin/Max
+- censoring (a) changes no decision -> RESULTS.md:138
+
+## Limitations / deviations / audit notes
+- threats -> PROTOCOL.md:491-512; D7 cross-day -> theory/P1_P2_sketch.md:315-324
+- DV1-DV4, V9, held-out prep -> PROTOCOL.md:668-687
+- held-out analysis code after data; R-g, R-h -> audit/heldout_reproducibility.md §6, Issue 2; RESULTS.md:226-229
+- censoring approximation caveats -> RESULTS.md:90; audit §7, Issue 3
+- MPC timeouts S12 κ 1.2, 1.0 flagged; not bit-reproducible -> RESULTS.md:162, 331; audit/P4_reproducibility.md Issue 4
+- family-wise disclosure -> PROTOCOL.md:120 (numbers NEEDED)
+
+## Kept typed numbers (grep check)
+`grep -nE '[0-9]+\.[0-9]+' paper/sec/*.tex` hits only: "Sec.~2.3" (protocol section), "Prop.~4.1" (cited proposition), TikZ and
+\tabcolsep lengths, and "CC BY-SA 4.0" (licence version). main.tex: "CC BY-SA 4.0" only. No result number is typed.
+Typed integers that are protocol design facts are listed in NEEDED_NUMBERS.md.
+
+## Spot checks (done 2027-01-02)
+1. Q2 κ 0.8 SAC: paper \qTwoHeldKappaZeroEightSACDelta = 17.573 [15.677, 19.492]; RESULTS.md:149 same; audit recomputed Q2 means. PASS
+2. Q1 κ 0.8 SAC: 2/263, eff UB 0.037; RESULTS.md:45 (0.0373); audit §5 recomputed 2/263, 0.0373. PASS
+3. Forced share κ 1.2 held-out 64.8%; EXPLORATORY.md held-out row share 0.648; S12 held-out share 0.065/0.131 at κ 1.2/1.0 supports "few steps forced at κ ≥ 1". PASS

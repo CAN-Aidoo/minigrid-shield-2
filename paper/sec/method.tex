@@ -1,0 +1,83 @@
+\section{Method}\label{sec:method}
+\subsection{Plant, fallback and avoidable shortfall}
+A single AC bus is simulated in steps of $\Delta t=5$\,min. An \emph{operating day} $\delta$ runs from 12:00 to 12:00 local time
+($P=288$ steps), so an evening--night--morning deficit falls inside one day. The net load is $x_t=\text{load}_t-\text{PV}_t$, with
+PV the \emph{available} PV reconstructed from measurement (Sec.~\ref{sec:setup}). The battery stores $s_t$ within a state-of-charge
+band from \dSocMin\% to 100\% of capacity, with charge and discharge efficiencies \dEtaBat{} and inverter limit
+$P_{\mathrm{inv}}$. A generator commanded on from off is available after $d$ steps and then delivers up to
+$P_g=\kappa N_{\mathrm{net}}$, where $N_{\mathrm{net}}$ is a high percentile of net load and $\kappa$ is the generator-to-peak ratio.
+Fuel is \dFuelSlope\,L/kWh plus \dFuelIdle\,L/h per rated kW while running, with a minimum load of \dMinLoad\% of $P_g$.
+
+The \emph{fallback} $F$ commands the generator on (or keeps it on), runs it at $P_g$ once available and discharges the battery as
+needed. Let $F0_\delta$ be $F$ applied from the controller's actual state at the start of day $\delta$. A controller $C$ with
+unserved energy $U^C_\delta$ has \emph{avoidable shortfall} $A_\delta=\pos{U^C_\delta-U^{F0_\delta}_\delta}$: load a full-generator
+fallback would have served. A day \emph{has an avoidable shortfall} if $A_\delta>\tau_A=\dTauA$\,kWh.
+
+\subsection{Re-issued forecasts and the adaptive conformal bound}
+A gradient-boosted regressor that reads only site telemetry issues a 24\,h net-load forecast vintage $v$ every 6\,h. Each vintage
+$v$ gives forecasts $\hat n^v_h$ and an hour-of-day and lead-time scale $\sigma^v_h$ (mean absolute out-of-fold error on calibration
+days). On day $\delta$ the issued upper bound is
+\begin{equation}\label{eq:bound}
+u^v_h=\hat n^v_h+q_\delta\,\sigma^v_h ,
+\end{equation}
+and the shield uses, at each step, the minimum over the live vintages (the \emph{intersection} rule). The window-level score of
+day $\delta$ is $S_\delta=\max_{(v,h)\in\mathcal R_\delta}(x_h-\hat n^v_h)/\sigma^v_h$ over every vintage and step the certificate
+relied on. The day is \emph{covered} if $S_\delta\le q_\delta$; then every bound the certificate used held. ACI sets the level:
+$q_\delta$ is the empirical $(1-\alpha_\delta)$-quantile of past scores, $\mathrm{err}_\delta=\mathbf 1[S_\delta>q_\delta]$, and
+\begin{equation}\label{eq:aci}
+\alpha_{\delta+1}=\alpha_\delta+\gamma(\alpha-\mathrm{err}_\delta)
+\end{equation}
+\cite{gibbs2021adaptive}, with one ACI state per site and $\alpha$, shared by all policies and generator sizes. If
+$\alpha_\delta<0$ the level is $+\infty$ and $F$ runs all day (rule R5); if $\alpha_\delta>1$ the point forecast is used (rule R7).
+
+\subsection{The certificate $\cert$}
+Let $\rho$ be the steps until the fallback's generator is available ($\rho=d$ if it is off), $D_k=u_k-P_g\mathbf 1[k\ge\rho]$, and
+$c_k=\min(D_k,P_{\mathrm{inv}})\Delta t/\eta_d$ if $D_k>0$, else $c_k=-\min(-D_k,P_{\mathrm{inv}})\eta_c\Delta t$. Over the window from
+the next step to the end of the day, the reserve is computed backwards:
+\begin{equation}\label{eq:rstar}
+r_k=\min\!\big(s_{\max},\max(s_{\min},r_{k+1}+c_k)\big),\ \ \Rs=r_0,
+\end{equation}
+with $r_L=s_{\min}$ at the day end.
+$\Rs$ is the stored energy the fallback needs to serve every net load inside the bound until the day ends; it generalises the
+$n$-interval cut of \cite{hussain2018proactive} and is not a new formula. The condition $\mathcal C$ adds an $O(d)$ power test
+during the start delay \cite{TODO-predecessor}. The shield tries the policy's action, then safer candidates, and finally $F$
+itself; it applies the first candidate whose worst-case next state keeps $s'\ge\Rs(\rho')$, adds no avoidable shortfall now and
+satisfies $\mathcal C$ (Fig.~\ref{fig:pipeline}). $\cert$ has no parameter beyond $\alpha$ and costs $O(P)$ per step.
+
+\emph{What is guaranteed.} In the simulation model, on a covered day no inner policy has an avoidable shortfall beyond the code
+tolerance (P1(i), \texttt{theory/P1\_P2\_sketch.md}); so a shortfall day is always an $\mathrm{err}$ day. ACI makes the long-run
+frequency of err days approach $\alpha$ for any data sequence \cite[Prop.~4.1]{gibbs2021adaptive}, which bounds the long-run
+shortfall-day frequency. This is a long-run frequency, not a per-day guarantee, and on a block of a few months it is loose; the
+confirmatory test is therefore the Clopper--Pearson rule of Sec.~\ref{sec:setup}, not the theorem.
+
+\subsection{Comparator: Nekoei-style rollout shield}
+The rollout shield needs no forecast. From the last measured net load $n_{t-1}$ it assumes the worst historical ramp,
+$\bar u_i=\min(N_{\max},n_{t-1}+(i{+}1)c\,r_{\mathrm{up}})$, rolls $F$ out for $W$ steps from the candidate's next state and admits the
+candidate if that rollout has no shortfall beyond $F$ applied now \cite{nekoei2025shielded,nekoei2025code}. Their 9-minute window
+covers the longest genset blockage plus one step; on our 5-min plant the analogue is $W=d+1$ steps ($W=3d$ as a sensitivity).
+The coefficient $c$ is the smallest on a fixed ladder whose calibration-day shortfall-day rate is at most $\alpha$, the same target
+as the certificate's.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3.5mm and 5mm,
+  box/.style={draw, rounded corners=1pt, align=center, inner sep=2pt, minimum height=8mm, text width=20.5mm},
+  arr/.style={-{Latex[length=1.6mm]}}]
+\node[box] (data) {measured load, PV\\(clock fix, censoring,\\PV reconstruction)};
+\node[box, right=of data] (fc) {telemetry-only\\forecaster, vintage\\every 6\,h};
+\node[box, right=of fc] (aci) {ACI level $q_\delta$;\\bound $u=\hat n+q_\delta\sigma$};
+\node[box, below=of aci] (cert) {certificate $\cert$:\\reserve $\Rs$ to day end};
+\node[box, below=of fc] (pol) {inner policy\\SAC or CE-MPC};
+\node[box, below=of data, fill=gray!12] (roll) {comparator: rollout\\shield, $W=d{+}1$};
+\node[box, below=of cert] (plant) {simulated battery--\\diesel plant ($\kappa$, $d$)};
+\node[box, below=of roll] (ana) {day records $\to$\\pre-registered Q1--Q3};
+\draw[arr] (data) -- (fc); \draw[arr] (fc) -- (aci); \draw[arr] (aci) -- (cert);
+\draw[arr] (pol) -- node[below]{action} (cert);
+\draw[arr] (cert) -- node[right]{admitted} (plant);
+\draw[arr] (plant.west) -- node[above]{$S_\delta$, err$_\delta$, fuel, $A_\delta$} (ana.east);
+\draw[arr] (plant.north west) -- node[right, pos=0.55]{state} (pol.south);
+\draw[arr, dashed] (roll) -- (ana);
+\end{tikzpicture}
+\caption{Pipeline. The forecaster and the ACI level produce the bound; the certificate admits the inner policy's action or a safer
+one (finally $F$); measured net load drives the plant. The rollout comparator replaces the bound and $\Rs$ by a worst-case ramp rollout of $F$ over $W$ steps.
+Everything is fitted on calibration days; the evaluation and held-out stages only run.}\label{fig:pipeline}
+\end{figure}

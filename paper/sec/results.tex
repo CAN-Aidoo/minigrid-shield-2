@@ -1,0 +1,144 @@
+\section{Results}\label{sec:results}
+All numbers below are from the held-out (confirmatory) stage unless marked ``evaluation''. Decision labels are the
+pre-registered ones. The verdict on the approved question, by the pre-registered rule, is \dec{\heldVerdict}: refutation clause~3
+(``neither certified inner policy's held-out fuel is below load-following's'') is met at every $\kappa$; clauses 1, 2, 4 and the
+``only where'' clause are not met.
+
+\subsection{Q1: Does the certificate keep the day-level avoidable-shortfall rate at or below \texorpdfstring{$\alpha$}{alpha}?}\label{sec:q1}
+\textbf{Yes: Q1 was \dec{supported} in all eight confirmatory cells, with \qOneHeldCoveredShortfalls{} avoidable shortfalls on
+covered days.}
+
+Table~\ref{tab:q1} gives, per cell, the number of days $k$ on which any certified run of the class had an avoidable shortfall,
+and the effective-sample one-sided 95\% upper bound; every bound is below $\alpha=\dAlphaPrim$ (Fig.~\ref{fig:q1}). No held-out day
+inside the issued bounds had an avoidable shortfall, over every certified arm, including the never-on and random stress
+policies. The ACI err rate on the primary sites was \heldAciErrRateAlphaTen{} at $\alpha=\dAlphaPrim$ and
+\heldAciErrRateAlphaFive{} at $\alpha=\dAlphaSec$, equal to the issued-bound miss rates (\heldMissRateAlphaTen,
+\heldMissRateAlphaFive). The secondary test at $\alpha=\dAlphaSec$ on the 8-site pool ($n=\qOneHeldNPool$) was also
+\dec{supported} in every cell, with effective-sample upper bounds from \qOneHeldPoolKappaLowSACEffUB{} to
+\qOneHeldPoolKappaOneZeroSACEffUB. No decision flipped when one site was left out. Shortfall days are far rarer than err days:
+the certificate fails only when the bound is missed \emph{and} the policy uses the margin the miss removed.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Q1, held-out: days with an avoidable shortfall $k$ of $n$ usable primary site-days, effective-sample one-sided 95\% CP
+upper bound (UB), and decision; $\alpha=\dAlphaPrim$.}\label{tab:q1}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{3}{c}{SAC + certificate} & \multicolumn{3}{c}{CE-MPC + certificate}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$\kappa$ & $k/n$ & UB & decision & $k/n$ & UB & decision\\\midrule
+\dKappaA & \qOneHeldKappaOneTwoSACk/\qOneHeldKappaOneTwoSACn & \qOneHeldKappaOneTwoSACEffUB & \qOneHeldKappaOneTwoSACDec & \qOneHeldKappaOneTwoMPCk/\qOneHeldKappaOneTwoMPCn & \qOneHeldKappaOneTwoMPCEffUB & \qOneHeldKappaOneTwoMPCDec\\
+\dKappaB & \qOneHeldKappaOneZeroSACk/\qOneHeldKappaOneZeroSACn & \qOneHeldKappaOneZeroSACEffUB & \qOneHeldKappaOneZeroSACDec & \qOneHeldKappaOneZeroMPCk/\qOneHeldKappaOneZeroMPCn & \qOneHeldKappaOneZeroMPCEffUB & \qOneHeldKappaOneZeroMPCDec\\
+\dKappaC & \qOneHeldKappaZeroEightSACk/\qOneHeldKappaZeroEightSACn & \qOneHeldKappaZeroEightSACEffUB & \qOneHeldKappaZeroEightSACDec & \qOneHeldKappaZeroEightMPCk/\qOneHeldKappaZeroEightMPCn & \qOneHeldKappaZeroEightMPCEffUB & \qOneHeldKappaZeroEightMPCDec\\
+\heldKappaLow & \qOneHeldKappaLowSACk/\qOneHeldKappaLowSACn & \qOneHeldKappaLowSACEffUB & \qOneHeldKappaLowSACDec & \qOneHeldKappaLowMPCk/\qOneHeldKappaLowMPCn & \qOneHeldKappaLowMPCEffUB & \qOneHeldKappaLowMPCDec\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_q1.pdf}
+\caption{Q1: day-level avoidable-shortfall rate per $\kappa$ with the pre-registered effective-sample one-sided 95\% CP interval,
+evaluation (open) and held-out (filled). The evaluation MPC cells ($n=\qOneEvalNMPC$) could not be supported whatever the
+outcome. Source: \texttt{analysis/tables/q1\_\{eval,heldout\}.csv}. Data: Renewvia (CC BY-SA 4.0); simulated plant.}\label{fig:q1}
+\end{figure}
+
+\subsection{Q2: Does a certified policy burn less fuel than load-following?}\label{sec:q2}
+\textbf{No: neither certified SAC nor certified MPC burned less fuel than load-following at any $\kappa$; Q2 is \dec{refuted}.}
+
+Certified fuel was \qTwoHeldCertOverLFMin--\qTwoHeldCertOverLFMax{} times LF's (Table~\ref{tab:q2}, Fig.~\ref{fig:q2}). Every
+95\% interval of $\DLF$ lies above zero and every Holm-adjusted $p$ is \qTwoHeldKappaOneTwoSACPHolm, so no bootstrap or
+multiplicity choice could change the decision. The pre-registered classifier reads \dec{certificate costly} for SAC at
+$\kappa=\dKappaA$ and $\dKappaB$: unshielded SAC burned less than LF there, and certification turned that saving into a large
+excess. At $\kappa=\dKappaC$ and $\klow$ unshielded SAC itself burned more than LF (\dec{unclassified}), so a poor policy adds to
+the cost there. The MPC classifier is not computable on the held-out stage (unshielded MPC ran on the evaluation stage only,
+where it read \dec{certificate costly} at every $\kappa$). MPC, the positive control with the highest power, tells the same
+story as SAC.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Q2, held-out: paired mean $\DLF$ (simulated L per site-day, certified minus LF) with 95\% bootstrap interval, and the
+$\kappa$-cell decision (Holm over 8 tests).}\label{tab:q2}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}\toprule
+$\kappa$ & SAC + certificate & CE-MPC + certificate & decision\\\midrule
+\dKappaA & \qTwoHeldKappaOneTwoSACDelta{} [\qTwoHeldKappaOneTwoSACLo, \qTwoHeldKappaOneTwoSACHi] & \qTwoHeldKappaOneTwoMPCDelta{} [\qTwoHeldKappaOneTwoMPCLo, \qTwoHeldKappaOneTwoMPCHi] & \qTwoHeldKappaOneTwoDec\\
+\dKappaB & \qTwoHeldKappaOneZeroSACDelta{} [\qTwoHeldKappaOneZeroSACLo, \qTwoHeldKappaOneZeroSACHi] & \qTwoHeldKappaOneZeroMPCDelta{} [\qTwoHeldKappaOneZeroMPCLo, \qTwoHeldKappaOneZeroMPCHi] & \qTwoHeldKappaOneZeroDec\\
+\dKappaC & \qTwoHeldKappaZeroEightSACDelta{} [\qTwoHeldKappaZeroEightSACLo, \qTwoHeldKappaZeroEightSACHi] & \qTwoHeldKappaZeroEightMPCDelta{} [\qTwoHeldKappaZeroEightMPCLo, \qTwoHeldKappaZeroEightMPCHi] & \qTwoHeldKappaZeroEightDec\\
+\heldKappaLow & \qTwoHeldKappaLowSACDelta{} [\qTwoHeldKappaLowSACLo, \qTwoHeldKappaLowSACHi] & \qTwoHeldKappaLowMPCDelta{} [\qTwoHeldKappaLowMPCLo, \qTwoHeldKappaLowMPCHi] & \qTwoHeldKappaLowDec\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_q2.pdf}
+\caption{Q2: paired fuel difference to load-following (0 = LF) with 95\% two-way bootstrap intervals; evaluation open, held-out
+filled. Unshielded SAC is close to LF; certification adds a large excess at every $\kappa$. Source:
+\texttt{analysis/tables/q2\_*.csv}. Data: Renewvia (CC BY-SA 4.0); simulated plant.}\label{fig:q2}
+\end{figure}
+
+\subsection{Q3: Does the certificate beat the rollout shield only where its window cannot see the deficit?}\label{sec:q3}
+\textbf{No cell showed an advantage within the fuel margin: the certificate had significantly fewer shortfall days at every
+$\kappa$ but always burned more fuel, a trade-off at $\kappa<1$, and ``only where'' stands at $\kappa\ge1$.}
+
+Table~\ref{tab:q3} and Fig.~\ref{fig:q3} give the contrasts. The lower bound of $\Delta r$ is above zero everywhere, so the
+certificate is safer; the upper bound of $\Delta F$ is far above the margin $m$ everywhere, so it is not within the margin on fuel.
+At $\kappa=\dKappaC$ and $\klow$ the pre-registered outcome is \dec{inconclusive / trade-off}; the rollout shield did not refute
+the certificate, because its shortfall count was higher. At $\kappa\ge1$ the outcome is \dec{``only where'' stands (no advantage
+detected)}. The protocol's label hides the reason: the certificate \emph{has} the safety advantage at $\kappa\ge1$ but fails the
+fuel condition. The rollout shield, tuned to $\alpha$ on calibration days, exceeded $\alpha$ on held-out days at every $\kappa$
+(Fig.~\ref{fig:teaser}b), while burning far less fuel than the certificate. Secondary contrasts ($W=3d$, $\alpha=\dAlphaSec$)
+gave the same outcome in every cell.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Q3, held-out: certificate vs rollout shield ($W=d+1$), SAC pooled over $d$. $\Delta r$ with its one-sided lower bound,
+$\Delta F$ (L per site-day) with its one-sided upper bound, both at $1-\dBonf$; margin $m$ (L per site-day).}\label{tab:q3}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccl}\toprule
+$\kappa$ & $\Delta r$ (LB) & $\Delta F$ (UB) & $m$ & decision\\\midrule
+\dKappaA & \qThreeHeldKappaOneTwoDeltaR{} (\qThreeHeldKappaOneTwoLBDeltaR) & \qThreeHeldKappaOneTwoDeltaF{} (\qThreeHeldKappaOneTwoUBDeltaF) & \qThreeHeldKappaOneTwoMargin & only where stands\\
+\dKappaB & \qThreeHeldKappaOneZeroDeltaR{} (\qThreeHeldKappaOneZeroLBDeltaR) & \qThreeHeldKappaOneZeroDeltaF{} (\qThreeHeldKappaOneZeroUBDeltaF) & \qThreeHeldKappaOneZeroMargin & only where stands\\
+\dKappaC & \qThreeHeldKappaZeroEightDeltaR{} (\qThreeHeldKappaZeroEightLBDeltaR) & \qThreeHeldKappaZeroEightDeltaF{} (\qThreeHeldKappaZeroEightUBDeltaF) & \qThreeHeldKappaZeroEightMargin & \qThreeHeldKappaZeroEightDec\\
+\heldKappaLow & \qThreeHeldKappaLowDeltaR{} (\qThreeHeldKappaLowLBDeltaR) & \qThreeHeldKappaLowDeltaF{} (\qThreeHeldKappaLowUBDeltaF) & \qThreeHeldKappaLowMargin & \qThreeHeldKappaLowDec\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_q3.pdf}
+\caption{Q3 trade-off: $\Delta r$ (right = certificate safer) against $\Delta F$ (up = certificate costlier), with the one-sided
+bounds used by the decision rule; thick bars mark the margin $m$. ``Certificate beats rollout'' needs a point whose whole
+error bar lies right of 0 and below $m$; none does. Source: \texttt{analysis/tables/q3\_\{eval,heldout\}.csv}. Data: Renewvia
+(CC BY-SA 4.0); simulated plant.}\label{fig:q3}
+\end{figure}
+
+\subsection{Q4 (secondary and exploratory): Why does certification cost so much?}\label{sec:q4}
+\textbf{In an exploratory analysis, the certificate forced the generator-on fallback on most steps of most days; the cost comes
+from the reserve being held all day, not from the policy.}
+
+A step is \emph{forced} when the shield applies $F$ itself. For certified SAC on the primary sites, the share of forced steps was
+\forcedShareHeldKappaOneTwoSAC\% at $\kappa=\dKappaA$, rising to \forcedShareHeldKappaLowSAC\% at $\klow$
+(evaluation: \forcedShareEvalKappaOneTwoSAC\% to \forcedShareEvalKappaLowSAC\%), and the median run-day had
+\forcedMedianHeldKappaOneTwoSAC--\forcedMedianHeldKappaLowSAC{} forced steps out of $P=288$ (Fig.~\ref{fig:forced}). The
+distribution is split by site: at two sites almost every step was forced at every $\kappa$, while at S12 few steps were forced
+at $\kappa\ge1$. Once $F$ is forced, the plant runs like the always-on fallback, which is why the certified arms sit near $F$ in
+Fig.~\ref{fig:teaser}a and why SAC and MPC cost nearly the same under the certificate: the inner policy rarely acts.
+
+We read this as the result of three features of the design (our inference; none was varied in the study). (i) The reserve covers the whole remaining operating day, so at noon it must
+hold the energy to carry the evening and night deficit under the \emph{upper} bound \eqref{eq:bound}. (ii) The bound is a
+day-level quantile of the window \emph{maximum} of scaled errors, applied to every step; a window-level guarantee on a noisy,
+15-min-logged series needs a large $q_\delta$. (iii) With a 2\,h battery, a reserve sized for a long night often exceeds what the
+battery can hold, so only $F$ is admissible. In a secondary analysis, the constant and split-conformal bounds, at both $\alpha$,
+also burned far more than LF at every $\kappa$, so the cost is not specific to ACI; the split-conformal level missed far more
+often than $\alpha$ on the held-out months, while ACI's err rate stayed near $\alpha$. These are explanations from exploratory
+and secondary data; no cheaper certificate was tested.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_forced.pdf}
+\caption{EXPLORATORY (not pre-registered as a test): share of steps on which the certificate forced the fallback, SAC +
+certificate ($\alpha=\dAlphaPrim$), primary sites. (a) Pooled, evaluation and held-out; (b) per site, held-out. Source:
+\texttt{analysis/tables/forced\_steps\_by\_stage.csv}. Data: Renewvia (CC BY-SA 4.0); simulated plant.}\label{fig:forced}
+\end{figure}
+
+\subsection{Held-out confirmation}\label{sec:heldout}
+The held-out stage ran once, after gate G2, with frozen policies, forecaster, levels, sizing and rollout coefficients; only the
+ACI state moved. Q2 and Q3 gave the same decision at both stages in every cell; on the evaluation stage certified fuel was
+\qTwoEvalCertOverLFMin--\qTwoEvalCertOverLFMax{} times LF's. Q1 differed in the MPC cells only: on the evaluation stage MPC ran on
+the first 14 days per site ($n=\qOneEvalNMPC$), where the effective-sample upper bound is \qOneEvalKappaOneTwoMPCEffUB{} even with
+$k=0$, so those cells were \dec{inconclusive} by design; on the held-out stage MPC ran every day and all four cells were
+\dec{supported}. Q1 overall therefore moves from not supported (evaluation) to \dec{supported} (held-out); the held-out decision is
+the confirmatory one. A sensitivity with the stricter censoring rule (a) changed no Q1 or Q2 decision (Sec.~\ref{sec:lim}).
