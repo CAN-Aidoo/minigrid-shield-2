@@ -117,3 +117,9 @@ Typed integers that are protocol design facts are listed in NEEDED_NUMBERS.md.
 - Citation keys swapped per audit/citation_map.md; renewvia2026licence merged into selby2026highfrequency.
 - Build: 0 errors, 0 undefined citations or references, 0 overfull; 8 pages including references.
 - Grep `[0-9]+\.[0-9]+` in sec/*.tex, main.tex: only "Sec.~2.3", "Prop.~4.1", TikZ/tabcolsep lengths, "CC BY(-SA) 4.0".
+
+## G3 charter fixes (R1-R4, 2027-01-02)
+- R1: per-cell false-refutation desFamOptBAlphaTenCellMarkov; P(Q1 overall supported | α/2) desSupportAlphaTenAllEight{Indep,Identical} (PROTOCOL.md:120, 630; power.py 3b, planned n).
+- R2: pilot counts pilotRollNeverOnAS{Four,Two}HDThree / pilotRollNeverOnDays*: never-on (ROLL_GENOFF arm) inside the untuned rollout shield, κ 0.4, d 3, AS site-days over 846 calibration site-days, sizing robust_p999 (4 h) vs robust_p999_2h (results/pilot/fuel_variance.csv, section as_summary). Q3 at κ_low stated as conditional on this sizing.
+- R3: abstract uses "inconclusive / trade-off"; Q1 "forced" point labelled exploratory and hedged ("may be partly mechanical"); Table III caption no longer cites an internal charter item.
+- REVISION_P6.md MUST-5 updated to the final licence split. Title unchanged (author deciding).

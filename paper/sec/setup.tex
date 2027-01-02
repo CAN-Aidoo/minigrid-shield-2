@@ -15,8 +15,11 @@ has \qOneHeldNPrimary{} usable primary site-days and \qOneHeldNPool{} in the poo
 
 \emph{Plant sizing (disclosed).} $N_{\mathrm{net}}$ and the load scale $N_L$ are \desQuantile{}th percentiles of \desStepMin-min means on
 calibration days; the battery holds \desBattH\,h of $N_L$; $P_{\mathrm{inv}}=\desPinvRatio\,N_L$. These choices (C1--C3) were made by the
-author at G1 after a calibration-day pilot: with a 4\,h battery (the rejected drafted sizing, \texttt{PROTOCOL.md}:186--189) even a never-on policy inside the rollout shield had almost no
-shortfall days at the lowest $\kappa$, so the $\kappa<1$ contrast would not have existed. The 4\,h battery was not run; this is a limitation. The
+author at G1 after a calibration-day pilot: at $\kappa=\klow$ and $d=\desDLow$, a never-on (generator-off) policy inside the untuned rollout shield had avoidable shortfalls
+on \pilotRollNeverOnASFourHDThree{} of \pilotRollNeverOnDaysFourHDThree{} calibration site-days with a 4\,h battery (the
+rejected drafted sizing, \texttt{PROTOCOL.md}:186--189) and on \pilotRollNeverOnASTwoHDThree{} of
+\pilotRollNeverOnDaysTwoHDThree{} with the \desBattH\,h battery, so without this choice the $\kappa<1$ contrast would hardly
+have existed. The Q3 result at $\klow$ is therefore conditional on this sizing. The 4\,h battery was not run; this is a limitation. The
 generator grid is $\kappa\in\{\desKappaA,\desKappaB,\desKappaC,\klow\}$, where $\klow=\heldKappaLow$ came from a pre-registered rule
 that makes a typical calibration day have a deficit run longer than the longest rollout window. Start delays are $d\in\{\desDLow,\desDHigh\}$
 steps.

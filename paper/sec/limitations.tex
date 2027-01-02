@@ -16,9 +16,12 @@ union; the certificate's levels use out-of-fold scores and adapt online, so the 
 calibration. The fuel model is linear in output with an assumed idle term (\desFuelIdle\,L/h per rated kW) and no start cost
 (\desFuelStartCost), which shapes the size of the cost and flatters policies that start often. SAC's power to detect a 5\% saving (a planning target, \texttt{analysis/POWER.md} \S4) was low,
 which is why MPC carries Q2; MPC reached the same decision. The Q1 rule keeps a \desConfPct\% level per cell, so over the eight
-confirmatory cells the false-refutation probability at a true rate of $\alpha$ is at most \desFamOptBAlphaTenEightUnion{} by the union
+confirmatory cells the false-refutation probability at a true rate of $\alpha$ (per cell \desFamOptBAlphaTenCellMarkov{} under
+the protocol's dependence model) is at most \desFamOptBAlphaTenEightUnion{} by the union
 bound (\desFamOptBAlphaTenEightIndep{} if cells were independent) under the adopted effective-sample rule, against
-\desFamOptAAlphaTenEightUnion{} for the raw rule (protocol Sec.~2.3 and decision~8; computed at the planned sample size).
+\desFamOptAAlphaTenEightUnion{} for the raw rule (protocol Sec.~2.3 and decision~8; computed at the planned sample size). Conversely, if the true rate were $\alpha/2$, all eight cells would be supported
+with probability between \desSupportAlphaTenAllEightIndep{} (independent cells) and \desSupportAlphaTenAllEightIdentical{}
+(identical cells).
 
 \emph{Deviations, all dated in the protocol.} DV1: the MPC horizon is the remaining length of the latest vintage, not always \desHorizonH\,h.
 DV2: the fuel-adjustment coefficient is exactly $\desFuelSlope/\desEtaBat$ L/kWh. DV3: the clock-fix check uses the nearest 30

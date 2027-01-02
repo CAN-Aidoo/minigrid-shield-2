@@ -12,7 +12,8 @@ Table~\ref{tab:q1} gives, per cell, the number of days $k$ on which any certifie
 (a union over \desNSACRuns{} runs for SAC, one run for MPC), and the effective-sample one-sided \desConfPct\% upper bound; every
 bound is below $\alpha=\desAlphaPrim$ (Fig.~\ref{fig:q1}). The design effect uses the lag-1 floor \desPhiFloor, which binds
 (the measured value was \evalPhiDev). No held-out day inside the issued bounds had an avoidable shortfall, over every certified
-arm. Because the certificate forced $F$ on most steps (Sec.~\ref{sec:q4}), a low shortfall rate is partly mechanical; the
+arm. In an exploratory analysis (Sec.~\ref{sec:q4}) the certificate forced $F$ on most steps, so a low shortfall rate may be
+partly mechanical; the
 sharper evidence of soundness is that the never-on and random stress policies, which make no attempt to stay safe, also had none on covered days.
 The ACI err rate on the primary sites was \heldAciErrRateAlphaTen{} at $\alpha=\desAlphaPrim$ and \heldAciErrRateAlphaFive{}
 at $\alpha=\desAlphaSec$, equal to the issued-bound miss rates. ACI was not reset at the held-out start, so each site began the
@@ -87,7 +88,7 @@ $\kappa$ & SAC + certificate & CE-MPC + certificate & decision\\\midrule
 \end{table}
 
 \begin{table}[t]\centering\footnotesize
-\caption{Baselines, held-out (descriptive; G2 charter condition 9): mean simulated fuel (L per site-day), unserved energy (kWh
+\caption{Baselines, held-out (descriptive; the unshielded baselines' fuel beside their safety): mean simulated fuel (L per site-day), unserved energy (kWh
 per site-day) and run-days with an avoidable shortfall (AS) of LF and cycle charging (CC), primary sites, both $d$.}\label{tab:base}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccccc}\toprule
