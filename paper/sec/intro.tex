@@ -1,6 +1,6 @@
 \section{Introduction}\label{sec:intro}
 Off-grid minigrids that combine PV, a battery and a diesel generator are usually dispatched by simple rules such as
-load-following (LF). Learned dispatchers can beat such rules in simulation \cite{nekoei2025shielded,guo2025autogrid}, but not
+load-following (LF). Learned dispatchers can beat such rules in simulation \cite{nekoei2026shielded,guo2025autogrid}, but not
 reliably \cite{sage2025economic,costa2026study}, and they bring a failure that matters on diesel-backed systems: a policy that lets
 the battery run low and starts the generator late sheds load that an earlier start would have served. A safety layer
 (\emph{shield}) can stop this. The question for an operator is whether the shield leaves any of the learned policy's fuel saving.
@@ -10,7 +10,7 @@ simulation, but the policy saved no fuel, the forecast error bound was a fixed c
 ask whether the certificate pays for itself under four harder conditions: the forecast error bound is learned and varies by hour,
 set each day by adaptive conformal inference (ACI) \cite{gibbs2021adaptive}; forecasts are re-issued during the day; the load and PV
 are measured at real sites \cite{selby2026highfrequency}; and the comparator is a fair re-implementation of the forecast-free
-rollout shield of Nekoei et al.\ \cite{nekoei2025shielded}, calibrated on the same days.
+rollout shield of Nekoei et al.\ \cite{nekoei2026shielded}, calibrated on the same days.
 
 The answer, confirmed on held-out data, is negative on cost. The certificate did what it promised for safety: the day-level
 avoidable-shortfall rate stayed at or below $\alpha$, and no day inside the issued bounds had an avoidable shortfall. But to

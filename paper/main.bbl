@@ -21,12 +21,12 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{nekoei2025shielded}
+\bibitem{nekoei2026shielded}
 \BIBentryALTinterwordspacing
 H.~Nekoei, A.~Blondin-Massé, R.~Hassani, S.~Chandar, and V.~Mai, ``Shielded
   controller units for {RL} with operational constraints applied to remote
-  microgrids,'' 2025, opened: full. [Online]. Available:
-  \url{https://arxiv.org/abs/2512.01046}
+  microgrids,'' \emph{Reinforcement Learning Journal}, 2026. [Online].
+  Available: \url{https://rlj.cs.umass.edu/2026/papers/Paper88.pdf}
 \BIBentrySTDinterwordspacing
 
 \bibitem{guo2025autogrid}
@@ -99,6 +99,15 @@ C.~Liu, S.~Shi, A.~Alan, G.~K. Venayagamoorthy, and B.~D. Schutter,
   ``Approximate model predictive control for microgrid energy management via
   imitation learning,'' 2025, opened: abstract. [Online]. Available:
   \url{https://arxiv.org/abs/2510.20040}
+\BIBentrySTDinterwordspacing
+
+\bibitem{mudaheranwa2026safe}
+\BIBentryALTinterwordspacing
+E.~Mudaheranwa, V.~Gali, and G.~Masengo, ``Safe reinforcement learning for
+  energy management of {EV}-integrated renewable microgrids in {Sub-Saharan
+  Africa}: A methodology proposal,'' Preprints.org, posted 19 October 2026,
+  2026. [Online]. Available:
+  \url{https://www.preprints.org/manuscript/202610.1717}
 \BIBentrySTDinterwordspacing
 
 \bibitem{hussain2018proactive}

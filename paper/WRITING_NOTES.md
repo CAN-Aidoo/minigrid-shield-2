@@ -74,3 +74,32 @@ Typed integers that are protocol design facts are listed in NEEDED_NUMBERS.md.
 1. Q2 κ 0.8 SAC: paper \qTwoHeldKappaZeroEightSACDelta = 17.573 [15.677, 19.492]; RESULTS.md:149 same; audit recomputed Q2 means. PASS
 2. Q1 κ 0.8 SAC: 2/263, eff UB 0.037; RESULTS.md:45 (0.0373); audit §5 recomputed 2/263, 0.0373. PASS
 3. Forced share κ 1.2 held-out 64.8%; EXPLORATORY.md held-out row share 0.648; S12 held-out share 0.065/0.131 at κ 1.2/1.0 supports "few steps forced at κ ≥ 1". PASS
+
+## Revision round 1 (2027-01-02, repo bab0090)
+- design.tex removed from the build and deleted; every d* macro -> des* macro in numbers.tex (statistician status in NEEDED_NUMBERS.md).
+- Typed protocol integers replaced with des* macros: desStepMin, desStepsPerDay, desDayStartH, desVintageStepH, desHorizonH, desDLow/High,
+  desNSeeds, desNSACRuns, desBattH, desCensorH, desMPCStepMin, desMPCTimeLimit, desHolmTests, desBootBlock, desMPCEvalDays,
+  desNValChecks, desConfPct.
+- Kept typed (not computable per statistician): 4 h battery -> PROTOCOL.md:186-189, 618-620; 30-day clock-fix window ->
+  PROTOCOL.md:461, 671; 5% SAC power target -> analysis/POWER.md §4. Also typed: 15-min logging (PROTOCOL.md:497, C4), dates,
+  commit hashes, section numbers, "CC BY-SA 4.0".
+- New claims -> macros:
+  - Q2 unshielded SAC Δ^LF and CIs, give-back G -> qTwoHeld<K>SACUnsh*, qTwoHeld<K>SACG (tables/q2_heldout_classifier.csv) (DESC)
+  - Table IV baselines (G2 charter cond. 9) -> qTwoHeld<K>{LF,CC}{Fuel,Unserved,ASRunDays,RunDays} (DESC)
+  - LF 199/526 AS run-days at κ 1.2 vs certified SAC 22 run-days over 20 runs × 263 site-days -> qTwoHeldKappaOneTwoLFASRunDays,
+    qThreeHeldKappaOneTwoCertASRunDays, qThreeHeldKappaOneTwoNSiteDays (DESC; different run counts stated in the text)
+  - Q3 AS run-day counts -> qThreeHeld<K>{Cert,Roll}ASRunDays (CONF inputs)
+  - rollout union rate range and CP lower bound -> qThreeHeldKappaOneZeroRollUnionRate (min), qThreeHeldKappaLowRollUnionRate (max),
+    qThreeHeldKappaOneZeroRollUnionCPLo (min lower bound) (SEC)
+  - forced shares per site, modal 273 -> forcedShareHeld<K>SACSite{Six,Eight,Twelve}, forcedModalHeldKappaOneTwoAll (EXPL; the
+    modal value is 273 at every κ in numbers.tex, only κ 1.2 is cited)
+  - bound-type err rates -> qFourHeldAlphaTen{Split,Const,Aci}ErrRate (SEC)
+  - family-wise -> desFamOptB/AAlphaTenEight{Union,Indep} (PROTOCOL.md:120, 630)
+  - censoring (a) drops -> censAHeldDroppedPrimary, censAHeldUsablePrimary, censAHeldDroppedSiteFifteen
+  - MPC S12 time-limit shares -> mpcShareHeldKappa{OneTwo,OneZero}CertSiteTwelve
+- Novelty (audit/novelty_P6.md): added refs.bib mudaheranwa2026safe and nekoei2026shielded (lit/sources.csv:48-49). All Nekoei
+  citations now nekoei2026shielded (arXiv entry left in refs.bib, uncited). Related work cites Mudaheranwa (methodology without data,
+  held-out test, closed-form certificate or rollout comparison) and states that shielded dispatch on real microgrid data is not new;
+  the claim is the combination. No "first" claim in the text.
+- Build: 0 errors, 0 overfull boxes, undefined citations only the five TODO- keys; 7 pages including references.
+- Grep `[0-9]+\.[0-9]+` in sec/*.tex and main.tex: only "Sec.~2.3", "Prop.~4.1", TikZ and tabcolsep lengths, "CC BY-SA 4.0".

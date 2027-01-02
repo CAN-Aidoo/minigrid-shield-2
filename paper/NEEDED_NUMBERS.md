@@ -1,4 +1,6 @@
 # Numbers the draft needs but numbers.tex does not have (for the statistician)
+
+**Resolved 2027-01-02 (revision round 1):** every item below is now a numbers.tex macro and is used in the draft, except the three the statistician marked not computable (kept typed with their source).
 Paper-writer, 2027-01-02. None of these is typed in the paper; where the text needed one, it is stated qualitatively or shown only
 in a figure read from analysis/tables/. Adding a macro lets the sentence carry the number.
 

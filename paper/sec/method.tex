@@ -1,20 +1,20 @@
 \section{Method}\label{sec:method}
 \subsection{Plant, fallback and avoidable shortfall}
-A single AC bus is simulated in steps of $\Delta t=5$\,min. An \emph{operating day} $\delta$ runs from 12:00 to 12:00 local time
-($P=288$ steps), so an evening--night--morning deficit falls inside one day. The net load is $x_t=\text{load}_t-\text{PV}_t$, with
+A single AC bus is simulated in steps of $\Delta t=\desStepMin$\,min. An \emph{operating day} $\delta$ runs from \desDayStartH:00 to \desDayStartH:00 local time
+($P=\desStepsPerDay$ steps), so an evening--night--morning deficit falls inside one day. The net load is $x_t=\text{load}_t-\text{PV}_t$, with
 PV the \emph{available} PV reconstructed from measurement (Sec.~\ref{sec:setup}). The battery stores $s_t$ within a state-of-charge
-band from \dSocMin\% to 100\% of capacity, with charge and discharge efficiencies \dEtaBat{} and inverter limit
+band from \desSocMin\% to 100\% of capacity, with charge and discharge efficiencies \desEtaBat{} and inverter limit
 $P_{\mathrm{inv}}$. A generator commanded on from off is available after $d$ steps and then delivers up to
 $P_g=\kappa N_{\mathrm{net}}$, where $N_{\mathrm{net}}$ is a high percentile of net load and $\kappa$ is the generator-to-peak ratio.
-Fuel is \dFuelSlope\,L/kWh plus \dFuelIdle\,L/h per rated kW while running, with a minimum load of \dMinLoad\% of $P_g$.
+Fuel is \desFuelSlope\,L/kWh plus \desFuelIdle\,L/h per rated kW while running, with a minimum load of \desMinLoad\% of $P_g$.
 
 The \emph{fallback} $F$ commands the generator on (or keeps it on), runs it at $P_g$ once available and discharges the battery as
 needed. Let $F0_\delta$ be $F$ applied from the controller's actual state at the start of day $\delta$. A controller $C$ with
 unserved energy $U^C_\delta$ has \emph{avoidable shortfall} $A_\delta=\pos{U^C_\delta-U^{F0_\delta}_\delta}$: load a full-generator
-fallback would have served. A day \emph{has an avoidable shortfall} if $A_\delta>\tau_A=\dTauA$\,kWh.
+fallback would have served. A day \emph{has an avoidable shortfall} if $A_\delta>\tau_A=\desTauA$\,kWh.
 
 \subsection{Re-issued forecasts and the adaptive conformal bound}
-A gradient-boosted regressor that reads only site telemetry issues a 24\,h net-load forecast vintage $v$ every 6\,h. Each vintage
+A gradient-boosted regressor that reads only site telemetry issues a \desHorizonH\,h net-load forecast vintage $v$ every \desVintageStepH\,h. Each vintage
 $v$ gives forecasts $\hat n^v_h$ and an hour-of-day and lead-time scale $\sigma^v_h$ (mean absolute out-of-fold error on calibration
 days). On day $\delta$ the issued upper bound is
 \begin{equation}\label{eq:bound}
@@ -53,8 +53,8 @@ confirmatory test is therefore the Clopper--Pearson rule of Sec.~\ref{sec:setup}
 \subsection{Comparator: Nekoei-style rollout shield}
 The rollout shield needs no forecast. From the last measured net load $n_{t-1}$ it assumes the worst historical ramp,
 $\bar u_i=\min(N_{\max},n_{t-1}+(i{+}1)c\,r_{\mathrm{up}})$, rolls $F$ out for $W$ steps from the candidate's next state and admits the
-candidate if that rollout has no shortfall beyond $F$ applied now \cite{nekoei2025shielded,nekoei2025code}. Their 9-minute window
-covers the longest genset blockage plus one step; on our 5-min plant the analogue is $W=d+1$ steps ($W=3d$ as a sensitivity).
+candidate if that rollout has no shortfall beyond $F$ applied now \cite{nekoei2026shielded,nekoei2025code}. Their 9-minute window
+covers the longest genset blockage plus one step; on our \desStepMin-min plant the analogue is $W=d+1$ steps ($W=3d$ as a sensitivity).
 The coefficient $c$ is the smallest on a fixed ladder whose calibration-day shortfall-day rate is at most $\alpha$, the same target
 as the certificate's.
 
@@ -63,7 +63,7 @@ as the certificate's.
   box/.style={draw, rounded corners=1pt, align=center, inner sep=2pt, minimum height=8mm, text width=20.5mm},
   arr/.style={-{Latex[length=1.6mm]}}]
 \node[box] (data) {measured load, PV\\(clock fix, censoring,\\PV reconstruction)};
-\node[box, right=of data] (fc) {telemetry-only\\forecaster, vintage\\every 6\,h};
+\node[box, right=of data] (fc) {telemetry-only\\forecaster, vintage\\every \desVintageStepH\,h};
 \node[box, right=of fc] (aci) {ACI level $q_\delta$;\\bound $u=\hat n+q_\delta\sigma$};
 \node[box, below=of aci] (cert) {certificate $\cert$:\\reserve $\Rs$ to day end};
 \node[box, below=of fc] (pol) {inner policy\\SAC or CE-MPC};

@@ -1,11 +1,15 @@
 \section{Related Work}\label{sec:related}
-\emph{Shields for learned microgrid dispatch.} Nekoei et al.\ \cite{nekoei2025shielded,nekoei2025code} wrap a SAC dispatcher for a
-remote wind--battery--genset microgrid in shields; their recovery shield simulates a digital twin over a short window under the
+\emph{Shields for learned microgrid dispatch.} Nekoei et al.\ \cite{nekoei2026shielded,nekoei2025code} wrap a SAC dispatcher for a
+remote wind--battery--genset microgrid in shields and evaluate it on a year of real data; their recovery shield simulates a digital twin over a short window under the
 fastest historical ramps and needs no forecast. It certifies short-window recoverability, a weaker property than a reserve that
 covers the rest of the day, and their system has no PV. Backup-based safety filters, including model predictive shielding, are
 reviewed in \cite{kim2026backup}; a review of safe RL for power systems names comparability of safety claims and missing field
 validation as open problems \cite{salazar2027physics}. Liu et al.\ \cite{liu2025approximate} imitate an economic MPC with
-constraint tightening and a projection layer. Our predecessor \cite{TODO-predecessor} used a fixed error bound and synthetic data.
+constraint tightening and a projection layer. Mudaheranwa et al.\ \cite{mudaheranwa2026safe} propose, for sub-Saharan African microgrids with EV charging,
+adaptive-conformal forecasts, a short-horizon chance-constrained MPC shield and a battery critical-load reserve around a
+constrained SAC agent; it is a methodology proposal without data or results, with no held-out test, no closed-form whole-day
+certificate and no comparison with a rollout shield. Our predecessor \cite{TODO-predecessor} used a fixed error bound and
+synthetic data.
 
 \emph{Reserves under uncertainty.} Hussain et al.\ \cite{hussain2018proactive} require the battery to cover forecast critical load
 for $n$ intervals without crediting generators; our reserve reduces to their cut in a special case (Sec.~\ref{sec:method}).
@@ -18,6 +22,8 @@ adaptive conformal methods; Stratigakos et al.\ \cite{stratigakos2026decision} c
 any given day; conformal PID control extends it \cite{angelopoulos2023conformal}. Adaptive conformal quantiles have been paired
 with control barrier functions \cite{zhou2026adaptive} and learned safety filters \cite{huriot2026safe}; Zhou et al.\
 \cite{zhou2026finite} give finite-sample probabilistic certificates for grid-edge coordination. Conformal intervals for rural
-solar irradiance are studied in \cite{mandiwana2026conformal}. None of these joins a learned bound, a closed-form reserve, a
-learned dispatcher, a rollout comparator and measured minigrid data, which is the combination tested here; time-varying or
+solar irradiance are studied in \cite{mandiwana2026conformal}. Shielded dispatch on real microgrid data is not new \cite{nekoei2026shielded}, and the same ingredients have been proposed
+without data \cite{mudaheranwa2026safe}. What no opened work reports is their combination under test: a learned bound, a
+closed-form whole-day reserve, a learned dispatcher, a rollout comparator and measured minigrid data, with a held-out
+pre-registered cost test; time-varying or
 adaptive-conformal reserves are not new in themselves \cite{costilla2026adaptive,vemula2026adaptive}.

@@ -18,45 +18,45 @@ Warning--I didn't find a database entry for "TODO-holm"
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 22 entries,
+You've used 23 entries,
             4087 wiz_defined-function locations,
-            933 strings with 12289 characters,
-and the built_in function-call counts, 12096 in all, are:
-= -- 979
-> -- 338
+            939 strings with 12637 characters,
+and the built_in function-call counts, 12547 in all, are:
+= -- 1017
+> -- 351
 < -- 14
-+ -- 168
-- -- 83
-* -- 584
-:= -- 2085
-add.period$ -- 44
-call.type$ -- 22
++ -- 174
+- -- 86
+* -- 607
+:= -- 2173
+add.period$ -- 46
+call.type$ -- 23
 change.case$ -- 44
 chr.to.int$ -- 36
-cite$ -- 22
-duplicate$ -- 896
-empty$ -- 968
-format.name$ -- 95
-if$ -- 2659
+cite$ -- 23
+duplicate$ -- 932
+empty$ -- 1007
+format.name$ -- 99
+if$ -- 2758
 int.to.chr$ -- 0
-int.to.str$ -- 22
-missing$ -- 231
-newline$ -- 131
-num.names$ -- 22
-pop$ -- 645
+int.to.str$ -- 23
+missing$ -- 237
+newline$ -- 136
+num.names$ -- 23
+pop$ -- 662
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 882
+skip$ -- 916
 stack$ -- 0
-substring$ -- 166
-swap$ -- 608
+substring$ -- 165
+swap$ -- 629
 text.length$ -- 2
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 22
+type$ -- 23
 warning$ -- 0
-while$ -- 26
-width$ -- 24
-write$ -- 270
+while$ -- 27
+width$ -- 25
+write$ -- 281
 (There were 5 warnings)
