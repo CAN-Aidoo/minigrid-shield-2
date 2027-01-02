@@ -1,12 +1,22 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "<Title>"
+type: software
+title: "Sound but Costly: A Pre-Registered Simulation Test of an Adaptive-Conformal Reserve Certificate for Learned Minigrid Dispatch on Measured Data"
 authors:
-  - family-names: "<Family>"
-    given-names: "<Given>"
+  - family-names: "Aidoo"
+    given-names: "Clement"
     affiliation: "CANLABS"
-version: "0.1.0"
-date-released: "YYYY-MM-DD"
+    orcid: "https://orcid.org/0009-0005-6893-2677"
+version: "1.0.0"
+date-released: "2027-01-02"
 license: MIT
-repository-code: "https://github.com/CAN-Aidoo/<repo>"
-# doi: filled by /lab-release finalise
+repository-code: "https://github.com/CAN-Aidoo/minigrid-shield-2"
+keywords:
+  - "minigrid"
+  - "safe reinforcement learning"
+  - "shielding"
+  - "adaptive conformal inference"
+  - "battery reserve"
+  - "diesel generator"
+  - "pre-registration"
+  - "negative result"

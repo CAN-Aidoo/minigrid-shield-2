@@ -1,0 +1,66 @@
+{
+  "upload_type": "software",
+  "title": "Sound but Costly: A Pre-Registered Simulation Test of an Adaptive-Conformal Reserve Certificate for Learned Minigrid Dispatch on Measured Data",
+  "version": "1.0.0",
+  "publication_date": "2027-01-02 (set to the actual release date)",
+  "creators": [
+    {
+      "name": "Aidoo, Clement",
+      "affiliation": "CANLABS",
+      "orcid": "0009-0005-6893-2677"
+    }
+  ],
+  "description": "Code, frozen pre-registered protocol, run records, derived data and paper for a simulation study on measured data. A closed-form battery-reserve certificate with an adaptive conformal error bound is tested on a simulated single-bus battery-diesel plant driven by measured load and reconstructed PV from four Renewvia mini-grid sites. On the held-out stage the coverage question was supported in every confirmatory cell, but certified simulated fuel was 3.14-3.95 times load-following's, so the approved question is refuted on cost. Validation level: simulation on measured field data only (no field test). Licences: code MIT; paper text CC BY 4.0; derived data and the figures and tables derived from the Renewvia data CC BY-SA 4.0. Raw Renewvia telemetry is not redistributed.",
+  "access_right": "open",
+  "language": "eng",
+  "license": "MIT (primary field; code)",
+  "licences_by_file_type": {
+    "code (experiments/, analysis/*.py, figures/scripts/, Makefile)": "MIT",
+    "paper text (paper/)": "CC BY 4.0",
+    "figures and tables derived from Renewvia data (figures/, analysis/tables/, and their copies inside paper/main.pdf)": "CC BY-SA 4.0",
+    "derived data (analysis/derived/, results/ and other files derived from the telemetry)": "CC BY-SA 4.0"
+  },
+  "keywords": [
+    "minigrid",
+    "safe reinforcement learning",
+    "shielding",
+    "adaptive conformal inference",
+    "battery reserve",
+    "diesel generator",
+    "pre-registration",
+    "negative result"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/CAN-Aidoo/minigrid-shield-2",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "note": "source repository"
+    },
+    {
+      "identifier": "TBD (author uploads)",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "note": "this paper's preprint; leave out until the DOI exists"
+    },
+    {
+      "identifier": "10.31224/9162",
+      "relation": "continues",
+      "resource_type": "publication-preprint",
+      "note": "predecessor paper 1 preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25422336",
+      "relation": "references",
+      "resource_type": "software",
+      "note": "predecessor paper 1 archive"
+    },
+    {
+      "identifier": "10.5281/zenodo.22149102",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "note": "Renewvia dataset, DOI as in paper/refs.bib"
+    }
+  ],
+  "notes": "Put the licence split in the description, as written there. Funding: none (confirm)."
+}
