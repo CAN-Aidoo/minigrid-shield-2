@@ -70,3 +70,21 @@ Design constants (from experiments/mgs/config.py unless noted; paper/design.tex 
 - not computable because the 5% SAC power-detection target is a planning literal in analysis/power.py section_q2 (POWER.md), not a
   protocol constant; keep it typed with POWER.md cited.
 - not computable because dates, commit hashes and protocol section numbers are identifiers, not quantities.
+
+## Red-team P6 additions (statistician, 2027-01-02; audit/redteam_P6.md)
+- MUST-4 DONE: analysis/derived/heldout_outage_days.csv (site code, operating-day start, integer outage-slot counts only) is written by
+  `python3 analysis/analyse.py --derive-outage` when heldout/sites_heldout_v3.pkl is present. analyse.py reads the pkl if present
+  (and checks it against the CSV), otherwise the CSV. Outputs are byte-identical with and without the pkl, apart from the timestamp.
+  Commit the CSV (it is not gitignored).
+- T8 / SHOULD-10 DONE: `qOneHeld<K>SAC<Site>{k,n,RawUB,EffUB}` (RawUB, EffUB EXPLORATORY; e.g. S15 κ 1.2: 4/60, raw 0.146, eff 0.202).
+- T7 / SHOULD-9 DONE: `aciHeld<A><Site>AlphaDOne` (α_{d1} at held-out start, no reset), `aciHeld<A><Site>ErrRate`.
+- T1 / SHOULD-5 DONE (EXPLORATORY): `pvUplift<Site>`, `pvCurtailShare<Site>` (results/pilot/curtailment.csv), per-site forced share
+  `forcedShare<St><K>SAC<Site>`, `forcedUpliftRho<St><K>` (Spearman over 4 primary sites; descriptive, n = 4).
+- T10c / SHOULD-12 DONE: ffref contrast IS pre-registered (PROTOCOL.md:213 arm, :407 SECONDARY 5.4); computed by the 5.4 decision table,
+  now in RESULTS.md (both stages) labelled SECONDARY. Macros `qThree<St><K>Ffref{CertASRunDays,ASRunDays,DeltaR,LBDeltaR,DeltaF,
+  UBDeltaF,UBNegDeltaF,Dec}`; ΔF = F_cert − F_ffref.
+- T4 / SHOULD-8 DONE: `mpcFlag<St><K>{Cert,None}` (flagged / not flagged, cell aggregate, reading R-f), `...Sites` (sites over 5%),
+  `mpcTimeouts<St><K><tag><Site|AllPrimary>`, `mpcSolves...`. Held-out κ 1.2, 1.0: aggregate not flagged, 1 site (S12) over 5%.
+- T2 DONE: days removed per site `censAHeldDropped<Site>` (existing); Q1 under rule (a) `censAHeld<K>{SAC,MPC}{k,n,EffUB,Dec}`.
+- T3 start cost DONE: `desFuelStartCost` = 0, checked from source: experiments/mgs/plant.py:65 `fuel = (p.fuel_a * g + p.fuel_b) * dt
+  if on else 0.0` (no start term); config.py:37 FUEL_A, :38 FUEL_B_FRAC; config has no start parameter.

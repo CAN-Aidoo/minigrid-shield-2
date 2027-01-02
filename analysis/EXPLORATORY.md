@@ -43,6 +43,40 @@ PROTOCOL 2.1 lists forced steps among the intervention outcomes and 5.5 reports 
 Charter M4 check (evaluation, S06, SAC certified ACI α 0.10, all κ pooled): modal `forced` value and count per κ are in the S06 rows above; the charter's hand count was 273 on 4,720 of 7,040 run-days.
 Scripted: modal value 273 on 4720 of 7040 run-days.
 
+## EXPLORATORY: per-site Q1 bounds, held-out SAC confirmatory cells (red-team T8)
+No per-site decision is pre-registered (5.1 reports k_s/n_s and leave-one-site-out only). Raw = one-sided 95% CP upper on k_s/n_s; eff = effective-n upper with the cell's φ and a single-site block m = n_s. Macros `qOneHeld<κ>SAC<site>{k,n,RawUB,EffUB}`.
+| κ | site | k_s/n_s | raw UB | DEFF | eff UB |
+|---|---|---|---|---|---|
+| 1.2 | S06 | 0/69 | 0.042 | 2.152 | 0.089 |
+| 1.2 | S08 | 0/92 | 0.032 | 2.159 | 0.068 |
+| 1.2 | S12 | 0/42 | 0.069 | 2.135 | 0.141 |
+| 1.2 | S15 | 4/60 | 0.146 | 2.148 | 0.202 |
+| 1.0 | S06 | 0/69 | 0.042 | 2.152 | 0.089 |
+| 1.0 | S08 | 0/92 | 0.032 | 2.159 | 0.068 |
+| 1.0 | S12 | 0/42 | 0.069 | 2.135 | 0.141 |
+| 1.0 | S15 | 4/60 | 0.146 | 2.148 | 0.202 |
+| 0.8 | S06 | 0/69 | 0.042 | 2.152 | 0.089 |
+| 0.8 | S08 | 0/92 | 0.032 | 2.159 | 0.068 |
+| 0.8 | S12 | 0/42 | 0.069 | 2.135 | 0.141 |
+| 0.8 | S15 | 2/60 | 0.101 | 2.148 | 0.155 |
+| 0.4 | S06 | 0/69 | 0.042 | 2.152 | 0.089 |
+| 0.4 | S08 | 0/92 | 0.032 | 2.159 | 0.068 |
+| 0.4 | S12 | 0/42 | 0.069 | 2.135 | 0.141 |
+| 0.4 | S15 | 0/60 | 0.049 | 2.148 | 0.102 |
+
+## EXPLORATORY: reconstructed-PV uplift vs forced-step share (red-team T1)
+`recon_uplift` (reconstructed minus measured PV energy, share of measured; `results/pilot/curtailment.csv`, calibration/development data) per primary site: S06 0.684, S08 0.727, S12 0.196, S15 0.397. Spearman ρ across the 4 primary sites between uplift and the share of steps forced (SAC certified ACI α 0.10) per stage and κ; with 4 sites ρ is descriptive only (no test). Association, not cause. Macros `pvUplift<site>`, `forcedUpliftRho<stage><κ>`.
+| stage | κ | forced S06 | forced S08 | forced S12 | forced S15 | ρ |
+|---|---|---|---|---|---|---|
+| evaluation | 1.2 | 0.941 | 0.571 | 0.000 | 0.132 | 0.80 |
+| evaluation | 1.0 | 0.943 | 0.572 | 0.029 | 0.211 | 0.80 |
+| evaluation | 0.8 | 0.945 | 0.572 | 0.228 | 0.402 | 0.80 |
+| evaluation | 0.4 | 0.947 | 0.573 | 0.885 | 0.835 | -0.40 |
+| heldout | 1.2 | 0.937 | 0.948 | 0.065 | 0.265 | 1.00 |
+| heldout | 1.0 | 0.941 | 0.948 | 0.131 | 0.360 | 1.00 |
+| heldout | 0.8 | 0.945 | 0.948 | 0.341 | 0.590 | 1.00 |
+| heldout | 0.4 | 0.948 | 0.948 | 0.863 | 0.885 | 1.00 |
+
 ## SECONDARY: Q3 sensitivity contrasts (held-out)
 | contrast | κ | Δr | LB Δr | ΔF | UB(F_cert − F_roll) | decision-table outcome |
 |---|---|---|---|---|---|---|

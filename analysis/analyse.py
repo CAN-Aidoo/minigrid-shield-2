@@ -54,6 +54,7 @@ STAGE_SHA = {"evaluation": FROZEN_SHA, "heldout": HELDOUT_SHA}
 SUF = {"evaluation": "eval", "heldout": "heldout"}
 SUF_IN = {"evaluation": "evaluation", "heldout": "heldout"}
 HELDOUT_CACHE = os.path.join(ROOT, "heldout", "sites_heldout_v3.pkl")
+OUTAGE_CSV = os.path.join(ROOT, "analysis", "derived", "heldout_outage_days.csv")   # MUST-4 (audit/redteam_P6.md)
 EXCLUDE_A_H = 1.0                          # censoring rule (a), PROTOCOL 5.6 line 415; experiments/data_prep.py:31
 
 PRIMARY = ["S06", "S08", "S12", "S15"]
@@ -1164,11 +1165,128 @@ def run(stage="evaluation", ctx_e=None):
     return ctx
 
 
+FFREF_ROLE = "secondary: reference full-window shield (ffref, c = 1) vs cert, seeds 101-105"
+
+
+def ffref_lines(ctx):
+    """5.4 secondary (PROTOCOL.md:407; arm 4.1 line 213): certificate ACI alpha 0.10 vs the predecessor's forecast-free
+    full-window shield (ffref, c = 1), SAC seeds 101-105, same q3_contrast code and the same 5.4 decision table as Q3."""
+    L = [f"**SECONDARY (5.4, PROTOCOL.md:407): certificate vs the forecast-free full-window shield (ffref, c = 1; arm PROTOCOL "
+         f"4.1 line 213), {STAGE} stage.** Same decision table as Q3, with ffref in the rollout's place; 5 SAC seeds × 2 d; "
+         "bounds one-sided at 1 − 0.05/4. ΔF = F_cert − F_ffref (L/site-day). Not a confirmatory test."]
+    for r in ctx.tables["q3s"]:
+        if r["role"] == FFREF_ROLE:
+            L.append(f"- κ {r['kappa']}: AS run-days cert {r['cert_as_rundays']} vs ffref {r['roll_as_rundays']} "
+                     f"(Δr {r['delta_r']:.4f}, LB {r['lb_delta_r']:.4f}); ΔF {r['delta_F_cert_minus_roll']:.3f} "
+                     f"(UB {r['ub_Fcert_minus_Froll']:.3f}; UB(F_ffref − F_cert) {r['ub_Froll_minus_Fcert']:.3f}), "
+                     f"m {r['margin_M']:.3f}: {r['decision']}")
+    return L
+
+
+def pv_uplift():
+    """results/pilot/curtailment.csv (data_prep.py, calibration/development data): recon_uplift and curtail_share per site."""
+    import csv
+    with open(os.path.join(ROOT, "results", "pilot", "curtailment.csv")) as f:
+        return {r["site"]: (float(r["recon_uplift"]), float(r["curtail_share"])) for r in csv.DictReader(f)}
+
+
+def site_q1_rows(ctx):
+    """EXPLORATORY per-site Q1 bounds for the confirmatory SAC cells (no per-site decision is pre-registered): raw one-sided
+    95% CP upper on k_s/n_s, and the effective-n upper with the cell's phi and a single-site block (m = n_s, reading R-a)."""
+    rows = []
+    for r in ctx.tables["q1s"]:
+        if r["role"] == "confirmatory" and r["cls"] == "SAC" and r["alpha"] == 0.10:
+            phi = ctx.q1[("confirmatory", r["kappa"], "SAC", "aci", 0.10)]["phi_used"]
+            D = deff(r["n_s"], phi)
+            rows.append(OrderedDict(stage=STAGE, kappa=r["kappa"], site=r["site"], k_s=r["k_s"], n_s=r["n_s"],
+                                    raw_cp_upper=cp_upper(r["k_s"], r["n_s"]), deff_site=D,
+                                    eff_cp_upper=q1_decide(r["k_s"], r["n_s"], D, 0.10)[1]))
+    return rows
+
+
+def uplift_rows(forced):
+    up = pv_uplift()
+    rows = []
+    for st in ("evaluation", "heldout"):
+        for k in KAPPAS:
+            fr = {r["sites"]: r["share_steps_forced"] for r in forced if r["stage"] == st and r["kappa"] == k
+                  and r["arms"] == "SAC|cert_aci_0.10" and r["sites"] in PRIMARY}
+            x = [up[s][0] for s in PRIMARY]; y = [fr[s] for s in PRIMARY]
+            rows.append(OrderedDict(stage=st, kappa=k, n_sites=len(PRIMARY), spearman_rho=float(stats.spearmanr(x, y)[0]),
+                                    **{f"forced_{s}": fr[s] for s in PRIMARY}))
+    return rows, up
+
+
+def numbers_p6(N, ctx_e, ctx_h, extra):
+    """Red-team P6 (audit/redteam_P6.md) numbers: T1/SHOULD-5, T2, T7/SHOULD-9, T8/SHOULD-10, T10c/SHOULD-12, T4/SHOULD-8."""
+    for ctx in (ctx_e, ctx_h):
+        st = STNAME[ctx.stage]
+        for r in ctx.tables["q3s"]:
+            if r["role"] == FFREF_ROLE:
+                base = f"qThree{st}{KNAME[r['kappa']]}Ffref"
+                N.add(base + "CertASRunDays", r["cert_as_rundays"], note="SECONDARY 5.4 ffref contrast: cert AS run-days (10 runs)")
+                N.add(base + "ASRunDays", r["roll_as_rundays"], note="SECONDARY: ffref AS run-days (10 runs)")
+                N.add(base + "DeltaR", r["delta_r"], fmt="{:.4f}", note="SECONDARY: Delta_r (ffref - cert AS share)")
+                N.add(base + "LBDeltaR", r["lb_delta_r"], fmt="{:.4f}", note="SECONDARY: one-sided LB at 1-0.05/4")
+                N.add(base + "DeltaF", r["delta_F_cert_minus_roll"], fmt="{:.3f}", note="SECONDARY: F_cert - F_ffref, L/site-day")
+                N.add(base + "UBDeltaF", r["ub_Fcert_minus_Froll"], fmt="{:.3f}", note="SECONDARY: UB(F_cert - F_ffref)")
+                N.add(base + "UBNegDeltaF", r["ub_Froll_minus_Fcert"], fmt="{:.3f}", note="SECONDARY: UB(F_ffref - F_cert)")
+                N.add(base + "Dec", r["decision"], note="SECONDARY: 5.4 decision-table outcome (not confirmatory)")
+        # MPC flags per table cell (5.6 line 424; reading R-f)
+        for k in KAPPAS:
+            for arm, tag in (("MPC|cert_aci_0.10", "Cert"), ("MPC|none", "None")):
+                rs = [r for r in ctx.tables["mpc"] if r["kappa"] == k and r["arm"] == arm]
+                if not rs:
+                    continue
+                base = f"mpcFlag{st}{KNAME[k]}{tag}"
+                N.add(base, "flagged" if ctx.mpc_flag_k[(k, arm)] else "not flagged",
+                      note=f"{ctx.stage} {arm}: 5.6 flag (> 5% of solves over the cell's sites, reading R-f)")
+                N.add(base + "Sites", sum(bool(r["flag_gt_5pct"]) for r in rs if r["site"] != "all primary"),
+                      note="primary sites over the 5% flag")
+                for r in rs:
+                    site = "AllPrimary" if r["site"] == "all primary" else SNAME[r["site"]]
+                    N.add(f"mpcTimeouts{st}{KNAME[k]}{tag}{site}", r["timeouts"], note=f"{r['site']} time-limit hits")
+                    N.add(f"mpcSolves{st}{KNAME[k]}{tag}{site}", r["solves"], note=f"{r['site']} solves")
+    h = ctx_h
+    # T8: per-site Q1 counts and bounds, held-out SAC confirmatory cells (EXPLORATORY bounds)
+    for r in site_q1_rows(h):
+        base = f"qOneHeld{KNAME[r['kappa']]}SAC{SNAME[r['site']]}"
+        N.add(base + "k", r["k_s"], note="held-out per-site k_s (5.1 per-site counts)")
+        N.add(base + "n", r["n_s"], note="held-out per-site n_s")
+        N.add(base + "RawUB", r["raw_cp_upper"], fmt="{:.3f}", note="EXPLORATORY per-site raw one-sided 95% CP upper")
+        N.add(base + "EffUB", r["eff_cp_upper"], fmt="{:.3f}", note="EXPLORATORY per-site effective-n upper (m = n_s, cell phi)")
+    # T7: alpha_{d1} at the held-out start (carried from the evaluation stage, no reset, PROTOCOL.md:287-290) and err rate
+    for s in POOL:
+        for a in ALPHAS:
+            N.add(f"aciHeld{ANAME[a]}{SNAME[s]}AlphaDOne", h.alpha_d1[(s, a)], fmt="{:.3f}",
+                  note="alpha_d1 at the held-out start (evaluation-stage ACI state, no reset)")
+    for r in h.tables["aci"]:
+        if r["site"] in SNAME:
+            N.add(f"aciHeld{ANAME[r['alpha']]}{SNAME[r['site']]}ErrRate", r["aci_err_rate"], fmt="{:.3f}",
+                  note=f"held-out ACI err rate, {r['site']}")
+    # T1: reconstructed-PV uplift vs forced share (EXPLORATORY)
+    ur, up = uplift_rows(extra["forced"])
+    for s in PRIMARY + POOL_ADDED:
+        N.add(f"pvUplift{SNAME[s]}", up[s][0], fmt="{:.3f}", note="results/pilot/curtailment.csv recon_uplift (share of measured PV)")
+        N.add(f"pvCurtailShare{SNAME[s]}", up[s][1], fmt="{:.3f}", note="results/pilot/curtailment.csv curtail_share")
+    for r in ur:
+        N.add(f"forcedUpliftRho{STNAME[r['stage']]}{KNAME[r['kappa']]}", r["spearman_rho"], fmt="{:.2f}",
+              note="EXPLORATORY Spearman rho, recon_uplift vs forced share (SAC cert ACI 0.10) over the 4 primary sites")
+    # T2: censoring rule (a) Q1 sensitivity (primary reading R-h)
+    for r in extra["cens"]:
+        if r["question"] == "Q1" and r["reading"] == "rule (a), calendar days (C5 reading)":
+            base = f"censAHeld{KNAME[r['kappa']]}{r['cls']}"
+            N.add(base + "k", r["k"], note="SENSITIVITY (5.6) rule (a) Q1 k")
+            N.add(base + "n", r["n"], note="SENSITIVITY rule (a) Q1 n")
+            N.add(base + "EffUB", r["eff_cp_upper"], fmt="{:.3f}", note="SENSITIVITY rule (a) effective-n CP upper")
+            N.add(base + "Dec", r["decision"], note="SENSITIVITY rule (a) decision (rule (b) decision unchanged)")
+
+
 def numbers(ctx, ctx_h=None, extra=None):
     inputs = [f"results/raw/E_{SUF_IN['evaluation']}_*", f"results/raw/L_{SUF_IN['evaluation']}_*", "results/raw/C_*",
               "results/raw/T_*"]
     if ctx_h is not None:
-        inputs += ["results/raw/E_heldout_*", "results/raw/L_heldout_*", "heldout/sites_heldout_v3.pkl (outage field only)"]
+        inputs += ["results/raw/E_heldout_*", "results/raw/L_heldout_*", "heldout/sites_heldout_v3.pkl outage field or its derived copy analysis/derived/heldout_outage_days.csv"]
     inputs += ["design constants: experiments/mgs/config.py, experiments/data_prep.py (by name), results/validation.json, "
                "analysis/power.py section 3c (results/datacheck/site_summary.csv, results/pilot/)"]
     N = Numbers(script=os.path.join(ROOT, "analysis", "analyse.py"), inputs=inputs)
@@ -1231,6 +1349,7 @@ def numbers(ctx, ctx_h=None, extra=None):
     numbers_more(N, ctx, "evaluation")
     if ctx_h is not None:
         numbers_more(N, ctx_h, "heldout", extra)
+        numbers_p6(N, ctx, ctx_h, extra)
     N.write()
 
 
@@ -1238,6 +1357,26 @@ def _tex_pow10(v):
     e = math.log10(v)
     assert abs(e - round(e)) < 1e-12, v
     return f"10^{{{{{int(round(e))}}}}}"   # doubled braces: labnum applies str.format
+
+
+_START_NOTE = ""
+
+
+def _start_cost():
+    """Start fuel (L per generator start) of the scored plant: 0. Checked from source, not assumed: the only fuel expression in
+    experiments/mgs/plant.py is fuel = (fuel_a * g + fuel_b) * dt while on (no `started` term), and config.py has no start
+    parameter."""
+    global _START_NOTE
+    pl = open(os.path.join(ROOT, "experiments", "mgs", "plant.py")).read().splitlines()
+    fl = [i + 1 for i, x in enumerate(pl) if x.strip().startswith("fuel =")]
+    assert len(fl) == 1 and pl[fl[0] - 1].strip() == "fuel = (p.fuel_a * g + p.fuel_b) * dt if on else 0.0", fl
+    cf = open(os.path.join(ROOT, "experiments", "mgs", "config.py")).read().splitlines()
+    assert not any("START" in x.split("#")[0].upper() and "FUEL" in x.upper() for x in cf)
+    la = [i + 1 for i, x in enumerate(cf) if x.startswith("FUEL_A ")][0]
+    lb = [i + 1 for i, x in enumerate(cf) if x.startswith("FUEL_B_FRAC ")][0]
+    _START_NOTE = (f"no start cost: experiments/mgs/plant.py:{fl[0]} fuel = (fuel_a*g + fuel_b)*dt while on, no start term; "
+                   f"config.py:{la} FUEL_A, config.py:{lb} FUEL_B_FRAC, no start parameter")
+    return 0
 
 
 def numbers_design(N, ctx):
@@ -1260,6 +1399,7 @@ def numbers_design(N, ctx):
     N.add("desMinLoad", 100 * MC.GEN_MIN_FRAC, fmt="{:.0f}", note=f"{src} GEN_MIN_FRAC; generator min load, % (PROTOCOL.md:163)")
     N.add("desFuelSlope", MC.FUEL_A, fmt="{:.2f}", note=f"{src} FUEL_A; L/kWh (PROTOCOL.md:163)")
     N.add("desFuelIdle", MC.FUEL_B_FRAC, fmt="{:.2f}", note=f"{src} FUEL_B_FRAC; L/h per kW rated (PROTOCOL.md:163)")
+    N.add("desFuelStartCost", _start_cost(), fmt="{:.0f}", note=_START_NOTE)
     N.add("desBonfAlpha", BONF_ALPHA, fmt="{:.2f}", note="analysis BONF_ALPHA (PROTOCOL.md:110)")
     N.add("desBonfCells", BONF_CELLS, note="analysis BONF_CELLS; Bonferroni over kappa cells (PROTOCOL.md:110)")
     N.add("desBonf", BONF_ALPHA / BONF_CELLS, fmt=f"{BONF_ALPHA:.2f}/{BONF_CELLS}", note="analysis 1 - BONF; shown as 0.05/4")
@@ -1586,6 +1726,8 @@ def results_md(ctx):
              "full-window shield): `tables/q3_eval_secondary.csv`. CE-MPC Q3 contrasts (5.4, secondary): **not computable**, "
              "because no MPC × rollout arm is in the PROTOCOL 4.1 grid.")
     L.append("")
+    L += ffref_lines(ctx)
+    L.append("")
     # ------------------------------------------------------------------ refutation criteria
     L.append("## Refutation criteria of the approved question: evaluation-stage status")
     L.append("Verbatim (PROTOCOL.md:114): " + P(114, 114, "Verbatim:").split("Verbatim: ", 1)[1])
@@ -1659,24 +1801,78 @@ def exploratory_md(ctx):
 
 
 # ======================================================================================================== held-out stage extras
+def _outage_from_cache(days):
+    """Per held-out usable operating day: outage 5-min slot counts on its calendar day D, on D + 1, and inside [ds, ds + 1 d).
+    Read from the held-out cache's per-slot `outage` field only (the slicing used by censoring_a since 2027-01-01)."""
+    import pandas as pd
+    H = pickle.load(open(HELDOUT_CACHE, "rb"))["sites"]
+    out_rows = OrderedDict()
+    for s in POOL:
+        g = H[s]
+        ts = pd.date_range(g["t0"], periods=len(g["outage"]), freq="5min")
+        out = pd.Series(np.asarray(g["outage"], bool), index=ts)
+        cal = out.groupby(out.index.normalize()).sum()
+        for ds in days[s]:
+            t = pd.Timestamp(ds); D = t.normalize()
+            out_rows[(s, ds)] = (int(cal.get(D, 0)), int(cal.get(D + pd.Timedelta("1D"), 0)),
+                                 int(out[t:t + pd.Timedelta("1D") - pd.Timedelta("5min")].sum()))
+    return out_rows
+
+
+def _outage_from_csv():
+    import csv
+    with open(OUTAGE_CSV) as f:
+        return OrderedDict(((r["site"], r["op_day_start"]), (int(r["outage_slots_cal_day"]), int(r["outage_slots_next_cal_day"]),
+                                                             int(r["outage_slots_op_day"]))) for r in csv.DictReader(f))
+
+
+def heldout_days_from_levels():
+    """Held-out usable days per site, exactly as build() sets ctx.days (ACI alpha 0.10 levels), without loading the E cells."""
+    return {s: sorted(str(k) for k in pickle.load(open(os.path.join(RAW, f"L_heldout_{s}_a0.1", "levels.pkl"), "rb"))["aci"].keys())
+            for s in POOL}
+
+
+def derive_outage():
+    """`python3 analysis/analyse.py --derive-outage` (needs heldout/sites_heldout_v3.pkl): writes analysis/derived/
+    heldout_outage_days.csv, the only held-out-cache input of the analysis (censoring rule (a), 5.6). Columns: site code,
+    operating-day start, integer outage-slot counts (5-min slots; hours = count / 12). No load, PV or customer data."""
+    rows = _outage_from_cache(heldout_days_from_levels())
+    os.makedirs(os.path.dirname(OUTAGE_CSV), exist_ok=True)
+    with open(OUTAGE_CSV, "w") as f:
+        f.write("site,op_day_start,outage_slots_cal_day,outage_slots_next_cal_day,outage_slots_op_day\n")
+        for (site, ds), (c1, c2, c3) in rows.items():
+            f.write(f"{site},{ds},{c1},{c2},{c3}\n")
+    print(f"analyse.py: wrote {os.path.relpath(OUTAGE_CSV, ROOT)} ({len(rows)} site-days)")
+    return 0
+
+
+def outage_counts(days):
+    """Cache when present (checked against the derived CSV if both exist), else the derived CSV (fresh clone)."""
+    if os.path.exists(HELDOUT_CACHE):
+        rows = _outage_from_cache(days)
+        if os.path.exists(OUTAGE_CSV) and _outage_from_csv() != rows:
+            raise RuntimeError("analysis/derived/heldout_outage_days.csv differs from the held-out cache: re-run --derive-outage")
+        return rows
+    if not os.path.exists(OUTAGE_CSV):
+        raise FileNotFoundError("censoring rule (a) needs heldout/sites_heldout_v3.pkl or analysis/derived/heldout_outage_days.csv")
+    rows = _outage_from_csv()
+    if sorted(rows) != sorted((s, ds) for s in POOL for ds in days[s]):
+        raise RuntimeError("derived outage file does not cover exactly the held-out usable days")
+    return rows
+
+
 def censoring_a(ctx_h, ctx_e):
     """5.6 sensitivity, held-out Q1 and Q2 only: censoring rule (a) drops a day with > 1 h of outage. Computed from the
     held-out cache's per-slot `outage` field (no re-simulation) as the rule-(a) day subset of the rule-(b) runs. Primary
     reading (R-h): an operating day is dropped if either calendar day it overlaps has > 1 h of outage (C5 applied to rule (a),
     as data_prep.py:130 counts outage hours per calendar day); alternative: > 1 h of outage inside [ds, de)."""
-    import pandas as pd
-    H = pickle.load(open(HELDOUT_CACHE, "rb"))["sites"]
+    OC = outage_counts(ctx_h.days)
     keep, keep_alt, site_rows = {}, {}, []
     for s in POOL:
-        g = H[s]
-        ts = pd.date_range(g["t0"], periods=len(g["outage"]), freq="5min")
-        out = pd.Series(np.asarray(g["outage"], bool), index=ts)
-        cal_h = out.groupby(out.index.normalize()).sum() / 12.0
         k1, k2 = [], []
         for ds in ctx_h.days[s]:
-            t = pd.Timestamp(ds); D = t.normalize()
-            h1 = float(cal_h.get(D, 0.0)); h2 = float(cal_h.get(D + pd.Timedelta("1D"), 0.0))
-            hop = float(out[t:t + pd.Timedelta("1D") - pd.Timedelta("5min")].sum()) / 12.0
+            c1, c2, c3 = OC[(s, ds)]
+            h1, h2, hop = c1 / 12.0, c2 / 12.0, c3 / 12.0
             if h1 <= EXCLUDE_A_H and h2 <= EXCLUDE_A_H:
                 k1.append(ds)
             if hop <= EXCLUDE_A_H:
@@ -2093,6 +2289,8 @@ def results_md_heldout(ctx, ctx_e, cens, cens_sites, comp, forced):
              "`tables/q3_heldout_secondary.csv`; McNemar: `tables/q3_heldout_mcnemar.csv`; rates vs α: "
              "`tables/q3_heldout_rates.csv`. CE-MPC Q3 contrasts: not computable (no MPC × rollout arm in the 4.1 grid).")
     L.append("")
+    L += ffref_lines(ctx)
+    L.append("")
     # ---------------- Q4
     L.append("## Q4 (held-out; SECONDARY, no confirmatory decision)")
     for r in ctx.tables["q4bt"]:
@@ -2166,6 +2364,29 @@ def exploratory_md_heldout(ctx, forced):
         L.append(f"Scripted: modal value {mv} on {vals[mv]} of {tot} run-days.")
     L.append("")
     h = ctx["held"]
+    L.append("## EXPLORATORY: per-site Q1 bounds, held-out SAC confirmatory cells (red-team T8)")
+    L.append("No per-site decision is pre-registered (5.1 reports k_s/n_s and leave-one-site-out only). Raw = one-sided 95% CP "
+             "upper on k_s/n_s; eff = effective-n upper with the cell's φ and a single-site block m = n_s. Macros "
+             "`qOneHeld<κ>SAC<site>{k,n,RawUB,EffUB}`.")
+    L.append("| κ | site | k_s/n_s | raw UB | DEFF | eff UB |")
+    L.append("|---|---|---|---|---|---|")
+    for r in site_q1_rows(h):
+        L.append(f"| {r['kappa']} | {r['site']} | {r['k_s']}/{r['n_s']} | {r['raw_cp_upper']:.3f} | {r['deff_site']:.3f} | "
+                 f"{r['eff_cp_upper']:.3f} |")
+    L.append("")
+    ur, up = uplift_rows(forced)
+    L.append("## EXPLORATORY: reconstructed-PV uplift vs forced-step share (red-team T1)")
+    L.append("`recon_uplift` (reconstructed minus measured PV energy, share of measured; `results/pilot/curtailment.csv`, "
+             "calibration/development data) per primary site: " + ", ".join(f"{s} {up[s][0]:.3f}" for s in PRIMARY) +
+             ". Spearman ρ across the 4 primary sites between uplift and the share of steps forced (SAC certified ACI α 0.10) "
+             "per stage and κ; with 4 sites ρ is descriptive only (no test). Association, not cause. Macros `pvUplift<site>`, "
+             "`forcedUpliftRho<stage><κ>`.")
+    L.append("| stage | κ | " + " | ".join(f"forced {s}" for s in PRIMARY) + " | ρ |")
+    L.append("|---|---|" + "---|" * (len(PRIMARY) + 1))
+    for r in ur:
+        L.append(f"| {r['stage']} | {r['kappa']} | " + " | ".join(f"{r['forced_' + s]:.3f}" for s in PRIMARY) +
+                 f" | {r['spearman_rho']:.2f} |")
+    L.append("")
     L.append("## SECONDARY: Q3 sensitivity contrasts (held-out)")
     L.append("| contrast | κ | Δr | LB Δr | ΔF | UB(F_cert − F_roll) | decision-table outcome |")
     L.append("|---|---|---|---|---|---|---|")
@@ -2190,6 +2411,8 @@ def exploratory_md_heldout(ctx, forced):
 
 
 def main():
+    if "--derive-outage" in sys.argv[1:]:
+        return derive_outage()
     if not os.path.isdir(RAW) or not any(c.startswith("E_evaluation_") for c in os.listdir(RAW)):
         print("analyse.py: no scored evaluation-stage results in results/raw", file=sys.stderr)
         return 1
@@ -2223,7 +2446,7 @@ def main():
                 "EXPLORATORY (charter M4): forced steps per certified run-day by kappa and stage")
     vd, met = verdict(ctx_h)
     set_stage("heldout")
-    numbers(ctx_e, ctx_h, dict(verdict=vd, forced=forced, cens_sites=cens_sites))
+    numbers(ctx_e, ctx_h, dict(verdict=vd, forced=forced, cens_sites=cens_sites, cens=cens))
     with open(os.path.join(ROOT, "analysis", "RESULTS.md"), "w") as f:
         f.write("\n".join(results_md_heldout(ctx_h, ctx_e, cens, cens_sites, comp, forced) + ctx_e.results_lines) + "\n")
     with open(os.path.join(ROOT, "analysis", "EXPLORATORY.md"), "w") as f:

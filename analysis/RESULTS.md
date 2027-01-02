@@ -183,6 +183,12 @@ Decision table verbatim in the evaluation section (PROTOCOL.md:399-405). Decidin
 
 Run-days are over 20 SAC runs × 263 primary site-days. Secondary contrasts (W = 3d, α 0.05, ffref): `tables/q3_heldout_secondary.csv`; McNemar: `tables/q3_heldout_mcnemar.csv`; rates vs α: `tables/q3_heldout_rates.csv`. CE-MPC Q3 contrasts: not computable (no MPC × rollout arm in the 4.1 grid).
 
+**SECONDARY (5.4, PROTOCOL.md:407): certificate vs the forecast-free full-window shield (ffref, c = 1; arm PROTOCOL 4.1 line 213), heldout stage.** Same decision table as Q3, with ffref in the rollout's place; 5 SAC seeds × 2 d; bounds one-sided at 1 − 0.05/4. ΔF = F_cert − F_ffref (L/site-day). Not a confirmatory test.
+- κ 1.2: AS run-days cert 7 vs ffref 70 (Δr 0.0240, LB 0.0049); ΔF 8.823 (UB 11.618; UB(F_ffref − F_cert) -6.444), m 0.381: "only where" stands (no advantage detected)
+- κ 1.0: AS run-days cert 4 vs ffref 0 (Δr -0.0015, LB -0.0046); ΔF -2.878 (UB -0.365; UB(F_ffref − F_cert) 5.128), m 0.356: "only where" stands (no advantage detected)
+- κ 0.8: AS run-days cert 3 vs ffref 1 (Δr -0.0008, LB -0.0038); ΔF -2.064 (UB 0.088; UB(F_ffref − F_cert) 4.228), m 0.320: inconclusive / trade-off
+- κ 0.4: AS run-days cert 0 vs ffref 0 (Δr 0.0000, LB 0.0000); ΔF 0.250 (UB 0.502; UB(F_ffref − F_cert) 0.018), m 0.222: inconclusive / trade-off
+
 ## Q4 (held-out; SECONDARY, no confirmatory decision)
 - SECONDARY α 0.1 const: policy-free err rate 0.1027 (95% CP 0.0688-0.1458); window coverage 0.8973; step coverage 0.9982; ΔF vs LF κ 1.2/1.0/0.8/0.4 (seeds 101-105) 26.18 / 22.01 / 17.31 / 7.93 L.
 - SECONDARY α 0.1 split: policy-free err rate 0.2966 (95% CP 0.2420-0.3558); window coverage 0.7034; step coverage 0.9861; ΔF vs LF κ 1.2/1.0/0.8/0.4 (seeds 101-105) 20.22 / 20.95 / 20.14 / 9.82 L.
@@ -366,6 +372,12 @@ Margin (verbatim, PROTOCOL.md:600-601, whitespace of the line break collapsed): 
 Reading the κ ≥ 1 rows: the protocol label is 'no advantage detected', but the reason here is the fuel condition. The certificate has significantly fewer AS days at every κ; it is not within the margin on fuel.
 
 Run-days are over 20 SAC runs (10 seeds × 2 d) × 262 site-days. Bounds are one-sided at 1 − 0.05/4 from the two-way bootstrap. Per-seed exact McNemar: `tables/q3_eval_mcnemar.csv`. Union-day counts and the alternative reading R-c are in `tables/q3_eval.csv` (`reading_changes_decision`). MDDs for κ ≥ 1 'no advantage detected' are in the same table (`mdd_as_share`, `mdd_fuel_pct_lf`). Secondary contrasts (W = 3d, α 0.05, reference full-window shield): `tables/q3_eval_secondary.csv`. CE-MPC Q3 contrasts (5.4, secondary): **not computable**, because no MPC × rollout arm is in the PROTOCOL 4.1 grid.
+
+**SECONDARY (5.4, PROTOCOL.md:407): certificate vs the forecast-free full-window shield (ffref, c = 1; arm PROTOCOL 4.1 line 213), evaluation stage.** Same decision table as Q3, with ffref in the rollout's place; 5 SAC seeds × 2 d; bounds one-sided at 1 − 0.05/4. ΔF = F_cert − F_ffref (L/site-day). Not a confirmatory test.
+- κ 1.2: AS run-days cert 14 vs ffref 65 (Δr 0.0195, LB 0.0015); ΔF -2.072 (UB 0.063; UB(F_ffref − F_cert) 3.704), m 0.313: "only where" refuted
+- κ 1.0: AS run-days cert 11 vs ffref 0 (Δr -0.0042, LB -0.0118); ΔF -9.554 (UB -7.406; UB(F_ffref − F_cert) 11.383), m 0.292: "only where" stands (no advantage detected)
+- κ 0.8: AS run-days cert 5 vs ffref 0 (Δr -0.0019, LB -0.0084); ΔF -6.403 (UB -4.071; UB(F_ffref − F_cert) 8.584), m 0.267: inconclusive / trade-off
+- κ 0.4: AS run-days cert 0 vs ffref 0 (Δr 0.0000, LB 0.0000); ΔF -0.215 (UB 0.030; UB(F_ffref − F_cert) 0.473), m 0.195: inconclusive / trade-off
 
 ## Refutation criteria of the approved question: evaluation-stage status
 Verbatim (PROTOCOL.md:114): "it is refuted if the one-sided 95% Clopper-Pearson lower bound on the held-out day-level avoidable-shortfall rate under the certificate exceeds α, if any held-out day whose realised errors stay inside the issued bounds shows an avoidable shortfall, if neither certified inner policy's held-out fuel is below load-following's, or if at κ < 1 the rollout shield reaches the certificate's avoidable-shortfall rate with less fuel than the certificate beyond a margin fixed at G1; the 'only where' part is refuted if at κ ≥ 1 the certificate has fewer avoidable-shortfall days than the rollout shield at no more fuel beyond the same margin."
