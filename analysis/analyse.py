@@ -1288,7 +1288,7 @@ def numbers(ctx, ctx_h=None, extra=None):
     if ctx_h is not None:
         inputs += ["results/raw/E_heldout_*", "results/raw/L_heldout_*", "heldout/sites_heldout_v3.pkl outage field or its derived copy analysis/derived/heldout_outage_days.csv"]
     inputs += ["design constants: experiments/mgs/config.py, experiments/data_prep.py (by name), results/validation.json, "
-               "analysis/power.py section 3c (results/datacheck/site_summary.csv, results/pilot/)"]
+               "analysis/power.py sections 3b, 3c (results/datacheck/site_summary.csv, results/pilot/)"]
     N = Numbers(script=os.path.join(ROOT, "analysis", "analyse.py"), inputs=inputs)
     N.add("evalKappaLow", 0.4, fmt="{:.1f}", note="kappa_low (C3 rule; E/C cell names)")
     N.add("qOneEvalNPrimary", sum(len(ctx.days[s]) for s in PRIMARY), note="usable evaluation site-days, primary sites")
@@ -1446,6 +1446,23 @@ def numbers_design(N, ctx):
             N.add(base + "FourIndep", r["indep4"], fmt="{:.4f}", note="power.py 3c: 4 cells, if cells independent (Markov)")
             N.add(base + "EightUnion", r["union8"], fmt="{:.4f}", note="power.py 3c: 8 cells, union bound (Markov)")
             N.add(base + "EightIndep", r["indep8"], fmt="{:.4f}", note="power.py 3c: 8 cells, if cells independent (Markov)")
+    # G3 charter R1 (G1-5): P(Q1 overall supported) at p = alpha/2, power.py section 3b (POWER.md 2.6)
+    for a, r in power.q1_support().items():
+        base = f"desSupport{ANAME[a]}"
+        N.add(base + "CellMarkov", r["ps"], fmt="{:.4f}", note=f"power.py 3b: per-cell P(support) at p = alpha/2, Markov (k <= {r['ks']}, n {r['n']})")
+        N.add(base + "AllEightIndep", r["all8_indep"], fmt="{:.4f}", note="power.py 3b: P(all 8 cells supported), independent cells (lower end)")
+        N.add(base + "AllEightIdentical", r["all8_identical"], fmt="{:.4f}", note="power.py 3b: P(all 8 cells supported), identical cells (upper end)")
+    # G3 charter R2 (G1-7): pilot AS counts behind the 2 h sizing (C2), never-on inside rollout W = d + 1 at kappa 0.4
+    import csv
+    fv = "results/pilot/fuel_variance.csv"
+    for r in csv.DictReader(open(os.path.join(ROOT, fv))):
+        if r["section"] == "as_summary" and r["arm"] == "ROLL_GENOFF" and r["kappa"] == "0.4" \
+                and r["sizing"] in ("robust_p999", "robust_p999_2h"):
+            bh = "TwoH" if r["sizing"].endswith("_2h") else "FourH"
+            dn = "DThree" if r["d"] == "3" else "DSix"
+            N.add(f"pilotRollNeverOnAS{bh}{dn}", int(r["AS_days"]),
+                  note=f"{fv} sizing {r['sizing']}, kappa 0.4, d {r['d']}: never-on inside rollout W=d+1, AS site-days (C2 pilot)")
+            N.add(f"pilotRollNeverOnDays{bh}{dn}", int(r["site_days"]), note=f"{fv} sizing {r['sizing']}: calibration site-days")
 
 
 def _baseline(ctx, k, arm):

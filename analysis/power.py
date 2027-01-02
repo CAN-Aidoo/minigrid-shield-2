@@ -331,7 +331,7 @@ def section_d7(N):
     rng = np.random.default_rng(seed)
     print(f"two-state Markov days per site (stationary P(1) = p, lag-1 corr phi = {PHI:.4f}); {R:,} replicates; seed {seed};")
     print("site blocks: n split as evenly as possible over the sites; decision = raw one-sided 95% CP lower bound > alpha.")
-    out = {}
+    out, support = {}, {}
     for a, n, S in [(0.10, int(round(N["Pp"])), 4), (0.05, int(round(N["Ap"])), N["nsite"])]:
         lens = [n // S + (1 if i < n % S else 0) for i in range(S)]
         kr = k_refute_min(n, a)
@@ -348,6 +348,7 @@ def section_d7(N):
         ses = np.sqrt(ps * (1 - ps) / R)
         ind = oc(n, a, a)[2]
         out[a] = pr
+        support[a] = dict(n=n, ks=ks_adj, ps=ps, ps_se=ses, all8_indep=ps ** 8, all8_identical=ps)
         print(f"\n alpha = {a}, n = {n} (site blocks {lens}): refute iff k >= {kr}")
         print(f"   per-cell false refutation at p = alpha: Markov {pr:.4f} (MC SE {se:.4f}); independent-days exact {ind:.4f}")
         for cells in (4, 8):
@@ -357,6 +358,7 @@ def section_d7(N):
               f"(MC SE {ses:.4f}); all-8-cells support lies between {ps ** 8:.4f} (independent cells) and {ps:.4f} "
               f"(identical cells)")
     print("   (8 cells = 4 kappa x {SAC, MPC}; the alpha 0.05 secondary test is SAC only, 4 cells, shown with 8 for completeness)")
+    return support
 
 
 def kr_eff(n, a, D, conf):
@@ -417,6 +419,16 @@ def familywise():
     with contextlib.redirect_stdout(io.StringIO()):
         _, N = section_counts()
         return section_options(N)
+
+
+def q1_support():
+    """Section 3b (G1-5, POWER.md 2.6): per-cell P(support) at p = alpha/2 under the Markov model and the all-8-cells range.
+    Same inputs, seed and code path as main(); printed output discarded."""
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        _, N = section_counts()
+        return section_d7(N)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
