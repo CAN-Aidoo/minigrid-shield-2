@@ -19,7 +19,7 @@ Title: "Sound but Costly: A Pre-Registered Test of an Adaptive-Conformal Reserve
 | Held-out audit | audit/heldout_reproducibility.md | PASS WITH ISSUES (percentage wording fixed: de7eb60) |
 | Citations | audit/citations_P6.md | 23 opened: 19 supported, 4 partial (reworded); 5 new verified keys; 0 unsupported |
 | Novelty | audit/novelty_P6.md | no contribution scooped; 2 near neighbours now cited |
-| Red team | audit/redteam_P6.md → paper/REVISION_P6.md | major revision: 6/6 MUST done; 12/15 SHOULD done, 3 partly (S2, S11, S15 — reasons in REVISION_P6.md) |
+| Red team | audit/redteam_P6.md → paper/REVISION_P6.md | major revision: 6/6 MUST done; 9/15 SHOULD fully done, 6 partly (S2, S7, S8, S9, S11, S15 — reasons in REVISION_P6.md) |
 | Numbers | paper/numbers.tex (1457 macros, clean header) | every result number is a macro; 3 design choices typed with PROTOCOL line (4 h, 30 d, 5%) |
 | Reproduction | Makefile | `make all` on a fresh clone rebuilds everything (derived outage CSV replaces the 1.7 GB held-out cache; byte-identical) |
 
@@ -31,7 +31,7 @@ Title: "Sound but Costly: A Pre-Registered Test of an Adaptive-Conformal Reserve
 - **L4 paper 1 commit d6f1d1a** (minigrid-shield, 2026-12-24, author "Claude <noreply@anthropic.com>", pushed; 1 of 931 commits): leave, or rewrite to the author's name and force-push (the Zenodo archive keeps its own copy either way). No action taken.
 
 ## Still owed before G4 (release)
-Outside expert reader (charter item 10); release kit (README placeholders, CITATION.cff, Zenodo DOI); `.lab/STATE.md` and `TASKS.md` are stale (coordinator); the remaining COULD items; G1 conditions 5, 7, 8, 10 (see G2 charter).
+G1-5 (per-cell false-refutation rate and P(Q1 overall supported)) and G1-7 (pilot counts behind the κ_low sizing) were due before G3 (G2 charter condition 9): being added to the paper now (G3 charter R1-R2); G1-8 is met. Before G4: outside expert reader (charter item 10); release kit (README placeholders, CITATION.cff, Zenodo DOI); `.lab/STATE.md` and `TASKS.md` are stale (coordinator); the remaining COULD items; G1-10 licence re-read (see G3 charter).
 
 ## Open alerts
 No RED. AMBER lines since G2 are in `.lab/ALERTS.md` (all cross-referenced above).
